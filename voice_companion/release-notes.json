@@ -1,21 +1,19 @@
 {
-  "version": "0.2.218-test",
+  "version": "0.2.219-test",
   "status": "Testing build",
   "date": "December 2, 2026",
   "baseline": "0.2.217-test",
-  "scope": "ReadSpeaker voices are now a speech engine you can choose. Eight high-quality voices speak without the internet.",
+  "scope": "Restores the working ReadSpeaker voices. Say Use ReadSpeaker to switch to them.",
   "sections": [
     {
       "title": "New in this version",
       "topics": [
         {
-          "title": "ReadSpeaker voices",
+          "title": "ReadSpeaker voices restored",
           "details": [
-            "ReadSpeaker is a new speech engine you can pick.",
-            "Say Use ReadSpeaker to switch to it.",
-            "It has eight voices: Beth, Erin, Julie, Kate, Mark, Paul, Samuel, and Sophie.",
-            "All eight voices are English and work without the internet.",
-            "To pick a voice, say List voices after you switch to ReadSpeaker."
+            "ReadSpeaker voices work again. Say Use ReadSpeaker.",
+            "Say List voices to pick from the voices set up on your computer.",
+            "Your choice is saved when you restart."
           ]
         }
       ]
@@ -24,17 +22,16 @@
       "title": "What works better",
       "topics": [
         {
-          "title": "Voice picker",
+          "title": "Speech engines stay separate",
           "details": [
-            "The voice list now shows ReadSpeaker next to Windows, eSpeak, and AI voice.",
-            "Your ReadSpeaker voice choice is saved and comes back when you restart."
+            "ReadSpeaker and SAPI voices stay apart now.",
+            "Each engine keeps its own voice list."
           ]
         },
         {
           "title": "Keyboard echo",
           "details": [
-            "Keys you press are spoken by ReadSpeaker when it is the active engine.",
-            "This keeps the same fast echo you get with Windows or eSpeak voices."
+            "Keys you press are spoken by ReadSpeaker when it is the active engine."
           ]
         }
       ]
