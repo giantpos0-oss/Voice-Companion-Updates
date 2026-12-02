@@ -166,6 +166,11 @@ foreach ($windowTests in @('test_keyboard_text.WindowKeyboardTests','test_input_
 if ((Invoke-UnitTests 'Thunderbird window hiding checks' @('-v','test_window_hiding_windows')) -ne 0) { throw 'The Thunderbird window hiding checks failed. See the annotation.' }
 & $python prepare_espeak.py (Join-Path $PSScriptRoot 'espeak')
 if ($LASTEXITCODE -ne 0) { throw 'The local eSpeak speech runtime could not be prepared.' }
+$readspeakerAddons = Get-ChildItem -Path $PSScriptRoot -Filter '*.nvda-addon' -ErrorAction SilentlyContinue
+if ($readspeakerAddons) {
+  & $python prepare_readspeaker.py (Join-Path $PSScriptRoot 'readspeaker') $readspeakerAddons.FullName
+  if ($LASTEXITCODE -ne 0) { Write-Warning 'ReadSpeaker runtime could not be prepared; ReadSpeaker voices will be unavailable.' }
+} else { Write-Host 'No .nvda-addon files found; skipping ReadSpeaker preparation.' }
 & $python check_security.py
 if ($LASTEXITCODE -ne 0) { throw 'Source security checks failed.' }
 & $python -m pip install pip-audit==2.10.1
