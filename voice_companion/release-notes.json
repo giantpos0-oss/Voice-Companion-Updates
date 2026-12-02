@@ -1,19 +1,21 @@
 {
-  "version": "0.2.217-test",
+  "version": "0.2.218-test",
   "status": "Testing build",
-  "date": "November 18, 2026",
-  "baseline": "0.2.216-test",
-  "scope": "Links, buttons and check boxes work in your own Chrome again, even with Companion in front. The browser extension links tabs more reliably.",
+  "date": "December 2, 2026",
+  "baseline": "0.2.217-test",
+  "scope": "ReadSpeaker voices are now a speech engine you can choose. Eight high-quality voices speak without the internet.",
   "sections": [
     {
       "title": "New in this version",
       "topics": [
         {
-          "title": "Old Chrome extension",
+          "title": "ReadSpeaker voices",
           "details": [
-            "Some copies of the Chrome extension are too old to update.",
-            "If yours is one, Companion now tells you each time it starts.",
-            "Chapter 18 of the guide has the steps to replace it. Look for Replace an old extension."
+            "ReadSpeaker is a new speech engine you can pick.",
+            "Say Use ReadSpeaker to switch to it.",
+            "It has eight voices: Beth, Erin, Julie, Kate, Mark, Paul, Samuel, and Sophie.",
+            "All eight voices are English and work without the internet.",
+            "To pick a voice, say List voices after you switch to ReadSpeaker."
           ]
         }
       ]
@@ -22,33 +24,17 @@
       "title": "What works better",
       "topics": [
         {
-          "title": "Links and buttons in your own Chrome",
+          "title": "Voice picker",
           "details": [
-            "Links, buttons, check boxes and radio buttons work again in your own Chrome.",
-            "Before, a click could wait 10 seconds and then say the page did not load cleanly.",
-            "This happened when Companion's window was in front of Chrome.",
-            "Lists, menus and YouTube buttons work the same way now."
+            "The voice list now shows ReadSpeaker next to Windows, eSpeak, and AI voice.",
+            "Your ReadSpeaker voice choice is saved and comes back when you restart."
           ]
         },
         {
-          "title": "Searches and forms",
+          "title": "Keyboard echo",
           "details": [
-            "Pressing Enter in a search box or form is quick again.",
-            "Before, it waited about 5 seconds."
-          ]
-        },
-        {
-          "title": "Pages that close or fail",
-          "details": [
-            "If a page closes its own tab, you go on in a tab that is still open.",
-            "If a website says a page is missing, you hear that first."
-          ]
-        },
-        {
-          "title": "Browser extension",
-          "details": [
-            "A tab that could not link at first now links when it loads again.",
-            "The tab you are on links when you open Web browser."
+            "Keys you press are spoken by ReadSpeaker when it is the active engine.",
+            "This keeps the same fast echo you get with Windows or eSpeak voices."
           ]
         }
       ]
