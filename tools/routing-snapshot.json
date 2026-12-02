@@ -4681,6 +4681,18 @@
 ],
 "screen_after": "media"
 },
+"awake | use read speaker": {
+"said": [
+"That synthesizer is not configured. Ask your trainer to check setup."
+],
+"screen_after": "awake"
+},
+"awake | use readspeaker": {
+"said": [
+"That synthesizer is not configured. Ask your trainer to check setup."
+],
+"screen_after": "awake"
+},
 "awake | use sapi": {
 "said": [
 "That synthesizer is not configured. Ask your trainer to check setup."
@@ -12100,6 +12112,24 @@
 "screen_after": "document",
 "text": [
 "Hello world. Second sentence. use radio source"
+]
+},
+"document | use read speaker": {
+"said": [
+"That synthesizer is not configured. Ask your trainer to check setup."
+],
+"screen_after": "document",
+"text": [
+"Hello world. Second sentence."
+]
+},
+"document | use readspeaker": {
+"said": [
+"That synthesizer is not configured. Ask your trainer to check setup."
+],
+"screen_after": "document",
+"text": [
+"Hello world. Second sentence."
 ]
 },
 "document | use sapi": {
@@ -19907,6 +19937,24 @@
 "Hello world. use radio source"
 ]
 },
+"email_draft | use read speaker": {
+"said": [
+"That synthesizer is not configured. Ask your trainer to check setup."
+],
+"screen_after": "email_draft",
+"text": [
+"Hello world."
+]
+},
+"email_draft | use readspeaker": {
+"said": [
+"That synthesizer is not configured. Ask your trainer to check setup."
+],
+"screen_after": "email_draft",
+"text": [
+"Hello world."
+]
+},
 "email_draft | use sapi": {
 "said": [
 "That synthesizer is not configured. Ask your trainer to check setup."
@@ -25263,6 +25311,18 @@
 "help | use radio source": {
 "said": [
 "I did not understand that. Say next to hear a topic, or press Escape to leave Help."
+],
+"screen_after": "help"
+},
+"help | use read speaker": {
+"said": [
+"That synthesizer is not configured. Ask your trainer to check setup."
+],
+"screen_after": "help"
+},
+"help | use readspeaker": {
+"said": [
+"That synthesizer is not configured. Ask your trainer to check setup."
 ],
 "screen_after": "help"
 },
@@ -32008,6 +32068,18 @@
 ],
 "screen_after": "mailbox"
 },
+"mailbox | use read speaker": {
+"said": [
+"That synthesizer is not configured. Ask your trainer to check setup."
+],
+"screen_after": "mailbox"
+},
+"mailbox | use readspeaker": {
+"said": [
+"That synthesizer is not configured. Ask your trainer to check setup."
+],
+"screen_after": "mailbox"
+},
 "mailbox | use sapi": {
 "said": [
 "That synthesizer is not configured. Ask your trainer to check setup."
@@ -37235,6 +37307,18 @@
 "note | use radio source": {
 "said": [
 "use radio source"
+],
+"screen_after": "note"
+},
+"note | use read speaker": {
+"said": [
+"That synthesizer is not configured. Ask your trainer to check setup."
+],
+"screen_after": "note"
+},
+"note | use readspeaker": {
+"said": [
+"That synthesizer is not configured. Ask your trainer to check setup."
 ],
 "screen_after": "note"
 },
@@ -44572,6 +44656,18 @@
 ],
 "said": [
 "session handled: use radio source"
+],
+"screen_after": "web"
+},
+"web | use read speaker": {
+"said": [
+"That synthesizer is not configured. Ask your trainer to check setup."
+],
+"screen_after": "web"
+},
+"web | use readspeaker": {
+"said": [
+"That synthesizer is not configured. Ask your trainer to check setup."
 ],
 "screen_after": "web"
 },

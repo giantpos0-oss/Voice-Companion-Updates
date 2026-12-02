@@ -2570,7 +2570,7 @@ def use_synthesizer(text):
 
 def voice_menu(command):
     global SYNTH_PICK_INDEX, VOICE_PICK_ENGINE, VOICE_PICK_INDEX, VOICE_PICK_ORIGINAL
-    global VOICE_PICK_CONFIRM, AI_VOICE_NAME, ESPEAK_VOICE_NAME
+    global VOICE_PICK_CONFIRM, AI_VOICE_NAME, ESPEAK_VOICE_NAME, READSPEAKER_VOICE_NAME
     opening = command in VOICE_LIST_COMMANDS or command in ('select voice', 'choose voice')
     active = SYNTH_PICK_INDEX is not None or VOICE_PICK_INDEX is not None
     if not opening and not active: return False
@@ -7072,7 +7072,7 @@ def record_guide_error(exc):
 
 
 def main():
-    global AI_SPEECH, UPDATES, SETTINGS_PANEL, SLEEP_RETURN_MODE, MICROPHONE_ANNOUNCED, MICROPHONE_OFF, STARTUP_NOTICES, MICROPHONE_FAILED
+    global AI_SPEECH, UPDATES, SETTINGS_PANEL, SLEEP_RETURN_MODE, MICROPHONE_ANNOUNCED, MICROPHONE_OFF, STARTUP_NOTICES, MICROPHONE_FAILED, READSPEAKER_VOICE_NAME
     if '--check-browser-bookmarks' in sys.argv:
         from packaged_browser_check import check
         return check(sys.modules[__name__])
