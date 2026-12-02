@@ -9,8 +9,8 @@ class KeyboardSpeech:
         self.narration_interrupt=threading.Event();self.ctrl_down=False;self.ai=None
         self.queue=queue.Queue();self.settings=('',0,100,None,0);self.problem=None;self.active=False;self.paused=False;self.quiet_until=0
         self.thread=threading.Thread(target=self.run,name='Immediate keyboard speech',daemon=True);self.thread.start()
-    def configure(self,voice_id,rate,volume,espeak=None,pitch=0,ai=None,capital_letters='do nothing'):
-        self.capital_letters=capital_letters;self.settings=(voice_id,rate,volume,espeak,pitch);self.ai=ai
+    def configure(self,voice_id,rate,volume,espeak=None,pitch=0,ai=None,capital_letters='do nothing',readspeaker=None):
+        self.capital_letters=capital_letters;self.settings=(voice_id,rate,volume,espeak,pitch);self.ai=ai;self.readspeaker=readspeaker
     def speak(self,text):
         if text:
             self.interrupt()
@@ -26,6 +26,7 @@ class KeyboardSpeech:
         if notify and hasattr(self,'narration_interrupt'):
             self.narration_interrupt.set()
             if getattr(self,'ai',None):self.ai.interrupt()
+            if getattr(self,'readspeaker',None):self.readspeaker.interrupt()
             settings=getattr(self,'settings',())
             if len(settings)>3 and settings[3]:settings[3].interrupt()
         while True:
@@ -50,7 +51,7 @@ class KeyboardSpeech:
                     self.poll_control(bool(ctypes.windll.user32.GetAsyncKeyState(0x11)&0x8000))
                 try:text=self.queue.get(timeout=.02)
                 except queue.Empty:
-                    self.active=self.active and (not bool(voice.WaitUntilDone(0)) or bool(self.settings[3] and self.settings[3].enabled and self.settings[3].busy()))
+                    self.active=self.active and (not bool(voice.WaitUntilDone(0)) or bool(self.settings[3] and self.settings[3].enabled and self.settings[3].busy()) or bool(getattr(self,'readspeaker',None) and self.readspeaker.enabled and self.readspeaker.busy()))
                     if self.active and not getattr(self,'paused',False):self.quiet_until=time.monotonic()+.15
                     continue
                 if text is None:return
@@ -60,12 +61,14 @@ class KeyboardSpeech:
                     if preview:
                         _,text,settings=text
                         voice_id,rate,volume,espeak,pitch=settings
+                    rs=getattr(self,'readspeaker',None)
                     if isinstance(text,tuple):
                         action=text[0]
                         if action=='pause':
                             if not getattr(self,'paused',False):voice.Pause()
                             self.paused=True
                             if espeak:espeak.pause()
+                            if rs:rs.pause()
                         elif action in ('resume','interrupt'):
                             if getattr(self,'paused',False):voice.Resume()
                             self.paused=False
@@ -74,12 +77,16 @@ class KeyboardSpeech:
                                 voice.Speak('',3);self.active=False;self.quiet_until=time.monotonic()+.15
                                 self.stop_seconds=getattr(self,'stop_seconds',0.0)+time.monotonic()-stop_started
                                 if espeak:espeak.interrupt()
-                            elif espeak:espeak.resume()
+                                if rs:rs.interrupt()
+                            else:
+                                if espeak:espeak.resume()
+                                if rs:rs.resume()
                         continue
                     if getattr(self,'paused',False):voice.Resume();self.paused=False
                     self.active=True
                     from capital_feedback import prepare,play_sound
                     text=prepare(text,getattr(self,'capital_letters','do nothing'));play_sound(text)
+                    if rs and (preview or rs.enabled):rs.interrupt();rs.speak(text,rate,volume);continue
                     if espeak and (preview or espeak.enabled):espeak.interrupt();espeak.speak(text,rate,volume);continue
                     if voice_id and voice_id!=chosen:
                         voices=voice.GetVoices()
