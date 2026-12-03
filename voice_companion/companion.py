@@ -52,7 +52,7 @@ from menu_navigation import boundary_notice, bounded_index, next_match, menu_lab
 APP = Path(os.getenv('VOICE_COMPANION_DATA_DIR') or
            (Path(os.getenv('LOCALAPPDATA', str(Path.home()))) / 'VoiceCompanion'))
 DEFAULT_APP = APP
-APP_VERSION = '0.2.218-test'
+APP_VERSION = '0.2.219-test'
 POWER_COMMANDS={'restart computer':'restart','restart the computer':'restart','restart windows':'restart','reboot computer':'restart','shut down computer':'shutdown','shut down the computer':'shutdown','shutdown computer':'shutdown','shut down windows':'shutdown','turn off computer':'shutdown','turn off the computer':'shutdown'}
 POWER_COMMANDS.update(dict.fromkeys(('shut off the computer','shut off computer','turn the computer off','turn computer off','shut the computer down','shut computer down'), 'shutdown'))
 POWER_COMMANDS.update(dict.fromkeys(('reboot the damn thing','reboot the computer','reboot','restart','restart the damn thing'), 'restart'))
@@ -102,8 +102,6 @@ AI_SPEECH = None
 AI_VOICE_NAME = 'coral'
 ESPEAK_SPEECH = None
 ESPEAK_VOICE_NAME = 'en-us'
-READSPEAKER_SPEECH = None
-READSPEAKER_VOICE_NAME = 'Julie'
 SYNTH_PICK_INDEX = None
 VOICE_PICK_ENGINE = None
 SPEECH_PITCH = 0
@@ -594,7 +592,7 @@ def sync_app_context(mode,focus=False):
         context['display']=__import__('display_options').settings(PREFERENCES)
     if UI_CONTEXT_CACHE and context.get('source')!=UI_CONTEXT_CACHE.get('source'):DICTATION_ECHO.clear()
     if KEYBOARD_SPEECH and not TEXT_MODE:
-        KEYBOARD_SPEECH.configure(voice.Voice.Id,SPEECH_RATE,SPEECH_VOLUME,ESPEAK_SPEECH,SPEECH_PITCH,ai=AI_SPEECH,capital_letters=PREFERENCES.get('capital_letters','do nothing'),readspeaker=READSPEAKER_SPEECH)
+        KEYBOARD_SPEECH.configure(voice.Voice.Id,SPEECH_RATE,SPEECH_VOLUME,ESPEAK_SPEECH,SPEECH_PITCH,ai=AI_SPEECH,capital_letters=PREFERENCES.get('capital_letters','do nothing'))
     if focus or context!=UI_CONTEXT_CACHE:
         UI_CONTEXT_CACHE=dict(context);context['focus']=focus;APP_WINDOW.set_context(context)
         return True
@@ -1723,7 +1721,7 @@ def fast_command_request(command, mode):
         return command in PICK_CONFIRM or command in ('next voice', 'previous voice', 'next synthesizer',
             'previous synthesizer', 'cancel voice', 'cancel synthesizer')
     if command in ('speak faster', 'speak slower', 'faster', 'slower', 'speak louder', 'speak quieter',
-                   'louder', 'quieter', 'use sapi', 'use sapi voice', 'use windows voice', 'use ai voice', 'use espeak', 'use readspeaker', 'use read speaker'):
+                   'louder', 'quieter', 'use sapi', 'use sapi voice', 'use windows voice', 'use ai voice', 'use espeak'):
         return True
     if mode in ('document', 'email_draft') and INPUT_MODE != 'dictation':
         from document_editor import START_COMMANDS, END_COMMANDS, FORMAT_READ_COMMANDS, document_navigation_request
@@ -1872,8 +1870,6 @@ def interrupt_speech():
     if preview:preview.interrupt()
     if ESPEAK_SPEECH is not None:
         ESPEAK_SPEECH.interrupt()
-    if READSPEAKER_SPEECH is not None:
-        READSPEAKER_SPEECH.interrupt()
     if AI_SPEECH is not None:
         AI_SPEECH.interrupt()
     if TEXT_MODE or 'voice' not in globals():
@@ -1894,8 +1890,6 @@ def control_speech(action):
     if KEYBOARD_SPEECH is not None:KEYBOARD_SPEECH.control(action)
     if ESPEAK_SPEECH is not None:
         (ESPEAK_SPEECH.pause if action == 'pause' else ESPEAK_SPEECH.resume)()
-    if READSPEAKER_SPEECH is not None:
-        (READSPEAKER_SPEECH.pause if action == 'pause' else READSPEAKER_SPEECH.resume)()
     if AI_SPEECH is not None:
         (AI_SPEECH.pause if action == 'pause' else AI_SPEECH.resume)()
     if TEXT_MODE or 'voice' not in globals():
@@ -1937,8 +1931,6 @@ def speech_busy():
     preview=globals().get('SETTINGS_PREVIEW_SPEECH')
     if preview and preview.busy():return True
     if ESPEAK_SPEECH is not None and ESPEAK_SPEECH.busy():
-        return True
-    if READSPEAKER_SPEECH is not None and READSPEAKER_SPEECH.busy():
         return True
     if AI_SPEECH is not None and AI_SPEECH.busy():
         return True
@@ -2416,7 +2408,6 @@ def save_speech_settings():
         json.dumps({'pitch':SPEECH_PITCH,'rate': SPEECH_RATE, 'volume': SPEECH_VOLUME, 'punctuation': PUNCTUATION_LEVEL, 'verbosity':VERBOSITY, 'input_mode':INPUT_MODE,
                     'ai_enabled': bool(AI_SPEECH and AI_SPEECH.enabled), 'ai_voice': AI_VOICE_NAME,
                     'espeak_enabled': bool(ESPEAK_SPEECH and ESPEAK_SPEECH.enabled), 'espeak_voice': ESPEAK_VOICE_NAME,
-                    'readspeaker_enabled': bool(READSPEAKER_SPEECH and READSPEAKER_SPEECH.enabled), 'readspeaker_voice': READSPEAKER_VOICE_NAME,
                     'voice': voice.Voice.GetDescription() if not TEXT_MODE else ''}))
 
 
@@ -2460,9 +2451,7 @@ def voice_choices(engine=None):
     if ESPEAK_SPEECH is not None:
         from espeak_speech import VOICES as ESPEAK_VOICES
         choices += [('espeak', 'eSpeak ' + name, code) for name, code in ESPEAK_VOICES]
-    if READSPEAKER_SPEECH is not None:
-        from readspeaker_speech import VOICES as RS_VOICES
-        choices += [('readspeaker', 'ReadSpeaker ' + name, code) for name, code in RS_VOICES]
+        choices += [('readspeaker', name, code) for name, code in readspeaker_voices()]
     if AI_SPEECH is not None:
         from ai_voice_settings import VOICES
         choices += [('ai', 'AI voice ' + name.title(), name) for name in VOICES]
@@ -2498,15 +2487,14 @@ def restore_windows_voice(speech, name):
 
 
 def choose_voice(choice):
-    global AI_VOICE_NAME, ESPEAK_VOICE_NAME, READSPEAKER_VOICE_NAME
+    global AI_VOICE_NAME, ESPEAK_VOICE_NAME
     interrupt_speech()
     kind, name, value = choice
-    if ESPEAK_SPEECH is not None: ESPEAK_SPEECH.enabled = kind == 'espeak'
+    if ESPEAK_SPEECH is not None: ESPEAK_SPEECH.enabled = kind in ('espeak', 'readspeaker')
     if AI_SPEECH is not None: AI_SPEECH.enabled = kind == 'ai'
-    if READSPEAKER_SPEECH is not None: READSPEAKER_SPEECH.enabled = kind == 'readspeaker'
     if kind == 'ai': AI_VOICE_NAME = value
-    elif kind == 'espeak': ESPEAK_VOICE_NAME = value
-    elif kind == 'readspeaker': READSPEAKER_VOICE_NAME = value
+    elif kind in ('espeak', 'readspeaker'): ESPEAK_VOICE_NAME = value
+    if kind == 'readspeaker': PREFERENCES['readspeaker_last_voice'] = value   # "Use ReadSpeaker" returns to it
     else: voice.Voice = value
     return name
 
@@ -2514,7 +2502,7 @@ def choose_voice(choice):
 def synthesizers():
     choices = [('windows', 'SAPI')]
     if ESPEAK_SPEECH is not None: choices.append(('espeak', 'eSpeak NG'))
-    if READSPEAKER_SPEECH is not None: choices.append(('readspeaker', 'ReadSpeaker'))
+    if readspeaker_voices(): choices.append(('readspeaker', 'ReadSpeaker'))
     if AI_SPEECH is not None: choices.append(('ai', 'AI voice'))
     return choices
 
@@ -2543,9 +2531,9 @@ PICK_CONFIRM = frozenset(('that one', 'confirm that', 'okay', 'ok', 'use that vo
 
 def use_synthesizer(text):
     global SYNTH_PICK_INDEX, VOICE_PICK_INDEX, VOICE_PICK_ORIGINAL, VOICE_PICK_ENGINE
-    if normalized_command(text) not in ('use sapi','use sapi voice','use ai voice','use windows voice','use espeak','use espeak voice','use e speak','use readspeaker','use read speaker'):return False
+    if normalized_command(text) not in ('use sapi','use sapi voice','use ai voice','use windows voice','use espeak','use espeak voice','use e speak','use readspeaker','use read speaker','use readspeaker voice','use read speaker voice'):return False
     requested = normalized_command(text)
-    kind = 'windows' if requested in ('use windows voice','use sapi','use sapi voice') else 'ai' if requested == 'use ai voice' else 'readspeaker' if requested in ('use readspeaker','use read speaker') else 'espeak'
+    kind = 'windows' if requested in ('use windows voice','use sapi','use sapi voice') else 'ai' if requested == 'use ai voice' else 'readspeaker' if 'read' in requested else 'espeak'
     if TEXT_MODE:
         choices = []
     elif kind == 'windows':
@@ -2555,14 +2543,17 @@ def use_synthesizer(text):
     elif kind == 'espeak' and ESPEAK_SPEECH is not None:
         from espeak_speech import ALL_VOICES
         choices = [('espeak', 'eSpeak ' + name, code) for name, code in ALL_VOICES if code == ESPEAK_VOICE_NAME]
-    elif kind == 'readspeaker' and READSPEAKER_SPEECH is not None:
-        from readspeaker_speech import ALL_VOICES as RS_ALL_VOICES
-        choices = [('readspeaker', 'ReadSpeaker ' + name, code) for name, code in RS_ALL_VOICES if code == READSPEAKER_VOICE_NAME]
+    elif kind == 'readspeaker':
+        voices = readspeaker_voices()
+        last = ESPEAK_VOICE_NAME if ESPEAK_VOICE_NAME.startswith('readspeaker:') else PREFERENCES.get('readspeaker_last_voice')
+        choices = [('readspeaker', name, code) for name, code in voices if code == last][:1] or [('readspeaker', name, code) for name, code in voices][:1]
     else: choices = []
     if choices:
         choose_voice(choices[0])
         SYNTH_PICK_INDEX = VOICE_PICK_INDEX = VOICE_PICK_ORIGINAL = VOICE_PICK_ENGINE = None
-        speak('Using ' + choices[0][1] + '.' + remembered(save_speech_settings))
+        others = len(readspeaker_voices()) - 1 if kind == 'readspeaker' else 0
+        speak('Using ' + choices[0][1] + '.' + remembered(save_speech_settings) +
+              (' To choose another ReadSpeaker voice, say select voice.' if others > 0 else ''))
     else:
         speak('That synthesizer is not configured. Ask your trainer to check setup.')
     return True
@@ -2570,7 +2561,7 @@ def use_synthesizer(text):
 
 def voice_menu(command):
     global SYNTH_PICK_INDEX, VOICE_PICK_ENGINE, VOICE_PICK_INDEX, VOICE_PICK_ORIGINAL
-    global VOICE_PICK_CONFIRM, AI_VOICE_NAME, ESPEAK_VOICE_NAME, READSPEAKER_VOICE_NAME
+    global VOICE_PICK_CONFIRM, AI_VOICE_NAME, ESPEAK_VOICE_NAME
     opening = command in VOICE_LIST_COMMANDS or command in ('select voice', 'choose voice')
     active = SYNTH_PICK_INDEX is not None or VOICE_PICK_INDEX is not None
     if not opening and not active: return False
@@ -2584,13 +2575,13 @@ def voice_menu(command):
     if opening:
         if VOICE_PICK_ORIGINAL is None:
             VOICE_PICK_ORIGINAL = (voice.Voice, bool(AI_SPEECH and AI_SPEECH.enabled), AI_VOICE_NAME,
-                                  bool(ESPEAK_SPEECH and ESPEAK_SPEECH.enabled), ESPEAK_VOICE_NAME,
-                                  bool(READSPEAKER_SPEECH and READSPEAKER_SPEECH.enabled), READSPEAKER_VOICE_NAME)
+                                  bool(ESPEAK_SPEECH and ESPEAK_SPEECH.enabled), ESPEAK_VOICE_NAME)
         VOICE_PICK_CONFIRM = False
         VOICE_PICK_INDEX = VOICE_PICK_ENGINE = None
         SYNTH_PICK_INDEX = 0
         if command in ('select voice', 'choose voice'):
-            kind = 'espeak' if ESPEAK_SPEECH and ESPEAK_SPEECH.enabled else 'readspeaker' if READSPEAKER_SPEECH and READSPEAKER_SPEECH.enabled else 'ai' if AI_SPEECH and AI_SPEECH.enabled else 'windows'
+            kind = 'espeak' if ESPEAK_SPEECH and ESPEAK_SPEECH.enabled else 'ai' if AI_SPEECH and AI_SPEECH.enabled else 'windows'
+            if kind == 'espeak' and ESPEAK_VOICE_NAME.startswith('readspeaker:'): kind = 'readspeaker'
             VOICE_PICK_ENGINE = kind
             SYNTH_PICK_INDEX = None
             VOICE_PICK_INDEX = 0
@@ -2599,14 +2590,11 @@ def voice_menu(command):
     elif command in ('cancel', 'cancel voice', 'cancel synthesizer'):
         interrupt_speech()
         if VOICE_PICK_ORIGINAL:
-            original, ai_enabled, ai_name, espeak_enabled, espeak_name = VOICE_PICK_ORIGINAL[:5]
-            rs_enabled = VOICE_PICK_ORIGINAL[5] if len(VOICE_PICK_ORIGINAL) > 5 else False
-            rs_name = VOICE_PICK_ORIGINAL[6] if len(VOICE_PICK_ORIGINAL) > 6 else READSPEAKER_VOICE_NAME
+            original, ai_enabled, ai_name, espeak_enabled, espeak_name = VOICE_PICK_ORIGINAL
             voice.Voice = original
-            AI_VOICE_NAME, ESPEAK_VOICE_NAME, READSPEAKER_VOICE_NAME = ai_name, espeak_name, rs_name
+            AI_VOICE_NAME, ESPEAK_VOICE_NAME = ai_name, espeak_name
             if AI_SPEECH is not None: AI_SPEECH.enabled = ai_enabled
             if ESPEAK_SPEECH is not None: ESPEAK_SPEECH.enabled = espeak_enabled
-            if READSPEAKER_SPEECH is not None: READSPEAKER_SPEECH.enabled = rs_enabled
         SYNTH_PICK_INDEX = VOICE_PICK_INDEX = VOICE_PICK_ORIGINAL = VOICE_PICK_ENGINE = None
         VOICE_PICK_CONFIRM = False
         speak('Voice choice canceled.')
@@ -2645,6 +2633,11 @@ def voice_menu(command):
 def record_espeak_error(exc):
     # Do not write dictated text, command input, subprocess output or credentials.
     import subprocess
+    if ESPEAK_VOICE_NAME.startswith('readspeaker:'):
+        # The SDK's own reason (a license problem, a missing voice), never the words being spoken.
+        APP.mkdir(parents=True, exist_ok=True)
+        (APP / 'readspeaker-error.txt').write_text('ReadSpeaker failure: ' + type(exc).__name__ + '\n' + str(exc)[:500] + '\n', encoding='utf-8')
+        return
     kind = 'speech generation' if isinstance(exc, (subprocess.SubprocessError, OSError, ValueError)) else 'audio playback'
     code = getattr(exc, 'returncode', None)
     APP.mkdir(parents=True, exist_ok=True)
@@ -2665,34 +2658,26 @@ def configure_espeak_speech():
         import win32com.client
         pythoncom.CoInitialize()
         return win32com.client.Dispatch('SAPI.SpVoice')
-    ESPEAK_SPEECH = AISpeech(fallback, lambda text, rate: synthesize(text, rate,
-        voice=ESPEAK_VOICE_NAME, program=program,pitch=SPEECH_PITCH), engine_name='eSpeak', error_callback=record_espeak_error)
+    def local_voice(text, rate):
+        # ReadSpeaker voices (readspeaker_speech.py) share this local speech player with eSpeak.
+        if ESPEAK_VOICE_NAME.startswith('readspeaker:'):
+            from readspeaker_speech import synthesize as readspeaker
+            return readspeaker(text, rate, voice=ESPEAK_VOICE_NAME, pitch=SPEECH_PITCH, pieces=True)
+        return synthesize(text, rate, voice=ESPEAK_VOICE_NAME, program=program, pitch=SPEECH_PITCH)
+    def local_name():
+        return 'ReadSpeaker' if ESPEAK_VOICE_NAME.startswith('readspeaker:') else 'eSpeak'
+    ESPEAK_SPEECH = AISpeech(fallback, local_voice, engine_name=local_name, error_callback=record_espeak_error)
     return True
 
 
-def record_readspeaker_error(exc):
-    kind = 'speech generation' if isinstance(exc, (OSError, ValueError)) else 'audio playback'
-    APP.mkdir(parents=True, exist_ok=True)
-    (APP / 'readspeaker-error.txt').write_text(
-        'ReadSpeaker failure: ' + kind + '\nError type: ' + type(exc).__name__ +
-        '\n' + str(exc) + '\n', encoding='utf-8')
-
-
-def configure_readspeaker_speech():
-    global READSPEAKER_SPEECH
-    from readspeaker_speech import executable, synthesize, refresh_voices
-    runtime = executable()
-    if runtime is None: return False
-    refresh_voices()
-    from ai_speech import AISpeech
-    def fallback():
-        import pythoncom
-        import win32com.client
-        pythoncom.CoInitialize()
-        return win32com.client.Dispatch('SAPI.SpVoice')
-    READSPEAKER_SPEECH = AISpeech(fallback, lambda text, rate: synthesize(text, rate,
-        voice=READSPEAKER_VOICE_NAME, pitch=SPEECH_PITCH), engine_name='ReadSpeaker', error_callback=record_readspeaker_error)
-    return True
+def readspeaker_voices():
+    """ReadSpeaker voices on this computer (evaluation only; none unless a helper set them up)."""
+    if ESPEAK_SPEECH is None:return []
+    try:
+        from readspeaker_speech import available_voices
+        return available_voices()
+    except Exception:
+        return []
 
 
 def configure_ai_speech():
@@ -2779,9 +2764,6 @@ def speak(text):
     if ESPEAK_SPEECH is not None and ESPEAK_SPEECH.enabled:
         ESPEAK_SPEECH.speak(punctuation_for_speech(text), SPEECH_RATE, SPEECH_VOLUME)
         return
-    if READSPEAKER_SPEECH is not None and READSPEAKER_SPEECH.enabled:
-        READSPEAKER_SPEECH.speak(punctuation_for_speech(text), SPEECH_RATE, SPEECH_VOLUME)
-        return
     if AI_SPEECH is not None and AI_SPEECH.enabled:
         AI_SPEECH.speak(punctuation_for_speech(text), SPEECH_RATE, SPEECH_VOLUME)
         return
@@ -2807,8 +2789,6 @@ def speak_keyboard_feedback(text):
         text=prepare(text,PREFERENCES.get('capital_letters','do nothing'));play_sound(text)
         if ESPEAK_SPEECH is not None and ESPEAK_SPEECH.enabled:
             ESPEAK_SPEECH.speak(text, SPEECH_RATE, SPEECH_VOLUME)
-        elif READSPEAKER_SPEECH is not None and READSPEAKER_SPEECH.enabled:
-            READSPEAKER_SPEECH.speak(text, SPEECH_RATE, SPEECH_VOLUME)
         else: sapi_speak(voice,text,SPEECH_PITCH)
 
 
@@ -5061,7 +5041,7 @@ def _handle(text, mode, typed=False):
     if command in SHOW_BROWSER_COMMANDS+HIDE_BROWSER_COMMANDS and web_session and (mode in ('web','browser_menu','youtube') or mode=='awake' and web_session.snapshot):
         speak(web_session.browser_window(command in SHOW_BROWSER_COMMANDS))
         return mode
-    if mode=='browser_menu' and pending_website is None and not command.startswith(('open website ','go to website ')) and command not in ('help','options','open options','main menu','back to main menu','exit companion','go to sleep') and not command.startswith(('help with ', 'help for ')) and (command=='resume' or not speech_control(command)) and speech_setting_request(text) is None and command not in VOICE_LIST_COMMANDS and command not in ('use sapi','use sapi voice','use windows voice','use ai voice','use espeak','use readspeaker','use read speaker','document help','email help','web help','radio help','podcast help','commands help') and not spoken_control(command):
+    if mode=='browser_menu' and pending_website is None and not command.startswith(('open website ','go to website ')) and command not in ('help','options','open options','main menu','back to main menu','exit companion','go to sleep') and not command.startswith(('help with ', 'help for ')) and (command=='resume' or not speech_control(command)) and speech_setting_request(text) is None and command not in VOICE_LIST_COMMANDS and command not in ('use sapi','use sapi voice','use windows voice','use ai voice','use espeak','document help','email help','web help','radio help','podcast help','commands help') and not spoken_control(command):
         return handle_browser_menu(text)
     if command in ('next','previous'):
         state=menu_state(mode)
@@ -7072,7 +7052,7 @@ def record_guide_error(exc):
 
 
 def main():
-    global AI_SPEECH, UPDATES, SETTINGS_PANEL, SLEEP_RETURN_MODE, MICROPHONE_ANNOUNCED, MICROPHONE_OFF, STARTUP_NOTICES, MICROPHONE_FAILED, READSPEAKER_VOICE_NAME
+    global AI_SPEECH, UPDATES, SETTINGS_PANEL, SLEEP_RETURN_MODE, MICROPHONE_ANNOUNCED, MICROPHONE_OFF, STARTUP_NOTICES, MICROPHONE_FAILED
     if '--check-browser-bookmarks' in sys.argv:
         from packaged_browser_check import check
         return check(sys.modules[__name__])
@@ -7620,24 +7600,25 @@ if __name__ == '__main__':
             try:
                 if configure_espeak_speech():
                     stored = locals().get('settings', {})
+                    try:
+                        from readspeaker_speech import sdk_folder, self_check
+                        if sdk_folder():
+                            # Evaluation (readspeaker_speech.py): record what works, on a thread, never blocking start.
+                            threading.Thread(target=self_check, args=(APP / 'readspeaker-check.txt', SPEECH_RATE), name='ReadSpeaker check', daemon=True).start()
+                    except Exception:
+                        pass
                     ESPEAK_SPEECH.enabled = bool(stored.get('espeak_enabled', False))
                     from espeak_speech import ALL_VOICES as ESPEAK_VOICES
                     if stored.get('espeak_voice') in {code for _, code in ESPEAK_VOICES}: ESPEAK_VOICE_NAME = stored['espeak_voice']
+                    elif str(stored.get('espeak_voice','')).startswith('readspeaker:'):
+                        # A ReadSpeaker voice only while it is still set up here; otherwise US English eSpeak.
+                        if stored['espeak_voice'] in {code for _, code in readspeaker_voices()}: ESPEAK_VOICE_NAME = stored['espeak_voice']
             except Exception:
                 ESPEAK_SPEECH = None
                 print('eSpeak unavailable; Windows speech remains available.', file=sys.stderr)
             try:
-                if configure_readspeaker_speech():
-                    stored = locals().get('settings', {})
-                    READSPEAKER_SPEECH.enabled = bool(stored.get('readspeaker_enabled', False))
-                    from readspeaker_speech import ALL_VOICES as RS_VOICES
-                    if stored.get('readspeaker_voice') in {code for _, code in RS_VOICES}: READSPEAKER_VOICE_NAME = stored['readspeaker_voice']
-            except Exception:
-                READSPEAKER_SPEECH = None
-                print('ReadSpeaker unavailable; other speech engines remain available.', file=sys.stderr)
-            try:
                 if configure_ai_speech():
-                    AI_SPEECH.enabled = bool(locals().get('settings', {}).get('ai_enabled', False)) and not bool(ESPEAK_SPEECH and ESPEAK_SPEECH.enabled) and not bool(READSPEAKER_SPEECH and READSPEAKER_SPEECH.enabled)
+                    AI_SPEECH.enabled = bool(locals().get('settings', {}).get('ai_enabled', False)) and not bool(ESPEAK_SPEECH and ESPEAK_SPEECH.enabled)
                     from ai_voice_settings import VOICES
                     stored_ai_voice = locals().get('settings', {}).get('ai_voice')
                     if stored_ai_voice in VOICES: AI_VOICE_NAME = stored_ai_voice

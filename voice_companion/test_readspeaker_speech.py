@@ -1,117 +1,134 @@
-"""Basic tests for the readspeaker_speech module (catalog parsing and voice lookup)."""
+"""Tests for readspeaker_speech (NVDA addon engine)."""
 import json
 import os
+import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).parent))
+
+import readspeaker_speech
 
 
-class TestReadSpeakerCatalog(unittest.TestCase):
-    """Voice catalog parsing and lookup without the native DLLs."""
+class TestVoiceCode(unittest.TestCase):
+    def test_prefix(self):
+        self.assertEqual(readspeaker_speech.PREFIX, 'readspeaker:')
 
-    def setUp(self):
-        self.tmp = tempfile.mkdtemp(prefix='vc-readspeaker-test-')
-        engines = Path(self.tmp) / 'engines'
-        engines.mkdir()
-        # Create a fake DLL so runtime_dir() finds the directory.
-        (engines / 'vt_eng.dll').write_bytes(b'\x00')
-        payload = Path(self.tmp) / 'payload'
-        (payload / 'data-Julie' / 'G22').mkdir(parents=True)
-        for name in ('w.bin', 'b.bin', 'd.bin'):
-            (payload / 'data-Julie' / 'G22' / name).write_bytes(b'\x00')
-        (payload / 'data-Sophie' / 'G22').mkdir(parents=True)
-        for name in ('w.bin', 'b.bin', 'd.bin'):
-            (payload / 'data-Sophie' / 'G22' / name).write_bytes(b'\x00')
-        db = {
-            'Julie': {
-                'displayName': 'Julie Neural',
-                'voiceName': 'Julie',
-                'locale': 'en-US',
-                'langCode': 'eng',
-                'dllName': 'vt_eng.dll',
-                'speakerId': 3,
-                'folderName': 'data-Julie',
-                'encoding': 'cp1252',
-            },
-            'Sophie': {
-                'displayName': 'Sophie Neural',
-                'voiceName': 'Sophie',
-                'locale': 'en-US',
-                'langCode': 'eng',
-                'dllName': 'vt_eng.dll',
-                'speakerId': 7,
-                'folderName': 'data-Sophie',
-                'encoding': 'cp1252',
-            },
-            'Mark': {
-                'displayName': 'Mark Neural',
-                'voiceName': 'Mark',
-                'locale': 'en-US',
-                'langCode': 'eng',
-                'dllName': 'vt_eng.dll',
-                'speakerId': 8,
-                'folderName': 'data-Mark',
-                'encoding': 'cp1252',
-            },
-        }
-        (Path(self.tmp) / 'voices_db.json').write_text(json.dumps(db), encoding='utf-8')
+    def test_voice_code(self):
+        self.assertEqual(readspeaker_speech.voice_code('julie', 'g22'), 'readspeaker:julie:g22')
 
-    def tearDown(self):
-        import shutil
-        shutil.rmtree(self.tmp, ignore_errors=True)
+    def test_split_code(self):
+        speaker, kind = readspeaker_speech.split_code('readspeaker:julie:g22')
+        self.assertEqual(speaker, 'julie')
+        self.assertEqual(kind, 'g22')
 
-    def test_installed_voices_found(self):
-        import readspeaker_speech as rs
-        # Point the module at our test directory.
-        rs._voices_db = None
-        rs._runtime = None
-        original = rs.runtime_dir
-        rs.runtime_dir = lambda: Path(self.tmp)
-        try:
-            rs._load_db()
-            voices = rs.installed_voices()
-            names = {name for _, name in voices}
-            self.assertIn('Julie', names)
-            self.assertIn('Sophie', names)
-            # Mark has no data folder on disk.
-            self.assertNotIn('Mark', names)
-        finally:
-            rs.runtime_dir = original
-            rs._voices_db = None
-            rs._runtime = None
+    def test_split_code_rejects_other(self):
+        with self.assertRaises(ValueError):
+            readspeaker_speech.split_code('espeak:en')
 
-    def test_voice_meta_lookup(self):
-        import readspeaker_speech as rs
-        rs._voices_db = None
-        rs._runtime = None
-        original = rs.runtime_dir
-        rs.runtime_dir = lambda: Path(self.tmp)
-        try:
-            rs._load_db()
-            meta = rs.voice_meta('Julie')
-            self.assertIsNotNone(meta)
-            self.assertEqual(meta['speakerId'], 3)
-            self.assertEqual(meta['dllName'], 'vt_eng.dll')
-            self.assertIsNone(rs.voice_meta('NonExistent'))
-        finally:
-            rs.runtime_dir = original
-            rs._voices_db = None
-            rs._runtime = None
 
-    def test_refresh_voices_populates_lists(self):
-        import readspeaker_speech as rs
-        rs._voices_db = None
-        rs._runtime = None
-        original = rs.runtime_dir
-        rs.runtime_dir = lambda: Path(self.tmp)
-        try:
-            rs.refresh_voices()
-            self.assertTrue(len(rs.VOICES) >= 2)
-            self.assertEqual(rs.VOICES, rs.ALL_VOICES)
-        finally:
-            rs.runtime_dir = original
-            rs._voices_db = None
-            rs._runtime = None
+class TestSpeedPitch(unittest.TestCase):
+    def test_speed_zero(self):
+        self.assertEqual(readspeaker_speech.speed_percent(0), 100)
+
+    def test_speed_positive(self):
+        s = readspeaker_speech.speed_percent(5)
+        self.assertGreater(s, 100)
+        self.assertLessEqual(s, 400)
+
+    def test_speed_negative(self):
+        s = readspeaker_speech.speed_percent(-5)
+        self.assertGreater(s, 49)
+        self.assertLess(s, 100)
+
+    def test_speed_clamp(self):
+        self.assertGreaterEqual(readspeaker_speech.speed_percent(-20), 50)
+        self.assertLessEqual(readspeaker_speech.speed_percent(20), 400)
+
+    def test_pitch_zero(self):
+        self.assertEqual(readspeaker_speech.pitch_percent(0), 100)
+
+    def test_pitch_range(self):
+        self.assertGreaterEqual(readspeaker_speech.pitch_percent(-20), 50)
+        self.assertLessEqual(readspeaker_speech.pitch_percent(20), 200)
+
+
+class TestSdkFolder(unittest.TestCase):
+    def test_missing_returns_none(self):
+        with patch.dict(os.environ, {'VC_READSPEAKER': '/nonexistent'}, clear=False):
+            result = readspeaker_speech.sdk_folder('/nonexistent2')
+            self.assertIsNone(result)
+
+    def test_valid_folder(self):
+        with tempfile.TemporaryDirectory() as td:
+            (Path(td) / 'engines').mkdir()
+            (Path(td) / 'payload').mkdir()
+            result = readspeaker_speech.sdk_folder(td)
+            self.assertEqual(result, Path(td))
+
+
+class TestAvailableVoices(unittest.TestCase):
+    def test_no_sdk_returns_empty(self):
+        with patch.object(readspeaker_speech, 'sdk_folder', return_value=None):
+            self.assertEqual(readspeaker_speech.available_voices(), [])
+
+
+class TestEngine(unittest.TestCase):
+    def test_raises_without_folder(self):
+        with patch.object(readspeaker_speech, 'sdk_folder', return_value=None):
+            with self.assertRaises(readspeaker_speech.ReadSpeakerError):
+                readspeaker_speech.Engine()
+
+    def test_voices_from_db(self):
+        with tempfile.TemporaryDirectory() as td:
+            td = Path(td)
+            (td / 'engines').mkdir()
+            (td / 'payload').mkdir()
+            (td / 'payload' / 'data-Julie' / 'G22').mkdir(parents=True)
+            (td / 'payload' / 'data-Julie' / 'G22' / 'w.bin').write_bytes(b'x')
+            db = {
+                'Julie': {
+                    'locale': 'en-US', 'langCode': 'eng', 'dllName': 'vt_eng.dll',
+                    'speakerId': 3, 'folderName': 'data-Julie', 'encoding': 'cp1252',
+                },
+            }
+            (td / 'voices_db.json').write_text(json.dumps(db))
+            engine = readspeaker_speech.Engine(td)
+            voices = engine.voices()
+            self.assertEqual(len(voices), 1)
+            name, code, rate = voices[0]
+            self.assertEqual(name, 'ReadSpeaker Julie')
+            self.assertEqual(code, 'readspeaker:julie:g22')
+            self.assertEqual(rate, 22050)
+
+    def test_non_english_voices_excluded(self):
+        with tempfile.TemporaryDirectory() as td:
+            td = Path(td)
+            (td / 'engines').mkdir()
+            (td / 'payload').mkdir()
+            (td / 'payload' / 'data-Akira' / 'G22').mkdir(parents=True)
+            (td / 'payload' / 'data-Akira' / 'G22' / 'w.bin').write_bytes(b'x')
+            db = {
+                'Akira': {
+                    'locale': 'ja-JP', 'langCode': 'jpn', 'dllName': 'vt_jpn.dll',
+                    'speakerId': 0, 'folderName': 'data-Akira', 'encoding': 'cp932',
+                },
+            }
+            (td / 'voices_db.json').write_text(json.dumps(db))
+            engine = readspeaker_speech.Engine(td)
+            self.assertEqual(engine.voices(), [])
+
+
+class TestPrepare(unittest.TestCase):
+    def test_pronunciations(self):
+        result = readspeaker_speech.prepare('List the items', {'tags': True})
+        self.assertIn('vtml_phoneme', result)
+
+    def test_no_markup(self):
+        result = readspeaker_speech.prepare('List the items', {'tags': False})
+        self.assertEqual(result, 'List the items')
 
 
 if __name__ == '__main__':

@@ -621,8 +621,6 @@ use ai voice
 use earlier copy
 use espeak
 use radio source
-use read speaker
-use readspeaker
 use sapi
 use sapi voice
 use station database
