@@ -1,19 +1,19 @@
 {
-  "version": "0.2.219-test",
+  "version": "0.2.220-test",
   "status": "Testing build",
   "date": "December 2, 2026",
-  "baseline": "0.2.217-test",
-  "scope": "Restores the working ReadSpeaker voices. Say Use ReadSpeaker to switch to them.",
+  "baseline": "0.2.219-test",
+  "scope": "Makes the ReadSpeaker voices show up on their own. Say Use ReadSpeaker to switch to them.",
   "sections": [
     {
       "title": "New in this version",
       "topics": [
         {
-          "title": "ReadSpeaker voices restored",
+          "title": "ReadSpeaker shows up on its own",
           "details": [
-            "ReadSpeaker voices work again. Say Use ReadSpeaker.",
-            "Say List voices to pick from the voices set up on your computer.",
-            "Your choice is saved when you restart."
+            "ReadSpeaker now appears as its own choice in voice options.",
+            "It no longer depends on eSpeak being set up first.",
+            "Say Use ReadSpeaker, or pick a ReadSpeaker voice from the list."
           ]
         }
       ]
@@ -22,16 +22,10 @@
       "title": "What works better",
       "topics": [
         {
-          "title": "Speech engines stay separate",
+          "title": "ReadSpeaker and eSpeak are separate",
           "details": [
-            "ReadSpeaker and SAPI voices stay apart now.",
-            "Each engine keeps its own voice list."
-          ]
-        },
-        {
-          "title": "Keyboard echo",
-          "details": [
-            "Keys you press are spoken by ReadSpeaker when it is the active engine."
+            "A problem with one no longer hides the other.",
+            "Each one shows up only when it is ready to use."
           ]
         }
       ]

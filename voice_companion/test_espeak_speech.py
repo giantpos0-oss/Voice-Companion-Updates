@@ -30,7 +30,7 @@ class ESpeakTests(unittest.TestCase):
         self.voice=Mock(); self.token=Mock(); self.token.GetDescription.return_value='Windows voice'
         self.voice.Voice=self.token; self.voice.GetVoices.return_value=Mock(Count=1,Item=lambda i:self.token)
         self.espeak=Mock(enabled=False); self.ai=Mock(enabled=False)
-        for key,value in dict(voice=self.voice,ESPEAK_SPEECH=self.espeak,AI_SPEECH=self.ai,
+        for key,value in dict(voice=self.voice,ESPEAK_SPEECH=self.espeak,ESPEAK_AVAILABLE=True,AI_SPEECH=self.ai,
                               TEXT_MODE=False,SYNTH_PICK_INDEX=None,VOICE_PICK_ENGINE=None,
                               VOICE_PICK_INDEX=None,VOICE_PICK_ORIGINAL=None,VOICE_PICK_CONFIRM=False,
                               ESPEAK_VOICE_NAME='en-us',AI_VOICE_NAME='coral',APP_WINDOW=None).items():
@@ -238,3 +238,28 @@ class CompactVoiceListTests(unittest.TestCase):
         companion.handle('use espeak','awake')
         self.assertTrue(self.espeak.enabled)
         self.assertEqual(companion.ESPEAK_VOICE_NAME,'en-us+Alex')
+
+
+class ReadSpeakerIndependenceTests(unittest.TestCase):
+    """ReadSpeaker must appear on its own, even when the eSpeak binary is absent."""
+    setUp = ESpeakTests.setUp
+
+    def test_readspeaker_shows_without_espeak_binary(self):
+        # eSpeak binary missing, but the shared player is up and ReadSpeaker is set up.
+        companion.ESPEAK_AVAILABLE = False
+        voices = [('ReadSpeaker Julie', 'readspeaker:julie:g22'),
+                  ('ReadSpeaker Paul', 'readspeaker:paul:g22')]
+        with patch.object(companion, 'readspeaker_voices', return_value=voices):
+            kinds = [kind for kind, _ in companion.synthesizers()]
+            self.assertIn('readspeaker', kinds)      # ReadSpeaker still offered
+            self.assertNotIn('espeak', kinds)        # eSpeak NG hidden (no binary)
+            rs = [c for c in companion.voice_choices() if c[0] == 'readspeaker']
+            self.assertEqual(len(rs), 2)             # both ReadSpeaker voices listed
+            espeak = [c for c in companion.voice_choices() if c[0] == 'espeak']
+            self.assertEqual(espeak, [])             # no eSpeak voices without the binary
+
+    def test_espeak_hidden_when_only_binary_but_no_player(self):
+        # Defensive: readspeaker_voices falls back to empty when the player is gone.
+        companion.ESPEAK_AVAILABLE = True
+        with patch.object(companion, 'ESPEAK_SPEECH', None):
+            self.assertEqual(companion.readspeaker_voices(), [])

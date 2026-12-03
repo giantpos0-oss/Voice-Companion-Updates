@@ -52,7 +52,7 @@ from menu_navigation import boundary_notice, bounded_index, next_match, menu_lab
 APP = Path(os.getenv('VOICE_COMPANION_DATA_DIR') or
            (Path(os.getenv('LOCALAPPDATA', str(Path.home()))) / 'VoiceCompanion'))
 DEFAULT_APP = APP
-APP_VERSION = '0.2.219-test'
+APP_VERSION = '0.2.220-test'
 POWER_COMMANDS={'restart computer':'restart','restart the computer':'restart','restart windows':'restart','reboot computer':'restart','shut down computer':'shutdown','shut down the computer':'shutdown','shutdown computer':'shutdown','shut down windows':'shutdown','turn off computer':'shutdown','turn off the computer':'shutdown'}
 POWER_COMMANDS.update(dict.fromkeys(('shut off the computer','shut off computer','turn the computer off','turn computer off','shut the computer down','shut computer down'), 'shutdown'))
 POWER_COMMANDS.update(dict.fromkeys(('reboot the damn thing','reboot the computer','reboot','restart','restart the damn thing'), 'restart'))
@@ -101,6 +101,7 @@ SPEECH_PAUSED = False
 AI_SPEECH = None
 AI_VOICE_NAME = 'coral'
 ESPEAK_SPEECH = None
+ESPEAK_AVAILABLE = False   # the eSpeak NG binary is installed (separate from ReadSpeaker)
 ESPEAK_VOICE_NAME = 'en-us'
 SYNTH_PICK_INDEX = None
 VOICE_PICK_ENGINE = None
@@ -2448,10 +2449,10 @@ def voice_choices(engine=None):
     windows = voice.GetVoices()
     choices = [('windows', windows.Item(i).GetDescription(), windows.Item(i))
                for i in range(windows.Count)]
-    if ESPEAK_SPEECH is not None:
+    if ESPEAK_AVAILABLE:
         from espeak_speech import VOICES as ESPEAK_VOICES
         choices += [('espeak', 'eSpeak ' + name, code) for name, code in ESPEAK_VOICES]
-        choices += [('readspeaker', name, code) for name, code in readspeaker_voices()]
+    choices += [('readspeaker', name, code) for name, code in readspeaker_voices()]
     if AI_SPEECH is not None:
         from ai_voice_settings import VOICES
         choices += [('ai', 'AI voice ' + name.title(), name) for name in VOICES]
@@ -2501,7 +2502,7 @@ def choose_voice(choice):
 
 def synthesizers():
     choices = [('windows', 'SAPI')]
-    if ESPEAK_SPEECH is not None: choices.append(('espeak', 'eSpeak NG'))
+    if ESPEAK_AVAILABLE: choices.append(('espeak', 'eSpeak NG'))
     if readspeaker_voices(): choices.append(('readspeaker', 'ReadSpeaker'))
     if AI_SPEECH is not None: choices.append(('ai', 'AI voice'))
     return choices
@@ -2648,10 +2649,19 @@ def record_espeak_error(exc):
 
 
 def configure_espeak_speech():
-    global ESPEAK_SPEECH
+    global ESPEAK_SPEECH, ESPEAK_AVAILABLE
     from espeak_speech import executable, synthesize
     program = executable()
-    if program is None: return False
+    ESPEAK_AVAILABLE = program is not None
+    try:
+        from readspeaker_speech import sdk_folder as _readspeaker_folder
+        has_readspeaker = _readspeaker_folder() is not None
+    except Exception:
+        has_readspeaker = False
+    # The shared player drives both eSpeak and ReadSpeaker. ReadSpeaker has its own
+    # engine, so set the player up when either one is present; ReadSpeaker never
+    # depends on the eSpeak binary being installed.
+    if program is None and not has_readspeaker: return False
     from ai_speech import AISpeech
     def fallback():
         import pythoncom
@@ -7615,6 +7625,7 @@ if __name__ == '__main__':
                         if stored['espeak_voice'] in {code for _, code in readspeaker_voices()}: ESPEAK_VOICE_NAME = stored['espeak_voice']
             except Exception:
                 ESPEAK_SPEECH = None
+                ESPEAK_AVAILABLE = False
                 print('eSpeak unavailable; Windows speech remains available.', file=sys.stderr)
             try:
                 if configure_ai_speech():
@@ -7625,6 +7636,21 @@ if __name__ == '__main__':
             except Exception:
                 AI_SPEECH = None
                 print('AI voice settings unavailable; using Windows speech.', file=sys.stderr)
+            try:
+                # A record of which engines came up, so a helper can see why a
+                # synthesizer (ReadSpeaker, eSpeak) is or is not offered.
+                from readspeaker_speech import sdk_folder as _rs_folder
+                rs_count = len(readspeaker_voices())
+                lines = ['Speech engines at startup',
+                         'eSpeak NG binary: ' + ('yes' if ESPEAK_AVAILABLE else 'no'),
+                         'Shared player (eSpeak/ReadSpeaker): ' + ('ready' if ESPEAK_SPEECH is not None else 'not ready'),
+                         'AI voice: ' + ('ready' if AI_SPEECH is not None else 'not ready'),
+                         'ReadSpeaker folder: ' + str(_rs_folder()),
+                         'ReadSpeaker voices offered: ' + str(rs_count),
+                         'Synthesizers offered: ' + ', '.join(label for _, label in synthesizers())]
+                (APP / 'speech-engines.txt').write_text('\n'.join(lines) + '\n', encoding='utf-8')
+            except Exception:
+                pass
 
         except Exception as exc:
             print('Windows speech output could not start:', exc, file=sys.stderr)
