@@ -52,7 +52,7 @@ from menu_navigation import boundary_notice, bounded_index, next_match, menu_lab
 APP = Path(os.getenv('VOICE_COMPANION_DATA_DIR') or
            (Path(os.getenv('LOCALAPPDATA', str(Path.home()))) / 'VoiceCompanion'))
 DEFAULT_APP = APP
-APP_VERSION = '0.2.220-test'
+APP_VERSION = '0.2.221-test'
 POWER_COMMANDS={'restart computer':'restart','restart the computer':'restart','restart windows':'restart','reboot computer':'restart','shut down computer':'shutdown','shut down the computer':'shutdown','shutdown computer':'shutdown','shut down windows':'shutdown','turn off computer':'shutdown','turn off the computer':'shutdown'}
 POWER_COMMANDS.update(dict.fromkeys(('shut off the computer','shut off computer','turn the computer off','turn computer off','shut the computer down','shut computer down'), 'shutdown'))
 POWER_COMMANDS.update(dict.fromkeys(('reboot the damn thing','reboot the computer','reboot','restart','restart the damn thing'), 'restart'))
@@ -2672,7 +2672,9 @@ def configure_espeak_speech():
         # ReadSpeaker voices (readspeaker_speech.py) share this local speech player with eSpeak.
         if ESPEAK_VOICE_NAME.startswith('readspeaker:'):
             from readspeaker_speech import synthesize as readspeaker
-            return readspeaker(text, rate, voice=ESPEAK_VOICE_NAME, pitch=SPEECH_PITCH, pieces=True)
+            # The player chops the PCM into blocks itself, so hand it one bytes
+            # object like eSpeak does, not a generator of pieces.
+            return readspeaker(text, rate, voice=ESPEAK_VOICE_NAME, pitch=SPEECH_PITCH, pieces=False)
         return synthesize(text, rate, voice=ESPEAK_VOICE_NAME, program=program, pitch=SPEECH_PITCH)
     def local_name():
         return 'ReadSpeaker' if ESPEAK_VOICE_NAME.startswith('readspeaker:') else 'eSpeak'

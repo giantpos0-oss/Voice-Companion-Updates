@@ -1,19 +1,19 @@
 {
-  "version": "0.2.220-test",
+  "version": "0.2.221-test",
   "status": "Testing build",
-  "date": "December 2, 2026",
-  "baseline": "0.2.219-test",
-  "scope": "Makes the ReadSpeaker voices show up on their own. Say Use ReadSpeaker to switch to them.",
+  "date": "December 3, 2026",
+  "baseline": "0.2.220-test",
+  "scope": "Makes the ReadSpeaker voices speak. Say Use ReadSpeaker, then pick a voice.",
   "sections": [
     {
       "title": "New in this version",
       "topics": [
         {
-          "title": "ReadSpeaker shows up on its own",
+          "title": "ReadSpeaker voices now speak",
           "details": [
-            "ReadSpeaker now appears as its own choice in voice options.",
-            "It no longer depends on eSpeak being set up first.",
-            "Say Use ReadSpeaker, or pick a ReadSpeaker voice from the list."
+            "Picking a ReadSpeaker voice now reads text out loud.",
+            "Before, it could go silent or report an error.",
+            "All eight voices work: Beth, Erin, Julie, Kate, Mark, Paul, Samuel and Sophie."
           ]
         }
       ]
@@ -22,10 +22,9 @@
       "title": "What works better",
       "topics": [
         {
-          "title": "ReadSpeaker and eSpeak are separate",
+          "title": "The voice list is clean",
           "details": [
-            "A problem with one no longer hides the other.",
-            "Each one shows up only when it is ready to use."
+            "Each ReadSpeaker voice shows up once, not twice."
           ]
         }
       ]
