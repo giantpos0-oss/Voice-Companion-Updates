@@ -1,19 +1,19 @@
 {
-  "version": "0.2.221-test",
+  "version": "0.2.222-test",
   "status": "Testing build",
   "date": "December 3, 2026",
-  "baseline": "0.2.220-test",
-  "scope": "Makes the ReadSpeaker voices speak. Say Use ReadSpeaker, then pick a voice.",
+  "baseline": "0.2.221-test",
+  "scope": "Keys speak right away, and ReadSpeaker is in Options with its voices.",
   "sections": [
     {
       "title": "New in this version",
       "topics": [
         {
-          "title": "ReadSpeaker voices now speak",
+          "title": "ReadSpeaker is in Options",
           "details": [
-            "Picking a ReadSpeaker voice now reads text out loud.",
-            "Before, it could go silent or report an error.",
-            "All eight voices work: Beth, Erin, Julie, Kate, Mark, Paul, Samuel and Sophie."
+            "Open Options and choose ReadSpeaker.",
+            "Voice options then lists all eight ReadSpeaker voices.",
+            "You can also say use ReadSpeaker while Options is open."
           ]
         }
       ]
@@ -22,9 +22,19 @@
       "title": "What works better",
       "topics": [
         {
-          "title": "The voice list is clean",
+          "title": "Keys speak right away",
           "details": [
-            "Each ReadSpeaker voice shows up once, not twice."
+            "Speech starts the moment you press a key.",
+            "The sound card now stays open instead of being opened for every phrase.",
+            "Companion no longer waits on Windows speech to stop when another voice is talking.",
+            "The next sentence is made while the current one plays, so sentences follow without a gap.",
+            "This helps every voice: SAPI, eSpeak and ReadSpeaker."
+          ]
+        },
+        {
+          "title": "Choosing a voice is cleaner",
+          "details": [
+            "Picking an eSpeak or AI voice no longer passes its name to Windows speech."
           ]
         }
       ]
