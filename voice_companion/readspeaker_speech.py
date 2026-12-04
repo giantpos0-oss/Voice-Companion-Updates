@@ -197,13 +197,17 @@ class Engine:
         if self._voice_list:
             return self._voice_list
         payload = self.folder / 'payload'
+        # Build into a local list and assign once, so two threads calling this
+        # at the same time cannot half-fill the shared list or double it up.
+        found = []
         for name, meta in sorted(self._voice_db.items()):
             if not meta.get('locale', '').startswith('en'):
                 continue  # English voices only for now
             voice_folder = payload / meta.get('folderName', 'data-' + name) / 'G22'
             if voice_folder.is_dir() and (voice_folder / 'w.bin').is_file():
                 code = voice_code(name.lower(), 'g22')
-                self._voice_list.append(('ReadSpeaker ' + name, code, ENGINE_RATE))
+                found.append(('ReadSpeaker ' + name, code, ENGINE_RATE))
+        self._voice_list = found
         return self._voice_list
 
     def _meta(self, code):

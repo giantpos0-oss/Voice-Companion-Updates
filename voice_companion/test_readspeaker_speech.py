@@ -2,10 +2,12 @@
 import json
 import os
 import sys
+import array
 import tempfile
+import threading
 import unittest
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import patch, Mock
 
 sys.path.insert(0, str(Path(__file__).parent))
 
@@ -119,6 +121,54 @@ class TestEngine(unittest.TestCase):
             (td / 'voices_db.json').write_text(json.dumps(db))
             engine = readspeaker_speech.Engine(td)
             self.assertEqual(engine.voices(), [])
+
+
+class TestSynthesizeReturnType(unittest.TestCase):
+    """The shared player does array.array('h', audio); ReadSpeaker must hand it bytes."""
+
+    def test_pieces_false_returns_player_ready_bytes(self):
+        fake = Mock()
+        fake.synthesize.return_value = b'\x01\x00\x02\x00\x03\x00'
+        with patch.object(readspeaker_speech, 'engine', return_value=fake), \
+             patch('capital_feedback.pitch_for', return_value=0):
+            out = readspeaker_speech.synthesize('hi', 0, 'readspeaker:julie:g22', 0, pieces=False)
+        self.assertIsInstance(out, (bytes, bytearray))
+        array.array('h', out)  # this is what the player does; must not raise
+
+    def test_pieces_true_returns_generator(self):
+        fake = Mock()
+        fake.pieces.return_value = iter([b'\x01\x00'])
+        with patch.object(readspeaker_speech, 'engine', return_value=fake), \
+             patch('capital_feedback.pitch_for', return_value=0):
+            out = readspeaker_speech.synthesize('hi', 0, 'readspeaker:julie:g22', 0, pieces=True)
+        self.assertTrue(hasattr(out, '__next__'))
+
+
+class TestVoicesNoDuplicates(unittest.TestCase):
+    def _engine_with_voices(self, td, names):
+        td = Path(td)
+        (td / 'engines').mkdir()
+        (td / 'payload').mkdir()
+        db = {}
+        for n in names:
+            (td / 'payload' / ('data-' + n) / 'G22').mkdir(parents=True)
+            (td / 'payload' / ('data-' + n) / 'G22' / 'w.bin').write_bytes(b'x')
+            db[n] = {'locale': 'en-US', 'langCode': 'eng', 'dllName': 'vt_eng.dll',
+                     'speakerId': len(db), 'folderName': 'data-' + n, 'encoding': 'cp1252'}
+        (td / 'voices_db.json').write_text(json.dumps(db))
+        return readspeaker_speech.Engine(td)
+
+    def test_no_duplicates_under_concurrent_calls(self):
+        names = ['Beth', 'Erin', 'Julie', 'Kate', 'Mark', 'Paul', 'Samuel', 'Sophie']
+        with tempfile.TemporaryDirectory() as td:
+            engine = self._engine_with_voices(td, names)
+            counts = []
+            def call(): counts.append(len(engine.voices()))
+            threads = [threading.Thread(target=call) for _ in range(8)]
+            for t in threads: t.start()
+            for t in threads: t.join()
+            self.assertTrue(all(c == 8 for c in counts), counts)
+            self.assertEqual(len(engine.voices()), 8)  # stable, no growth on re-call
 
 
 class TestPrepare(unittest.TestCase):
