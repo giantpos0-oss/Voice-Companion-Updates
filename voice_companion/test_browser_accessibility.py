@@ -59,7 +59,9 @@ class BrowserAccessibilityTests(unittest.TestCase):
             self.assertIn('search.brave.com',backend.url)
 
     def test_backspace_erased_character_and_delete_new_caret_character(self):
-        for echo in ('characters','words','characters and words'):
+        # Every Typing echo setting, none included (Will, November 28, 2026: with echo set to
+        # none, Backspace said nothing).
+        for echo in ('characters','words','characters and words','none'):
             self.assertEqual(typing_feedback('abc','ac',1,echo,'BackSpace',2),'b')
             self.assertEqual(typing_feedback('abc','ac',1,echo,'Delete',1),'c')
             self.assertEqual(typing_feedback('abc','ab',2,echo,'Delete',2),'End of text.')
@@ -68,6 +70,9 @@ class BrowserAccessibilityTests(unittest.TestCase):
         window=CompanionWindow('test');window.feedback=Mock()
         window.report_entry_key('abc','ac',2,1,'BackSpace');window.feedback.assert_called_with('b')
         window.report_entry_key('abc','ac',1,1,'Delete');window.feedback.assert_called_with('c')
+        window.context=dict(window.context,echo='none')
+        window.report_entry_key('abc','ac',2,1,'BackSpace');window.feedback.assert_called_with('b')
+        window.report_entry_key('abc','abcd',3,4,'d',);window.feedback.assert_called_with(None)
         window.context['web_private']=True
         window.report_entry_key('secret','secrt',5,4,'BackSpace');window.feedback.assert_called_with('Deleted.')
     def test_blank_is_consistent_for_keyboard_and_voice_reading(self):

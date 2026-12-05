@@ -1,19 +1,18 @@
 {
-  "version": "0.2.222-test",
+  "version": "0.2.223-test",
   "status": "Testing build",
-  "date": "December 3, 2026",
-  "baseline": "0.2.221-test",
-  "scope": "Keys speak right away, and ReadSpeaker is in Options with its voices.",
+  "date": "December 5, 2026",
+  "baseline": "0.2.222-test",
+  "scope": "Backspace and Delete always say what you erase.",
   "sections": [
     {
       "title": "New in this version",
       "topics": [
         {
-          "title": "ReadSpeaker is in Options",
+          "title": "Erase a whole word and hear it",
           "details": [
-            "Open Options and choose ReadSpeaker.",
-            "Voice options then lists all eight ReadSpeaker voices.",
-            "You can also say use ReadSpeaker while Options is open."
+            "Control+Backspace and Control+Delete now say the word you erased.",
+            "Erasing more than one word says Deleted."
           ]
         }
       ]
@@ -22,19 +21,11 @@
       "title": "What works better",
       "topics": [
         {
-          "title": "Keys speak right away",
+          "title": "Backspace always speaks",
           "details": [
-            "Speech starts the moment you press a key.",
-            "The sound card now stays open instead of being opened for every phrase.",
-            "Companion no longer waits on Windows speech to stop when another voice is talking.",
-            "The next sentence is made while the current one plays, so sentences follow without a gap.",
-            "This helps every voice: SAPI, eSpeak and ReadSpeaker."
-          ]
-        },
-        {
-          "title": "Choosing a voice is cleaner",
-          "details": [
-            "Picking an eSpeak or AI voice no longer passes its name to Windows speech."
+            "Backspace and Delete now say the letter you erase.",
+            "This works at every Typing echo setting, even none.",
+            "Typing echo still sets what you hear while you type."
           ]
         }
       ]

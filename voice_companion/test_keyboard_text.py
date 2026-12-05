@@ -192,6 +192,14 @@ class KeyboardTextTests(unittest.TestCase):
         self.assertEqual(typing_feedback('test','test ',5,'words'),'test')
         self.assertEqual(typing_feedback('test','test ',5,'characters and words'),'space. test')
         self.assertIsNone(typing_feedback('tes','test',4,'none'))
+        # Erasing is said at every setting: a letter by name, a word whole, more as Deleted.
+        for echo in ('characters','words','characters and words','none'):
+            with self.subTest(echo=echo):
+                self.assertEqual(typing_feedback('hello world','hello ',6,echo,'BackSpace',11),'world')      # Control+Backspace
+                self.assertEqual(typing_feedback('hello world','world',0,echo,'Delete',0),'hello')          # Control+Delete
+                self.assertEqual(typing_feedback('one two three','',0,echo,'BackSpace',13),'Deleted.')       # a selection
+                self.assertEqual(typing_feedback('a b','ab',1,echo,'BackSpace',2),'space')
+                self.assertEqual(typing_feedback('ab','a',1,echo,'BackSpace',2),'b')
         self.assertEqual(typing_feedback('cat','bat',1,'characters'),'b')
     def test_keyboard_voice_preferences_persist_without_reconfiguring_accounts_or_engines(self):
         with tempfile.TemporaryDirectory() as folder,patch.object(companion,'APP',Path(folder)),patch.object(companion,'APP_WINDOW',None),patch.object(companion,'KEYBOARD_DIRTY',{}),patch.object(companion,'PREFERENCES',dict(DEFAULTS)),patch.object(companion,'speak'),patch.object(companion,'apply_settings',side_effect=AssertionError('Unrelated engines must not be reconfigured')):

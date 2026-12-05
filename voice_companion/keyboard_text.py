@@ -181,14 +181,29 @@ def caret_feedback(text,caret,key,control=False,selection=None,old_selection=Non
     if char in ('','\n','\r') or char in INVISIBLE and is_blank(text[line_at(text,caret)[0]:line_at(text,caret)[1]]):return BLANK,''
     return character(char),char
 
+def deleted_feedback(removed):
+    """What was erased: a letter by its name, a word (Control+Backspace) whole, more than a word
+    as Deleted."""
+    if len(removed)==1:return character(removed)
+    word=removed.strip()
+    if word and not re.search(r'\s',word) and len(word)<=40:return word
+    return 'Deleted.'
+
 def typing_feedback(before,after,caret,echo,key=None,old_caret=None):
-    if echo=='none' or before==after:return None
+    if before==after:return None
+    # Erasing is always said, whatever Typing echo is set to (Will, November 28, 2026: with echo
+    # set to none, Backspace said nothing). JAWS and NVDA say the erased letter at every setting.
     if len(after)<len(before):
-        if key=='Delete':return character(after[caret:caret+1])
+        if key=='Delete':
+            erased=len(before)-len(after)
+            # One letter: the letter now under the cursor, as JAWS says. A word (Control+Delete) or
+            # a selection: what was erased.
+            return character(after[caret:caret+1]) if erased==1 else deleted_feedback(before[caret:caret+erased])
         if key=='BackSpace' and old_caret is not None:
             removed=before[caret:old_caret]
-            return character(removed[-1:]) if removed else 'Deleted.'
+            return deleted_feedback(removed) if removed else 'Deleted.'
         return 'Deleted.'
+    if echo=='none':return None
     start=0
     while start<min(len(before),len(after)) and before[start]==after[start]:start+=1
     end_before=len(before);end_after=len(after)
