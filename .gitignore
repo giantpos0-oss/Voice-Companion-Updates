@@ -1,2 +1,10 @@
 __pycache__/
 *.pyc
+
+# Speech runtimes and their source add-ons are prepared on the build machine
+# from the .nvda-addon files, never committed (they are large binary data).
+*.nvda-addon
+*.NVDA-Addon
+/voice_companion/readspeaker/
+/voice_companion/vocalizer/
+/voice_companion/espeak/
