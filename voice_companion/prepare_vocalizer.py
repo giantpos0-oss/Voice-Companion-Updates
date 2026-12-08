@@ -85,11 +85,14 @@ def _slug(name):
     return re.sub(r'[^A-Za-z0-9._-]+', '-', name).strip('-')
 
 
-def prepare(destination, addon_paths=None):
+def prepare(destination, addon_paths=None, engine_only=False, voices_only=False):
     """Extract the Vocalizer runtime into *destination*.
 
     *addon_paths* — one or more .nvda-addon file paths (driver and voices). If
     None, looks for bundled addon files beside this script.
+    *engine_only* — extract just the engine (lib/ and common/) and skip the large
+    voice data. The app bundles the engine this way; voices are downloaded on
+    demand (vocalizer_store.py).
     """
     destination = Path(destination).resolve()
 
@@ -129,7 +132,7 @@ def prepare(destination, addon_paths=None):
                         if rel:
                             _extract_to(zf, member, common_dir / rel)
                         found_driver = True
-            elif kind and kind.startswith('voice:'):
+            elif kind and kind.startswith('voice:') and not engine_only:
                 slug = kind[len('voice:'):]
                 target = voices_dir / slug
                 for member, normalized in _safe_members(zf):
@@ -141,25 +144,36 @@ def prepare(destination, addon_paths=None):
                     _extract_to(zf, member, target / normalized)
                 found_voices.append(slug)
 
-    verify(destination, found_driver, found_voices)
+    verify(destination, found_driver, found_voices, engine_only=engine_only, voices_only=voices_only)
 
 
-def verify(destination, found_driver=None, found_voices=None):
+def verify(destination, found_driver=None, found_voices=None, engine_only=False, voices_only=False):
     """Check that the runtime is minimally functional."""
     destination = Path(destination)
     lib = destination / 'lib'
     common = destination / 'common'
     voices = destination / 'voices'
 
+    if voices_only:
+        # Building the download catalog: only the voice data matters here.
+        if not voices.is_dir() or not [d for d in voices.iterdir() if d.is_dir()]:
+            raise OSError('No Vocalizer voice data folders found; include at least one voice add-on')
+        print('Vocalizer voices extracted: %d in %s'
+              % (len([d for d in voices.iterdir() if d.is_dir()]), destination))
+        return
+
     if not lib.is_dir() or not any(lib.rglob('ve.dll')):
         raise OSError('Vocalizer engine (ve.dll) not found; include the Vocalizer driver add-on')
     if not common.is_dir() or not any(common.glob('*.dat')):
         raise OSError('Vocalizer shared data (common/*.dat) not found')
+    dll_count = len(list(lib.rglob('ve.dll')))
+    if engine_only:
+        print('Vocalizer engine ready: %d engine arch(es) in %s (voices download on demand)'
+              % (dll_count, destination))
+        return
     if not voices.is_dir() or not [d for d in voices.iterdir() if d.is_dir()]:
         raise OSError('No Vocalizer voice data folders found; include at least one voice add-on')
-
     voice_count = len([d for d in voices.iterdir() if d.is_dir()])
-    dll_count = len(list(lib.rglob('ve.dll')))
     print('Vocalizer runtime ready: %d engine arch(es), %d voices in %s'
           % (dll_count, voice_count, destination))
 
@@ -169,5 +183,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description='Prepare Vocalizer Expressive 2 runtime')
     parser.add_argument('destination', help='Target directory for the runtime')
     parser.add_argument('addons', nargs='*', help='Path(s) to .nvda-addon files')
+    parser.add_argument('--engine-only', action='store_true',
+                        help='Extract only the engine (lib/ and common/); skip voice data')
     args = parser.parse_args()
-    prepare(args.destination, args.addons or None)
+    prepare(args.destination, args.addons or None, engine_only=args.engine_only)

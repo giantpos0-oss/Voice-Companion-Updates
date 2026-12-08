@@ -2570,6 +2570,109 @@ def use_synthesizer(text):
     return True
 
 
+VOCALIZER_DOWNLOAD_THREAD = None
+
+
+def _vocalizer_run_downloads(entries, switch_when_done):
+    """Download one or more Vocalizer voices on a background thread, speaking progress."""
+    global VOCALIZER_DOWNLOAD_THREAD
+    import vocalizer_store
+    try:
+        done = []
+        for entry in entries:
+            speak_status('Downloading Vocalizer ' + entry['name'] + '. This can take a few minutes.')
+            marker = {'next': 25}
+            def report(percent, marker=marker):
+                if percent < 100 and percent >= marker['next']:
+                    speak_status(str(marker['next']) + ' percent.')
+                    marker['next'] += 25
+            try:
+                vocalizer_store.download_voice(entry, progress=report)
+            except Exception:
+                speak_status('Vocalizer ' + entry['name'] + ' could not be downloaded. Please try again later.')
+                continue
+            done.append(entry)
+            speak_status('Vocalizer ' + entry['name'] + ' is ready.')
+        if done and switch_when_done:
+            entry = done[-1]
+            display = 'Vocalizer ' + entry['name'] + ' (' + entry['accent'] + ')'
+            choose_voice(('vocalizer', display, entry['code']))
+            save_speech_settings()
+            speak_status('Now using ' + display + '.')
+        elif done:
+            speak_status('Say use vocalizer, then select voice, to choose one.')
+    finally:
+        VOCALIZER_DOWNLOAD_THREAD = None
+
+
+def vocalizer_download(text, mode='awake', typed=False):
+    """Download Vocalizer voices on demand. "Download voice" lists them; "download
+    voice <name>" gets one and switches to it; "download all voices" gets them all."""
+    global VOCALIZER_DOWNLOAD_THREAD
+    cmd = normalized_command(text)
+    is_list = cmd in ('download voice', 'download voices', 'download vocalizer voices',
+                      'list vocalizer voices', 'vocalizer voices')
+    is_all = cmd in ('download all voices', 'download all vocalizer voices')
+    is_one = cmd.startswith('download voice ')
+    if not (is_list or is_all or is_one):
+        return False
+    if writing_dictation(mode, typed):
+        return False   # in a document or email these words are text, not a command
+    import vocalizer_speech, vocalizer_store
+    if not vocalizer_speech.engine_folder():
+        speak('Vocalizer is not installed in this copy of Voice Companion.')
+        return True
+    if VOCALIZER_DOWNLOAD_THREAD is not None and VOCALIZER_DOWNLOAD_THREAD.is_alive():
+        speak('A Vocalizer voice is already downloading. I will tell you when it is ready.')
+        return True
+    voices = vocalizer_store.catalog().get('voices', [])
+    if not voices:
+        speak('The list of Vocalizer voices could not be reached. Please check the internet connection and try again.')
+        return True
+    installed = {code for _, code in vocalizer_speech.installed_voices()}
+    not_installed = [v for v in voices if v['code'] not in installed]
+
+    if is_list:
+        if not not_installed:
+            speak('You already have every Vocalizer voice. Say use vocalizer to switch to it.')
+            return True
+        names = ', '.join(v['name'] + ' (' + v['accent'] + ')' for v in not_installed)
+        speak('You can download these Vocalizer voices: ' + names +
+              '. Say download voice and the name, for example, download voice ' + not_installed[0]['name'] + '.')
+        return True
+
+    if is_all:
+        if not not_installed:
+            speak('You already have every Vocalizer voice.')
+            return True
+        VOCALIZER_DOWNLOAD_THREAD = threading.Thread(target=_vocalizer_run_downloads,
+            args=(not_installed, False), name='Vocalizer download', daemon=True)
+        VOCALIZER_DOWNLOAD_THREAD.start()
+        speak('Downloading all ' + str(len(not_installed)) + ' Vocalizer voices. This is several gigabytes '
+              'and can take a while. I will tell you as each one is ready.')
+        return True
+
+    wanted = normalized_command(cmd[len('download voice '):])
+    match = next((v for v in voices if normalized_command(v['name']) == wanted), None)
+    if match is None and wanted:
+        match = next((v for v in voices if normalized_command(v['name']).startswith(wanted)), None)
+    if match is None:
+        speak('I could not find a Vocalizer voice by that name. Say download voice, with no name, to hear the list.')
+        return True
+    if match['code'] in installed:
+        display = 'Vocalizer ' + match['name'] + ' (' + match['accent'] + ')'
+        choose_voice(('vocalizer', display, match['code']))
+        save_speech_settings()
+        speak('You already have ' + match['name'] + '. Now using ' + display + '.')
+        return True
+    VOCALIZER_DOWNLOAD_THREAD = threading.Thread(target=_vocalizer_run_downloads,
+        args=([match], True), name='Vocalizer download', daemon=True)
+    VOCALIZER_DOWNLOAD_THREAD.start()
+    speak('Downloading Vocalizer ' + match['name'] + '. This can take a few minutes. '
+          'I will switch to it when it is ready.')
+    return True
+
+
 def voice_menu(command):
     global SYNTH_PICK_INDEX, VOICE_PICK_ENGINE, VOICE_PICK_INDEX, VOICE_PICK_ORIGINAL
     global VOICE_PICK_CONFIRM, AI_VOICE_NAME, ESPEAK_VOICE_NAME
@@ -5376,6 +5479,7 @@ def _handle(text, mode, typed=False):
             speak('AI voice setup requires the app window.')
         return mode
     if use_synthesizer(text):return mode
+    if vocalizer_download(text, mode, typed):return mode
     bare_audio_control = normalized_command(text) in ('stop','resume') and MEDIA_HUB is not None and bool(MEDIA_HUB.player.kind)
     control = None if bare_audio_control else speech_control(text)
     if control:

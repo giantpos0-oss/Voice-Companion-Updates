@@ -70,30 +70,65 @@ class TestSpeedPitch(unittest.TestCase):
         self.assertLessEqual(vocalizer_speech.pitch_percent(20), 200)
 
 
-class TestSdkFolder(unittest.TestCase):
+class TestEngineFolder(unittest.TestCase):
+    """The engine is 'set up' when lib/ and common/ exist; voices are separate."""
+
     def test_missing_returns_none(self):
         with patch.dict(os.environ, {'VC_VOCALIZER': '/nonexistent'}, clear=False):
-            self.assertIsNone(vocalizer_speech.sdk_folder('/nonexistent2'))
+            self.assertIsNone(vocalizer_speech.engine_folder('/nonexistent2'))
 
-    def test_valid_folder(self):
+    def test_engine_present_without_voices(self):
         with tempfile.TemporaryDirectory() as td:
             (Path(td) / 'lib').mkdir()
-            (Path(td) / 'voices').mkdir()
-            self.assertEqual(vocalizer_speech.sdk_folder(td), Path(td))
+            (Path(td) / 'common').mkdir()      # no voices yet — still "set up"
+            self.assertEqual(vocalizer_speech.engine_folder(td), Path(td))
+            self.assertEqual(vocalizer_speech.sdk_folder(td), Path(td))  # alias
 
-    def test_folder_without_voices_is_not_valid(self):
+    def test_lib_without_common_is_not_set_up(self):
         with tempfile.TemporaryDirectory() as td:
-            (Path(td) / 'lib').mkdir()   # no voices/ dir
-            self.assertIsNone(vocalizer_speech.sdk_folder(td))
+            (Path(td) / 'lib').mkdir()         # engine needs common/ too
+            self.assertIsNone(vocalizer_speech.engine_folder(td))
+
+
+class TestInstalledVoices(unittest.TestCase):
+    def test_lists_from_folder_names_without_engine(self):
+        with tempfile.TemporaryDirectory() as td:
+            data = Path(td) / 'data'
+            for slug in ('enu-Allison-PremiumHigh', 'eng-Kate-PremiumHigh', 'eni-Veena-PremiumHigh'):
+                (data / 'voices' / slug).mkdir(parents=True)
+            with patch.object(vocalizer_speech, 'data_folder', return_value=data), \
+                 patch.dict(os.environ, {}, clear=True):
+                voices = vocalizer_speech.installed_voices()
+        names = [n for n, _ in voices]
+        codes = [c for _, c in voices]
+        self.assertIn('Vocalizer Allison (US English)', names)
+        self.assertIn('Vocalizer Kate (British English)', names)
+        self.assertIn('Vocalizer Veena (Indian English)', names)
+        self.assertIn('vocalizer:Allison', codes)
+
+    def test_empty_when_no_voices(self):
+        with tempfile.TemporaryDirectory() as td:
+            with patch.object(vocalizer_speech, 'data_folder', return_value=Path(td)), \
+                 patch.dict(os.environ, {}, clear=True):
+                self.assertEqual(vocalizer_speech.installed_voices(), [])
+
+    def test_name_and_accent_from_slug(self):
+        self.assertEqual(vocalizer_speech._name_from_slug('enu-Allison-PremiumHigh'), ('Allison', 'US English'))
+        self.assertEqual(vocalizer_speech._name_from_slug('ens-Fiona-PremiumHigh'), ('Fiona', 'Scottish English'))
 
 
 class TestAvailableVoices(unittest.TestCase):
-    def test_no_sdk_returns_empty(self):
-        with patch.object(vocalizer_speech, 'sdk_folder', return_value=None):
+    def test_no_voices_returns_empty(self):
+        with patch.object(vocalizer_speech, 'installed_voices', return_value=[]):
             self.assertEqual(vocalizer_speech.available_voices(), [])
 
-    def test_engine_failure_returns_empty(self):
-        with patch.object(vocalizer_speech, 'engine', side_effect=vocalizer_speech.VocalizerError('x')):
+    def test_lists_installed(self):
+        rows = [('Vocalizer Allison (US English)', 'vocalizer:Allison')]
+        with patch.object(vocalizer_speech, 'installed_voices', return_value=rows):
+            self.assertEqual(vocalizer_speech.available_voices(), rows)
+
+    def test_error_returns_empty(self):
+        with patch.object(vocalizer_speech, 'installed_voices', side_effect=OSError('x')):
             self.assertEqual(vocalizer_speech.available_voices(), [])
 
 

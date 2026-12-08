@@ -152,6 +152,7 @@ class VE_OUTDATA(Structure):
 
 
 def data_folder():
+    """The writable per-user folder. Downloaded voices live under its voices/."""
     return Path(os.getenv('LOCALAPPDATA', str(Path.home()))) / 'VoiceCompanion' / FOLDER_NAME
 
 
@@ -161,15 +162,81 @@ def _app_folder():
     return base / FOLDER_NAME
 
 
-def sdk_folder(folder=None):
-    """The folder with lib/ and voices/, or None."""
+def _candidate_folders(folder=None):
     for place in (os.getenv('VC_VOCALIZER'), folder, data_folder(), _app_folder()):
-        if not place:
-            continue
-        place = Path(place)
-        if (place / 'lib').is_dir() and (place / 'voices').is_dir():
+        if place:
+            yield Path(place)
+
+
+def engine_folder(folder=None):
+    """The folder holding the engine: lib/ (ve.dll) and common/ shared data, or None.
+
+    The engine ships bundled with the app; voices are downloaded separately, so
+    the engine is 'set up' as soon as lib/ and common/ exist, even with no voice
+    installed yet.
+    """
+    for place in _candidate_folders(folder):
+        if (place / 'lib').is_dir() and (place / 'common').is_dir():
             return place
     return None
+
+
+# Kept under the old name: callers use it to ask 'is Vocalizer set up?'.
+sdk_folder = engine_folder
+
+
+def voices_data_root():
+    """Where downloaded voices are installed (writable)."""
+    return data_folder() / 'voices'
+
+
+def voice_dirs(folder=None):
+    """Every installed voice folder, across the app's bundle and the data folder."""
+    seen = {}
+    roots = [p / 'voices' for p in _candidate_folders(folder)]
+    for root in roots:
+        if root.is_dir():
+            for child in sorted(root.iterdir()):
+                if child.is_dir() and child.name not in seen:
+                    seen[child.name] = child
+    return list(seen.values())
+
+
+def _name_from_slug(slug):
+    """'enu-Allison-PremiumHigh' -> ('Allison', 'US English'). The folder name is
+    the Vocalizer voice name, which ve_ttsOpen needs, plus its language and model."""
+    parts = slug.split('-')
+    name = parts[1] if len(parts) > 1 else slug
+    tlw = parts[0] if parts else ''
+    return name, _accent(tlw)
+
+
+_ACCENTS = {'enu': 'US English', 'eng': 'British English', 'ena': 'Australian English',
+            'ene': 'Irish English', 'ens': 'Scottish English', 'eni': 'Indian English',
+            'enz': 'New Zealand English', 'enw': 'Welsh English'}
+
+
+def _accent(tlw):
+    return _ACCENTS.get(str(tlw).lower(), 'English')
+
+
+def installed_voices(folder=None):
+    """Installed voices as [(display name, code)], read from folder names.
+
+    This needs no engine, so the voice picker is fast and works before the engine
+    is ever loaded. The engine is started only when speech is actually made.
+    """
+    out = []
+    seen = set()
+    for directory in voice_dirs(folder):
+        name, accent = _name_from_slug(directory.name)
+        code = voice_code(name)
+        if code in seen:
+            continue
+        seen.add(code)
+        out.append(('Vocalizer ' + name + ' (' + accent + ')', code))
+    out.sort(key=lambda row: row[0].lower())
+    return out
 
 
 def speed_percent(rate):
@@ -224,9 +291,10 @@ class Engine:
     """Wraps the Vocalizer engine DLLs (ve.dll etc.) and the bundled voice data."""
 
     def __init__(self, folder=None):
-        self.folder = Path(folder) if folder else sdk_folder()
+        self.folder = Path(folder) if folder else engine_folder()
         if self.folder is None:
             raise VocalizerError('Vocalizer is not set up on this computer.')
+        self._base_folder = folder
         self.lock = threading.Lock()
         self._voice_list = []
         self._instances = {}        # voice name -> VE_HSAFE
@@ -256,11 +324,11 @@ class Engine:
         self._ve = self._load_ve(lib_dir / 've.dll')
         self._platform = self._load_platform(lib_dir / 'vplatform.dll')
 
+        # The engine's shared data, then every installed voice folder (bundled or
+        # downloaded into the data folder).
         resource_paths = [str(self.folder / 'common')]
-        voices_root = self.folder / 'voices'
-        for child in sorted(voices_root.iterdir()):
-            if child.is_dir():
-                resource_paths.append(str(child))
+        for child in voice_dirs(self._base_folder):
+            resource_paths.append(str(child))
 
         self._install = VE_INSTALL()
         self._install.fmtVersion = VE_CURRENT_VERSION
@@ -517,16 +585,31 @@ def engine():
     """The shared engine, started once, or None when Vocalizer is not set up."""
     global _ENGINE
     with _ENGINE_LOCK:
-        if _ENGINE is None and sdk_folder():
+        if _ENGINE is None and engine_folder():
             _ENGINE = Engine()
         return _ENGINE
 
 
+def reset_engine():
+    """Drop the running engine so the next synthesis picks up newly installed voices."""
+    global _ENGINE
+    with _ENGINE_LOCK:
+        old, _ENGINE = _ENGINE, None
+    if old is not None:
+        try:
+            old.close()
+        except Exception:
+            pass
+
+
 def available_voices():
-    """[(display name, code)] for the voice picker; empty when not set up."""
+    """[(display name, code)] of installed voices, for the picker.
+
+    Read from the voice folders, so it is fast and needs no engine. The engine is
+    loaded only when speech is made. Empty when no voice is installed yet.
+    """
     try:
-        current = engine()
-        return [(name, code) for name, code, _ in current.voices()] if current else []
+        return installed_voices()
     except Exception:
         return []
 
