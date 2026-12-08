@@ -2453,6 +2453,7 @@ def voice_choices(engine=None):
         from espeak_speech import VOICES as ESPEAK_VOICES
         choices += [('espeak', 'eSpeak ' + name, code) for name, code in ESPEAK_VOICES]
     choices += [('readspeaker', name, code) for name, code in readspeaker_voices()]
+    choices += [('vocalizer', name, code) for name, code in vocalizer_voices()]
     if AI_SPEECH is not None:
         from ai_voice_settings import VOICES
         choices += [('ai', 'AI voice ' + name.title(), name) for name in VOICES]
@@ -2491,11 +2492,12 @@ def choose_voice(choice):
     global AI_VOICE_NAME, ESPEAK_VOICE_NAME
     interrupt_speech()
     kind, name, value = choice
-    if ESPEAK_SPEECH is not None: ESPEAK_SPEECH.enabled = kind in ('espeak', 'readspeaker')
+    if ESPEAK_SPEECH is not None: ESPEAK_SPEECH.enabled = kind in ('espeak', 'readspeaker', 'vocalizer')
     if AI_SPEECH is not None: AI_SPEECH.enabled = kind == 'ai'
     if kind == 'ai': AI_VOICE_NAME = value
-    elif kind in ('espeak', 'readspeaker'): ESPEAK_VOICE_NAME = value
+    elif kind in ('espeak', 'readspeaker', 'vocalizer'): ESPEAK_VOICE_NAME = value
     if kind == 'readspeaker': PREFERENCES['readspeaker_last_voice'] = value   # "Use ReadSpeaker" returns to it
+    if kind == 'vocalizer': PREFERENCES['vocalizer_last_voice'] = value   # "Use Vocalizer" returns to it
     # Only a Windows voice goes to the Windows speech engine. This was "else", which also handed
     # eSpeak and AI voice names (such as 'en-us') to it whenever one of those was chosen.
     elif kind == 'windows': voice.Voice = value
@@ -2506,6 +2508,7 @@ def synthesizers():
     choices = [('windows', 'SAPI')]
     if ESPEAK_AVAILABLE: choices.append(('espeak', 'eSpeak NG'))
     if readspeaker_voices(): choices.append(('readspeaker', 'ReadSpeaker'))
+    if vocalizer_voices(): choices.append(('vocalizer', 'Vocalizer'))
     if AI_SPEECH is not None: choices.append(('ai', 'AI voice'))
     return choices
 
@@ -2534,9 +2537,9 @@ PICK_CONFIRM = frozenset(('that one', 'confirm that', 'okay', 'ok', 'use that vo
 
 def use_synthesizer(text):
     global SYNTH_PICK_INDEX, VOICE_PICK_INDEX, VOICE_PICK_ORIGINAL, VOICE_PICK_ENGINE
-    if normalized_command(text) not in ('use sapi','use sapi voice','use ai voice','use windows voice','use espeak','use espeak voice','use e speak','use readspeaker','use read speaker','use readspeaker voice','use read speaker voice'):return False
+    if normalized_command(text) not in ('use sapi','use sapi voice','use ai voice','use windows voice','use espeak','use espeak voice','use e speak','use readspeaker','use read speaker','use readspeaker voice','use read speaker voice','use vocalizer','use vocaliser','use vocalizer voice','use vocaliser voice'):return False
     requested = normalized_command(text)
-    kind = 'windows' if requested in ('use windows voice','use sapi','use sapi voice') else 'ai' if requested == 'use ai voice' else 'readspeaker' if 'read' in requested else 'espeak'
+    kind = 'windows' if requested in ('use windows voice','use sapi','use sapi voice') else 'ai' if requested == 'use ai voice' else 'readspeaker' if 'read' in requested else 'vocalizer' if 'vocali' in requested else 'espeak'
     if TEXT_MODE:
         choices = []
     elif kind == 'windows':
@@ -2550,15 +2553,123 @@ def use_synthesizer(text):
         voices = readspeaker_voices()
         last = ESPEAK_VOICE_NAME if ESPEAK_VOICE_NAME.startswith('readspeaker:') else PREFERENCES.get('readspeaker_last_voice')
         choices = [('readspeaker', name, code) for name, code in voices if code == last][:1] or [('readspeaker', name, code) for name, code in voices][:1]
+    elif kind == 'vocalizer':
+        voices = vocalizer_voices()
+        last = ESPEAK_VOICE_NAME if ESPEAK_VOICE_NAME.startswith('vocalizer:') else PREFERENCES.get('vocalizer_last_voice')
+        choices = [('vocalizer', name, code) for name, code in voices if code == last][:1] or [('vocalizer', name, code) for name, code in voices][:1]
     else: choices = []
     if choices:
         choose_voice(choices[0])
         SYNTH_PICK_INDEX = VOICE_PICK_INDEX = VOICE_PICK_ORIGINAL = VOICE_PICK_ENGINE = None
-        others = len(readspeaker_voices()) - 1 if kind == 'readspeaker' else 0
+        others = len(readspeaker_voices()) - 1 if kind == 'readspeaker' else len(vocalizer_voices()) - 1 if kind == 'vocalizer' else 0
+        label = 'ReadSpeaker' if kind == 'readspeaker' else 'Vocalizer' if kind == 'vocalizer' else ''
         speak('Using ' + choices[0][1] + '.' + remembered(save_speech_settings) +
-              (' To choose another ReadSpeaker voice, say select voice.' if others > 0 else ''))
+              ((' To choose another ' + label + ' voice, say select voice.') if others > 0 and label else ''))
     else:
         speak('That synthesizer is not configured. Ask your trainer to check setup.')
+    return True
+
+
+VOCALIZER_DOWNLOAD_THREAD = None
+
+
+def _vocalizer_run_downloads(entries, switch_when_done):
+    """Download one or more Vocalizer voices on a background thread, speaking progress."""
+    global VOCALIZER_DOWNLOAD_THREAD
+    import vocalizer_store
+    try:
+        done = []
+        for entry in entries:
+            speak_status('Downloading Vocalizer ' + entry['name'] + '. This can take a few minutes.')
+            marker = {'next': 25}
+            def report(percent, marker=marker):
+                if percent < 100 and percent >= marker['next']:
+                    speak_status(str(marker['next']) + ' percent.')
+                    marker['next'] += 25
+            try:
+                vocalizer_store.download_voice(entry, progress=report)
+            except Exception:
+                speak_status('Vocalizer ' + entry['name'] + ' could not be downloaded. Please try again later.')
+                continue
+            done.append(entry)
+            speak_status('Vocalizer ' + entry['name'] + ' is ready.')
+        if done and switch_when_done:
+            entry = done[-1]
+            display = 'Vocalizer ' + entry['name'] + ' (' + entry['accent'] + ')'
+            choose_voice(('vocalizer', display, entry['code']))
+            save_speech_settings()
+            speak_status('Now using ' + display + '.')
+        elif done:
+            speak_status('Say use vocalizer, then select voice, to choose one.')
+    finally:
+        VOCALIZER_DOWNLOAD_THREAD = None
+
+
+def vocalizer_download(text, mode='awake', typed=False):
+    """Download Vocalizer voices on demand. "Download voice" lists them; "download
+    voice <name>" gets one and switches to it; "download all voices" gets them all."""
+    global VOCALIZER_DOWNLOAD_THREAD
+    cmd = normalized_command(text)
+    is_list = cmd in ('download voice', 'download voices', 'download vocalizer voices',
+                      'list vocalizer voices', 'vocalizer voices')
+    is_all = cmd in ('download all voices', 'download all vocalizer voices')
+    is_one = cmd.startswith('download voice ')
+    if not (is_list or is_all or is_one):
+        return False
+    if writing_dictation(mode, typed):
+        return False   # in a document or email these words are text, not a command
+    import vocalizer_speech, vocalizer_store
+    if not vocalizer_speech.engine_folder():
+        speak('Vocalizer is not installed in this copy of Voice Companion.')
+        return True
+    if VOCALIZER_DOWNLOAD_THREAD is not None and VOCALIZER_DOWNLOAD_THREAD.is_alive():
+        speak('A Vocalizer voice is already downloading. I will tell you when it is ready.')
+        return True
+    voices = vocalizer_store.catalog().get('voices', [])
+    if not voices:
+        speak('The list of Vocalizer voices could not be reached. Please check the internet connection and try again.')
+        return True
+    installed = {code for _, code in vocalizer_speech.installed_voices()}
+    not_installed = [v for v in voices if v['code'] not in installed]
+
+    if is_list:
+        if not not_installed:
+            speak('You already have every Vocalizer voice. Say use vocalizer to switch to it.')
+            return True
+        names = ', '.join(v['name'] + ' (' + v['accent'] + ')' for v in not_installed)
+        speak('You can download these Vocalizer voices: ' + names +
+              '. Say download voice and the name, for example, download voice ' + not_installed[0]['name'] + '.')
+        return True
+
+    if is_all:
+        if not not_installed:
+            speak('You already have every Vocalizer voice.')
+            return True
+        VOCALIZER_DOWNLOAD_THREAD = threading.Thread(target=_vocalizer_run_downloads,
+            args=(not_installed, False), name='Vocalizer download', daemon=True)
+        VOCALIZER_DOWNLOAD_THREAD.start()
+        speak('Downloading all ' + str(len(not_installed)) + ' Vocalizer voices. This is several gigabytes '
+              'and can take a while. I will tell you as each one is ready.')
+        return True
+
+    wanted = normalized_command(cmd[len('download voice '):])
+    match = next((v for v in voices if normalized_command(v['name']) == wanted), None)
+    if match is None and wanted:
+        match = next((v for v in voices if normalized_command(v['name']).startswith(wanted)), None)
+    if match is None:
+        speak('I could not find a Vocalizer voice by that name. Say download voice, with no name, to hear the list.')
+        return True
+    if match['code'] in installed:
+        display = 'Vocalizer ' + match['name'] + ' (' + match['accent'] + ')'
+        choose_voice(('vocalizer', display, match['code']))
+        save_speech_settings()
+        speak('You already have ' + match['name'] + '. Now using ' + display + '.')
+        return True
+    VOCALIZER_DOWNLOAD_THREAD = threading.Thread(target=_vocalizer_run_downloads,
+        args=([match], True), name='Vocalizer download', daemon=True)
+    VOCALIZER_DOWNLOAD_THREAD.start()
+    speak('Downloading Vocalizer ' + match['name'] + '. This can take a few minutes. '
+          'I will switch to it when it is ready.')
     return True
 
 
@@ -2585,6 +2696,7 @@ def voice_menu(command):
         if command in ('select voice', 'choose voice'):
             kind = 'espeak' if ESPEAK_SPEECH and ESPEAK_SPEECH.enabled else 'ai' if AI_SPEECH and AI_SPEECH.enabled else 'windows'
             if kind == 'espeak' and ESPEAK_VOICE_NAME.startswith('readspeaker:'): kind = 'readspeaker'
+            elif kind == 'espeak' and ESPEAK_VOICE_NAME.startswith('vocalizer:'): kind = 'vocalizer'
             VOICE_PICK_ENGINE = kind
             SYNTH_PICK_INDEX = None
             VOICE_PICK_INDEX = 0
@@ -2641,6 +2753,11 @@ def record_espeak_error(exc):
         APP.mkdir(parents=True, exist_ok=True)
         (APP / 'readspeaker-error.txt').write_text('ReadSpeaker failure: ' + type(exc).__name__ + '\n' + str(exc)[:500] + '\n', encoding='utf-8')
         return
+    if ESPEAK_VOICE_NAME.startswith('vocalizer:'):
+        # The engine's own reason (a missing voice, a data problem), never the words being spoken.
+        APP.mkdir(parents=True, exist_ok=True)
+        (APP / 'vocalizer-error.txt').write_text('Vocalizer failure: ' + type(exc).__name__ + '\n' + str(exc)[:500] + '\n', encoding='utf-8')
+        return
     kind = 'speech generation' if isinstance(exc, (subprocess.SubprocessError, OSError, ValueError)) else 'audio playback'
     code = getattr(exc, 'returncode', None)
     APP.mkdir(parents=True, exist_ok=True)
@@ -2660,10 +2777,15 @@ def configure_espeak_speech():
         has_readspeaker = _readspeaker_folder() is not None
     except Exception:
         has_readspeaker = False
-    # The shared player drives both eSpeak and ReadSpeaker. ReadSpeaker has its own
-    # engine, so set the player up when either one is present; ReadSpeaker never
-    # depends on the eSpeak binary being installed.
-    if program is None and not has_readspeaker: return False
+    try:
+        from vocalizer_speech import sdk_folder as _vocalizer_folder
+        has_vocalizer = _vocalizer_folder() is not None
+    except Exception:
+        has_vocalizer = False
+    # The shared player drives eSpeak, ReadSpeaker and Vocalizer. ReadSpeaker and
+    # Vocalizer each have their own engine, so set the player up when any one is
+    # present; neither depends on the eSpeak binary being installed.
+    if program is None and not has_readspeaker and not has_vocalizer: return False
     from ai_speech import AISpeech
     def fallback():
         import pythoncom
@@ -2671,15 +2793,20 @@ def configure_espeak_speech():
         pythoncom.CoInitialize()
         return win32com.client.Dispatch('SAPI.SpVoice')
     def local_voice(text, rate):
-        # ReadSpeaker voices (readspeaker_speech.py) share this local speech player with eSpeak.
+        # ReadSpeaker and Vocalizer voices share this local speech player with eSpeak.
         if ESPEAK_VOICE_NAME.startswith('readspeaker:'):
             from readspeaker_speech import synthesize as readspeaker
             # The player chops the PCM into blocks itself, so hand it one bytes
             # object like eSpeak does, not a generator of pieces.
             return readspeaker(text, rate, voice=ESPEAK_VOICE_NAME, pitch=SPEECH_PITCH, pieces=False)
+        if ESPEAK_VOICE_NAME.startswith('vocalizer:'):
+            from vocalizer_speech import synthesize as vocalizer
+            return vocalizer(text, rate, voice=ESPEAK_VOICE_NAME, pitch=SPEECH_PITCH, pieces=False)
         return synthesize(text, rate, voice=ESPEAK_VOICE_NAME, program=program, pitch=SPEECH_PITCH)
     def local_name():
-        return 'ReadSpeaker' if ESPEAK_VOICE_NAME.startswith('readspeaker:') else 'eSpeak'
+        if ESPEAK_VOICE_NAME.startswith('readspeaker:'): return 'ReadSpeaker'
+        if ESPEAK_VOICE_NAME.startswith('vocalizer:'): return 'Vocalizer'
+        return 'eSpeak'
     ESPEAK_SPEECH = AISpeech(fallback, local_voice, engine_name=local_name, error_callback=record_espeak_error)
     return True
 
@@ -2689,6 +2816,16 @@ def readspeaker_voices():
     if ESPEAK_SPEECH is None:return []
     try:
         from readspeaker_speech import available_voices
+        return available_voices()
+    except Exception:
+        return []
+
+
+def vocalizer_voices():
+    """Vocalizer voices on this computer (none unless a helper set them up)."""
+    if ESPEAK_SPEECH is None:return []
+    try:
+        from vocalizer_speech import available_voices
         return available_voices()
     except Exception:
         return []
@@ -5342,6 +5479,7 @@ def _handle(text, mode, typed=False):
             speak('AI voice setup requires the app window.')
         return mode
     if use_synthesizer(text):return mode
+    if vocalizer_download(text, mode, typed):return mode
     bare_audio_control = normalized_command(text) in ('stop','resume') and MEDIA_HUB is not None and bool(MEDIA_HUB.player.kind)
     control = None if bare_audio_control else speech_control(text)
     if control:
@@ -7621,12 +7759,22 @@ if __name__ == '__main__':
                             threading.Thread(target=self_check, args=(APP / 'readspeaker-check.txt', SPEECH_RATE), name='ReadSpeaker check', daemon=True).start()
                     except Exception:
                         pass
+                    try:
+                        from vocalizer_speech import sdk_folder as _vc_folder, self_check as _vc_self_check
+                        if _vc_folder():
+                            # Evaluation (vocalizer_speech.py): record what works, on a thread, never blocking start.
+                            threading.Thread(target=_vc_self_check, args=(APP / 'vocalizer-check.txt', SPEECH_RATE), name='Vocalizer check', daemon=True).start()
+                    except Exception:
+                        pass
                     ESPEAK_SPEECH.enabled = bool(stored.get('espeak_enabled', False))
                     from espeak_speech import ALL_VOICES as ESPEAK_VOICES
                     if stored.get('espeak_voice') in {code for _, code in ESPEAK_VOICES}: ESPEAK_VOICE_NAME = stored['espeak_voice']
                     elif str(stored.get('espeak_voice','')).startswith('readspeaker:'):
                         # A ReadSpeaker voice only while it is still set up here; otherwise US English eSpeak.
                         if stored['espeak_voice'] in {code for _, code in readspeaker_voices()}: ESPEAK_VOICE_NAME = stored['espeak_voice']
+                    elif str(stored.get('espeak_voice','')).startswith('vocalizer:'):
+                        # A Vocalizer voice only while it is still set up here; otherwise US English eSpeak.
+                        if stored['espeak_voice'] in {code for _, code in vocalizer_voices()}: ESPEAK_VOICE_NAME = stored['espeak_voice']
             except Exception:
                 ESPEAK_SPEECH = None
                 ESPEAK_AVAILABLE = False
@@ -7644,13 +7792,17 @@ if __name__ == '__main__':
                 # A record of which engines came up, so a helper can see why a
                 # synthesizer (ReadSpeaker, eSpeak) is or is not offered.
                 from readspeaker_speech import sdk_folder as _rs_folder
+                from vocalizer_speech import sdk_folder as _vc_folder
                 rs_count = len(readspeaker_voices())
+                vc_count = len(vocalizer_voices())
                 lines = ['Speech engines at startup',
                          'eSpeak NG binary: ' + ('yes' if ESPEAK_AVAILABLE else 'no'),
-                         'Shared player (eSpeak/ReadSpeaker): ' + ('ready' if ESPEAK_SPEECH is not None else 'not ready'),
+                         'Shared player (eSpeak/ReadSpeaker/Vocalizer): ' + ('ready' if ESPEAK_SPEECH is not None else 'not ready'),
                          'AI voice: ' + ('ready' if AI_SPEECH is not None else 'not ready'),
                          'ReadSpeaker folder: ' + str(_rs_folder()),
                          'ReadSpeaker voices offered: ' + str(rs_count),
+                         'Vocalizer folder: ' + str(_vc_folder()),
+                         'Vocalizer voices offered: ' + str(vc_count),
                          'Synthesizers offered: ' + ', '.join(label for _, label in synthesizers())]
                 (APP / 'speech-engines.txt').write_text('\n'.join(lines) + '\n', encoding='utf-8')
             except Exception:
