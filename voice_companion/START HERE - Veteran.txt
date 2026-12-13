@@ -274,9 +274,9 @@ Web browser opens the web browser menu. Web favorites lists the pages you saved.
 You can still say "Web browser", "Web history", or "Download manager" from the main menu.
 Media has Radio, Podcasts, Media player, and YouTube. Shut down or restart has Shut down the computer and Restart the computer. Each one still asks first.
 To open Office tools, say "Office tools", or press Enter on it. To open Organizer, say "Organizer". To open Web tools, say "Web tools". Move and choose the same way as on the main menu.
-In Office tools, Organizer, Web tools, or Shut down or restart, say "Help with main menu", or press F1 twice quickly, to hear this part of the guide.
-When you leave an app you opened from Office tools, Organizer, or Web tools, you go back to that menu. Escape there goes back to the main menu, on that menu's name. "Main menu" and F1 always go straight to the first item of the main menu.
-When you get to the main menu, you hear only the item you are on. For example, you hear "File manager (F), 1 of 10." The letter is the key that jumps to that item.
+In Office tools, Organizer, Web tools, or Shut down or restart, say "Help with main menu", or press F1, to hear this part of the guide.
+When you leave an app you opened from Office tools, Organizer, or Web tools, you go back to that menu. Escape there goes back to the main menu, on that menu's name. "Main menu" always goes straight to the first item of the main menu.
+When you get to the main menu, you hear "Main menu", then the item you are on. For example, you hear "Main menu. File manager (F), 1 of 10." The letter is the key that jumps to that item.
 Favorite apps is your own short list of apps. To open it, press Control+F1 on any screen, or say "Favorite apps".
 - It lists the apps you chose. The last item is Change favorite apps.
 - Change favorite apps opens Options on Favorite apps. Press Space on each app you want. Control+Up Arrow and Control+Down Arrow change the order.
@@ -293,9 +293,9 @@ Keys that only work on the main menu:
 - To hear the speech mode, say "What mode?", or press Control+M.
 - To open the guide folder, say "Open user guides", or press Control+G.
 - To start the tutorial, say "Start tutorial", or press Control+T.
-- To open Help, say "Help", "Help me", or "What can I say?", or press F1 twice quickly. On the main menu, Help is this user guide.
+- To open Help, say "Help", "Help me", or "What can I say?", or press F1. On the main menu, Help is this user guide.
 The main menu is the first screen. "Go back" there tells you so.
-If the main menu does not know your words, it says "I did not understand that. You are on the main menu. Press F1 twice for help."
+If the main menu does not know your words, it says "I did not understand that. You are on the main menu. Press F1 for help."
 On the main menu, Alt says that you are in the main menu. The main menu is already a menu, so it has no Alt menu of its own.
 On most other screens, press Alt to open a menu of that screen's actions. These menus work like Windows menus. Each group and each item has a letter, said after its name, such as "Reply (R), 3 of 9."
 - Press a group's letter to open the group. For example, in email, press Alt, then M for Message.
@@ -308,9 +308,9 @@ If a screen has no Alt menu, or you must answer a question first, Alt tells you 
 
 1.4 Keys that work everywhere
 These keys work on every screen in Companion. Learn these first.
-- To go back to the main menu, say "Main menu", or press F1. If a document has changes, Companion asks you to save it first.
-- To go back one step, press Escape.
-- To hear help for the screen you are on, press F1 twice quickly.
+- To hear help for the screen you are on, press F1. In a document you get document help. On a web page you get web help.
+- To go back one step, press Escape. Press it again until you hear "Main menu".
+- To go straight to the main menu, say "Main menu". If a document has changes, Companion asks you to save it first.
 - To open Favorite apps, say "Favorite apps", or press Control+F1.
 - To open the menu for the screen you are on, press Alt.
 - To stop speech at once, press Control.
@@ -347,10 +347,10 @@ You can keep using the keyboard if the microphone is not working.
 2. USING VOICE COMMANDS
 
 2.1 Give a command
-Say a command, then wait for the reply. For example, say "Help", or press F1 twice quickly, to open the guide.
+Say a command, then wait for the reply. For example, say "Help", or press F1, to open the guide.
 In a menu, say "Next", then "That one" to choose the item you hear. Or press Down Arrow, then Enter.
-To return to the start, say "Main menu", or press F1.
-This guide gives each task as a spoken command, then a key. For example: say "Help", or press F1 twice quickly. The key does the same thing as the spoken command.
+To return to the start, say "Main menu", or press Escape until you hear "Main menu".
+This guide gives each task as a spoken command, then a key. For example: say "Help", or press F1. The key does the same thing as the spoken command.
 Names in the examples are sample names. Use your own document, contact, folder, or favorite name instead.
 If a command or key fails because of a problem in Voice Companion, you hear that it did not work. You stay where you were, so you can try again.
 
@@ -385,7 +385,7 @@ When Companion asks a question, listen to the item name and the action first.
 - To stop it, say "No" or "Cancel", or press Alt+N or Escape.
 - You can also use the arrows or Tab to choose Yes or No, then press Enter.
 - Home selects Yes. End selects No.
-- To hear the question again, press F1 twice quickly.
+- To hear the question again, press F1.
 
 2.6 Check the time and date
 - To hear the time, say "What time is it?", or press F12.
@@ -402,10 +402,10 @@ When Companion asks a question, listen to the item name and the action first.
 
 3.1 Open a Help topic
 Help reads this guide to you inside the app. Each chapter is a Help topic.
-To open Help, say "Help", or press F1 twice quickly on the main menu. To choose a topic, say "Next", "Previous", and "That one", or use the arrows and Enter.
+To open Help, say "Help", or press F1 on the main menu. To choose a topic, say "Next", "Previous", and "That one", or use the arrows and Enter.
 To go straight to a topic, say "Help with", followed by its name. For example, say "Help with documents", "Help with email", or "Help with web".
 Other useful requests are "Help with radio", "Help with podcasts", "Help with presets", and "Help with commands".
-On most screens, F1 twice quickly opens the Help topic for that screen. Home and End reach the ends of a list.
+On every screen, F1 opens the Help topic for that screen. In Help, press F1, or say "Help with using help", to hear how Help works. Home and End reach the ends of a list.
 If Help does not know your words, it says so, and says what to say next. While Help reads aloud, it does not answer, so talk in the room does not stop the reading.
 Press Alt to open the help menu. It has Help topics, Subsections, Release notes, Tutorial, the guide folder, Close help, and Main menu.
 
@@ -444,8 +444,8 @@ Courses cover Getting around, Alt menus, Word processor, Email, Web tools, File 
 - When it is not right, you hear what you said or pressed, and what to do. Try again.
 - After two tries, say "Show me" to hear just how to do it, or "Skip" to go on. You can also press Y to hear how, or N to skip.
 - To hear the step again, say "Repeat".
-- For tutorial help, say "What can I say?", or press F1 twice quickly.
-- To stop, say "Stop tutorial", or press Escape. F1 and "Main menu" stop it too. Your place is saved.
+- For tutorial help, say "What can I say?", or press F1.
+- To stop, say "Stop tutorial", or press Escape. "Main menu" stops it too. Your place is saved.
 - When a step asks for one of these keys or words, it does that step instead.
 - Some keys still do their own job: F12 says the time, F3 says what is playing, and F9 turns the microphone off or on. "Stop talking" and the speech speed and volume commands work too.
 - At the end of a lesson, press Enter, or say "Next lesson", for the next one. Say "Lesson list" to choose another.
@@ -469,7 +469,7 @@ To set an exact value, say the setting name and a number:
 - Volume: say "Volume", then a number from zero to one hundred, such as "Volume fifty".
 - Pitch: say "Pitch", then a number from minus ten to ten, such as "Pitch minus three".
 These settings change only Companion's voice. They do not change text size or music volume.
-To use the keyboard, press Alt+O and open Voice options. Use Tab to reach a setting, then use the arrows to change it. Choose OK to save.
+To use the keyboard, press Alt+O and open Voice options. Use the arrows to reach a setting, then press Enter. Use the arrows to choose a value, then press Enter. It is saved at once.
 
 4.3 Choose a voice
 1. Say "Voice list" or "List voices".
@@ -477,7 +477,7 @@ To use the keyboard, press Alt+O and open Voice options. Use Tab to reach a sett
 3. Choose a voice from that system.
 4. Listen to the sample and confirm your choice.
 Use "Next voice", "Previous voice", and "Okay" to choose. Say "Cancel voice" to keep your old choice.
-With the keyboard, press Alt+O and choose Voice options. The voice list is first. Choose with the arrows, then choose OK. It lists the voices of the synthesizer in use. To change the synthesizer, use Synthesizer options.
+With the keyboard, press Alt+O and choose Voice options. The voice list is first. Press Enter, choose with the arrows, then press Enter. It lists the voices of the synthesizer in use. To change the synthesizer, use Synthesizer options.
 The speech systems are:
 - SAPI: the voices that come with Windows.
 - eSpeak: a small voice with US and UK English choices.
@@ -488,10 +488,9 @@ Older 32-bit voices, such as NeoSpeech voices, now show in the SAPI list too. If
 4.4 Use an AI voice
 An AI voice reads some app text through an online service. A helper must set it up first.
 1. Open Options, then Synthesizer options.
-2. Your helper types the service key in the private AI API key box. This key is a code that lets the app use the speech service.
-3. Check the box Allow narration text to be sent to OpenAI. Check it only if you agree to send the text.
-4. Choose OK to save.
-5. Say "Use AI voice".
+2. Your helper chooses AI API key, then types the service key. It is private and never said. This key is a code that lets the app use the speech service.
+3. Set Allow narration text to be sent to OpenAI to On. Turn it on only if you agree to send the text.
+4. Say "Use AI voice".
 To go back to a local voice, say "Use SAPI" or "Use eSpeak".
 An AI voice needs internet access and may use paid service credit. Long reading may take a moment to start.
 Companion uses a local voice for typing and menu moves, so you hear each key at once. If online speech fails, Companion uses local speech.
@@ -601,7 +600,7 @@ Programs and unknown file types are never run from here.
 - At the top of a drive, Escape goes to the drive list.
 - At the drive list, Escape goes back to where you came from: Favorite apps or the main menu.
 - To go straight to the drive list, say "Drive list", or press Control+D.
-- To leave File manager, say "Main menu", or press F1.
+- To leave File manager, say "Main menu", or press Escape until you hear "Main menu".
 For example, from Documents, then Voice Companion, Escape goes back to Documents.
 
 6.5 Tag several items
@@ -650,7 +649,7 @@ If Windows cannot finish, check the folder before you try again.
 - To open the File manager menu, say "File manager menu", or press Alt. It has five groups: Actions, Search, Sort, Picture, and Go to.
 - Press Enter to open a group. Each item says its key and its voice command. Escape goes back to the groups, then to your files.
 - Tab does not move anywhere on the File manager screen. Everything is in the list or on the Alt menu.
-- To hear the main commands, say "File manager help", or press F1 twice quickly.
+- To hear the main commands, say "File manager help", or press F1.
 - To type a command, press Alt+T.
 - If a slow location is loading, Escape stops that request.
 A file change that has started must finish. Do not repeat it until you hear the result.
@@ -721,8 +720,8 @@ Document reader is in Office tools on the main menu. Say "Document reader", or c
 - Open a document, Control+O. Browse to a file, then press Enter to read it.
 - Recent documents, Control+R. The files you read last, newest first. A file that is gone is taken off the list.
 - Options, Alt+O. Choose whether a file is read aloud as soon as it opens.
-- Help, F1 twice quickly.
-- Main menu, F1.
+- Help, F1.
+- Main menu.
 Escape in a document goes back to this menu. Escape on the menu goes back to Office tools, or to the main menu if you started there.
 
 7.2 Open supported files
@@ -743,13 +742,13 @@ A damaged file says what to do next. If Companion kept an earlier copy, say "Ope
 - To move by heading, table, link, or list, say "Next heading" or "Next table", or press H, T, K, or L. Hold Shift to move back.
 - To follow a link, press Enter on it.
 - To select and copy text, use the usual text keys.
-For reader help, say "Help with document reader", or press F1 twice quickly.
+For reader help, say "Help with document reader", or press F1.
 Press Alt to open the document menu. It has Read, Go to, and Leave and help.
 
 7.4 Return to your files
 To close the reader, say "Back to files", or press Escape. You return to where you opened the file, on that same file. That can be File manager, the file list from Open a document, or your recent documents.
-To go to the main menu, say "Main menu", or press F1.
-You can open Options while you read. When you save Options, you return to the reader.
+To go to the main menu, say "Main menu".
+You can open Options while you read. When you close Options, you return to the reader.
 
 7.5 Know the reading limits
 - Web pages and books are read without scripts or online content.
@@ -770,7 +769,7 @@ Choose Word processor in Office tools to open its menu. You can also say "Word p
 - Open a document, or press Control+O. This starts at the File manager start place. That is the drive list unless you changed it.
 - Recent documents, or press Control+R. This lists files you used in the app. A file that is gone is taken off the list, and you hear how many were removed.
 - Options, or press Alt+O. This opens Word processor options.
-For help, say "Help with documents", or press F1 twice quickly in the Word processor menu.
+For help, say "Help with documents", or press F1 in the Word processor menu.
 To start a document:
 1. Say "Create a document". Or choose Word processor, then press Control+N.
 2. Companion says, "Please say or type the name for your document, then press Enter or say confirm."
@@ -913,7 +912,7 @@ Document keys:
 - Control+Enter makes a new paragraph.
 - Control+Shift+R reads the document.
 - F4 starts dictation. Shift+F4 pauses it.
-- F1 twice quickly opens help. F1 once goes to the main menu. Alt+O opens Word processor options. Alt+T lets you type any voice command.
+- F1 opens document help. Alt+O opens Word processor options. Alt+T lets you type any voice command.
 - In a table, Tab and Shift+Tab move by cell. Alt+Up Arrow and Alt+Down Arrow move by row. Alt+Left Arrow and Alt+Right Arrow move by column.
 
 9. WRITE A NOTE
@@ -924,15 +923,15 @@ Choose Notepad in Office tools, or say "Notepad". The Notepad menu opens. It has
 - Create a note, or press Control+N.
 - Open a note, or press Control+O.
 - Options, or press Alt+O.
-- Main menu, or press F1.
+- Main menu.
 To write a note:
 1. Choose Create a note. From the main menu, you can also say "Write a note" to start one at once.
 2. Speak or type your note. Press Enter after typed words.
 3. To listen to it, say "Read from top", or press Control+R.
 4. To save it, say "Save note", or press Control+S.
 To save the note and go back to the Notepad menu, say "Go back", or press Escape. Escape on the Notepad menu goes back to Office tools, or to the main menu if you started there.
-To save the note and go straight to the main menu, say "Main menu", or press F1. Going to sleep also saves your text.
-For Notepad help, say "Help with notepad", or press F1 twice quickly.
+To save the note and go straight to the main menu, say "Main menu". Going to sleep also saves your text.
+For Notepad help, say "Help with notepad", or press F1.
 Press Alt to open the note menu. Its Note group has Read note, Save and close note, and Saved notes. Its Edit group has New line, Undo, Redo, and Remove last words. Its Options and help group has Notepad options, Notepad help, and Main menu. Words you typed are added to the note first.
 
 9.2 Review or change a note
@@ -1081,7 +1080,7 @@ The selection and formatting commands in chapters 5 and 8 work in the message bo
 - To write words that sound like commands, say "Type literally" first.
 - To reverse an edit, say "Undo", or press Control+Z. Undo also brings back an address or subject you changed. To put it back, say "Redo", or press Control+Y.
 - To hear the whole draft, say "Read email draft", or press Control+R.
-For help, say "Help with writing email", or press F1 twice quickly.
+For help, say "Help with writing email", or press F1.
 
 11.4 Save or cancel a draft
 - To keep a message for later, say "Save draft" or "Save", or press Control+S.
@@ -1248,7 +1247,7 @@ Email letter keys work in the message list and in an open message:
 - U: to remove all marks, say "Clear selection", or press U.
 - L: to hear the files sent with a message, say "What's attached" or "List attachments", or press L.
 - Space marks a message. Delete deletes. F2 renames a folder. F5 checks for new mail.
-For email help, say "Help with email", or press F1 twice quickly.
+For email help, say "Help with email", or press F1.
 The Messages per list setting is in Email options. Choices include 10, 20, 30, 40, 50, 100, 1000, and all.
 
 12.7 Open and save attachments
@@ -1270,7 +1269,7 @@ Keys and voice commands in the Attachments list:
 - Control+I: to hear what kind of file it is, its size, and where it is, say "Read attachment details", or press Control+I.
 - Delete: in an email you are writing, to take the file off, say "Remove attachment", or press Delete.
 - Control+O: in an email you are writing, to attach another file, say "Attach a file", or press Control+O.
-- F1 twice: for help in the list, say "Help with attachments", or press F1 twice quickly.
+- F1: for help in the list, say "Help with attachments", or press F1.
 Press Alt to open the attachments menu. It has the same choices.
 To save several files at once, tag them first. Then Control+S saves every tagged file in Downloads. Control+D saves them all in one folder you name. With nothing tagged, these keys save the file you are on. The tags clear once the files are saved.
 You can say a file's name the way you would say it:
@@ -1302,7 +1301,7 @@ A person saved in both places is in the list once. The list is in order by name.
 - To hear the next or previous contact by voice, say "Next contact" or "Previous contact".
 - To leave Address manager, say "Close contacts", or press Escape. You go back to Organizer, or to the main menu if you started there.
 Press Alt to open the Address manager menu. It lists every action with its key.
-For help on this screen, say "Help with contacts", or press F1 twice quickly.
+For help on this screen, say "Help with contacts", or press F1.
 
 13.2 Hear a contact's details
 Press Enter on a contact to open its details. If it has an email address, the first choice is Email this person. Then you hear the name, each email address, each phone number, and where it is saved.
@@ -1384,7 +1383,7 @@ Each event says its time, its name, and its calendar. For example: ten thirty AM
 - To leave Schedule manager, say "Close calendar", or press Escape. You go back to Organizer, or to the main menu if you started there.
 A day with no events says No events. An event that goes past midnight is on both days. If the day could not be read, you hear only why, not No events.
 Press Alt to open the Schedule manager menu. It lists every action with its key.
-For help on this screen, say "Help with calendar", or press F1 twice quickly.
+For help on this screen, say "Help with calendar", or press F1.
 
 14.2 Move to another day
 - To go to the next day, say "Next day", or press Right Arrow.
@@ -1610,11 +1609,11 @@ To go back or forward a page:
 - To go back, say "Go back" or "Back", or press Alt+Left Arrow.
 - To go forward, say "Go forward" or "Forward", or press Alt+Right Arrow.
 Companion says "Going back" at once. Then it says the page title and puts you where you were, such as on the link you followed. If there is no page to go back to, you hear "There is no previous page." Ads that change by themselves do not stop you from going back.
-To reload the page, say "Refresh page", or press F5. For web help, say "Help with web", or press F1 twice quickly.
+To reload the page, say "Refresh page", or press F5. For web help, say "Help with web", or press F1.
 To leave the page:
 - Escape from page reading opens the web browser menu. If a text box, page dialog, or list is open, Escape closes that first.
 - "Leave website" also opens the web browser menu.
-- "Main menu" or F1 leaves the web browser.
+- "Main menu" leaves the web browser.
 - To close the browser window, say "Close browser window", or press Control+Shift+W. This works even when Keep browser window open is on, and from the web browser menu. Companion then goes to the main menu.
 If you use your own Chrome with the extension, its tabs stay open. Companion just lets go of it.
 
@@ -1715,7 +1714,7 @@ To open the download manager, say "Download manager", or press Control+D on a we
 - To hear its size, folder, and website, say "Download details".
 - To go back, say "Close downloads", or press Escape. You return to the same place on the page.
 Press Alt to open the downloads menu. It lists every action with its key.
-For help on this screen, say "Help with downloads", or press F1 twice quickly.
+For help on this screen, say "Help with downloads", or press F1.
 
 17.3 Pause, resume, or cancel
 - To pause or resume the download you are on, say "Pause or resume download", or press Space. You can also say "Pause download" or "Resume download".
@@ -1740,7 +1739,7 @@ To find the file in File manager, say "Open downloads folder".
 17.6 Choose the download folder
 Downloads go to your own Downloads folder at first. To choose another folder:
 1. Press Alt+O. Choose Web browser options.
-2. Tab to Download folder.
+2. Move to Download folder, then press Enter.
 3. Type the full path of the folder, such as C:\Users\Will\Music. You can also type Desktop or Documents. Leave the box empty to go back to your Downloads folder.
 4. Press Enter to save.
 Companion checks that the folder exists and can hold files. If it cannot, you hear what to fix.
@@ -1808,7 +1807,7 @@ While a file plays, these keys control it:
 To move a different amount, say "Back" or "Forward", followed by the time, such as "Forward 2 minutes".
 When you move, you hear how far you moved and where you are, such as 1 minute 23 seconds of 4 minutes 5 seconds. At the start or end of the file, you hear that instead.
 To change the speed, say "Playback speed", or choose it in the player menu. Then type a number from 0.5 to 3 and press Enter.
-For player help, say "Help with media player", or press F1 twice quickly.
+For player help, say "Help with media player", or press F1.
 
 19.3 Use the player menu
 While a file plays, only Alt opens the player menu. You can also say "Player menu".
@@ -1856,7 +1855,7 @@ The radio screen has two lists: an actions list and a results list. When it open
 - To choose a list by voice, say "Radio menu", "Actions", or "Results".
 - To run an action by voice, say its name, such as "List stations" or "Record current station".
 When a station is selected, its actions include saving it, recording it, scheduling a recording, and playing or pausing.
-For radio help, say "Help with radio", or press F1 twice quickly.
+For radio help, say "Help with radio", or press F1.
 
 20.4 Control audio
 - Say "Pause audio", "Resume audio", "Play", or "Stop audio" to control playback.
@@ -1973,7 +1972,7 @@ The podcast screen has an actions list and a results list. When it opens, you he
 - Alt moves you to the podcasts menu, which is the actions list. Press Alt again to go back to the results.
 - To move by voice, say "Podcasts menu", "Actions", "Results", "Next action", or "Previous action".
 Actions also include downloads, playback, chapters, and the previous or next episode or show.
-For podcast help, say "Help with podcasts", or press F1 twice quickly.
+For podcast help, say "Help with podcasts", or press F1.
 
 23.3 Pause, seek, or move by chapter
 - Say "Pause audio", "Resume audio", "Play", or "Stop audio" to control playback.
@@ -2039,30 +2038,34 @@ Check the name before you agree, so you do not remove the wrong show.
 25. CHANGE YOUR OPTIONS
 
 25.1 Open, change, and save a setting
-To open Options, say "Options", or press Alt+O.
-1. Use the arrows to choose a category, then press Enter. You hear its full name, such as Verbosity options dialog.
-2. Use Tab or Shift+Tab to reach a setting, OK, or Cancel.
-3. Use the arrows to change a listed choice. Press Space to check or uncheck a box.
-4. Type in a text box when needed.
-5. Press Enter in a setting, or choose OK, to save. You hear Options saved. Options closes and takes you back to your last task, and names it, such as Main menu.
-To leave without saving, choose Cancel, or press Escape.
-Each setting says what kind of control it is, then its value:
-- A check box says checked or not checked. Press Space to change it.
-- A combo box says its choice, and where it is in the list, such as "2 of 3". Use Up Arrow and Down Arrow to change it.
-- An edit combo box, such as the font, lets you type a choice or pick one with the arrows.
-- An edit box says what is in it, or blank. Type to change it. A password edit box says hidden.
-- A button says button. Press Enter or Space to use it.
-- A list box, such as the one in Favorite apps, says the item you are on and where it is, such as "3 of 12". Use the arrows to move in it.
-Tab moves between the settings, then OK and Cancel. It skips the small buttons for a helper with a mouse, such as Move up. Their keys do the same thing.
-By voice, say "Next", "Previous", and "Okay" to open a category, or say its name. To change a setting, say "Set", the setting name, "to", and the value. For example, say "Set Speech rate to 4".
+To open Options, say "Options", or press Alt+O. Options works in three levels: categories, then options, then values.
+1. Use Up Arrow and Down Arrow to choose a category, such as Voice options. Then press Enter.
+2. Use the arrows to choose an option, such as Speech rate. You hear its name and its value. Then press Enter.
+3. Use the arrows to choose a value. Then press Enter. It is saved at once, and you hear "Saved".
+There is no OK button. Each value you choose with Enter is saved as soon as you choose it.
+Escape goes back one level and changes nothing. From the categories, Escape closes Options. You go back to your last task, and hear its name, such as Main menu.
+How each kind of option works:
+- An on or off option, such as Bold text, has two values: Off and On. Choose one, then press Enter.
+- An option with a list, such as Verbosity, shows its values. Choose one, then press Enter.
+- An option you type, such as Download folder, asks you to type the value in the box. Press Enter to save it. Escape cancels.
+- Some lists, such as Start File manager in, also have Type another value at the end.
+- The AI API key is private. It is never said or shown, and it is never taken by voice. Type it instead.
+- A button, such as Check for updates now, runs when you press Enter. Options closes first.
+- A list, such as Favorite apps, opens a list of its own. See part 25.11. Each change is saved at once. Escape goes back.
+Home and End reach the first and last item. A letter jumps to the next item that starts with it. Press F1 for help with Options.
+If a value cannot be saved, you hear why, and the old value stays.
+By voice:
+- Say a category name, such as "Email options", to open it.
+- Say "Next", "Previous", and "That one" to move and choose. Say "Go back" to go back one level.
+- To change an option, say its name and the value. For example, say "Speech rate 4" or "Verbosity low". It is saved at once.
+- For an on or off option, say "On" or "Off".
+- To leave Options, say "Close options".
 Each button in Options also has its own spoken command, such as "Add account" or "Check for updates". You can say it from outside Options too.
-To go back to the categories without saving, say "Cancel" or "Back", or press Escape. To leave Options, say "Close settings".
-If you open another category or tool before you choose OK, unsaved changes are lost.
 
 25.2 Choose how much speech you hear
 These settings are in Verbosity options.
 - Verbosity: how many hints you hear. High gives full hints. Medium gives shorter hints. Low gives brief prompts. This never shortens a document, email, error message, or Yes or No question.
-- Hints and help messages: tips on what you can say or press next, such as "Press F1 twice for help." It is on at first. Turn it off when you know the app well. Then you hear just the result. Say "Hints off" or "Hints on" to change it from any screen.
+- Hints and help messages: tips on what you can say or press next, such as "Press F1 for help." It is on at first. Turn it off when you know the app well. Then you hear just the result. Say "Hints off" or "Hints on" to change it from any screen.
 With hints off, you still hear every question and how to answer it, such as "Say Yes to save or No to cancel." You still hear what went wrong and what to do next. If Companion did not understand you, it still says so.
 - Spoken punctuation: which marks are read. Choose none, some, most, or all.
 - Typing echo: what you hear while you type. Choose words, characters, characters and words, or none. Backspace and Delete always say what you erase, at every setting.
@@ -2075,7 +2078,7 @@ When encountering capital letters sets how a single capital letter sounds while 
 - Say cap says the word cap just before the letter, with no pause. You hear "cap B".
 - The sound is a short tone before the letter. The cue plays once when you reach or type the letter.
 - The delayed letter name uses your normal pitch and plays no tone.
-- To set it, open Options, then Verbosity. Tab to When encountering capital letters. Use the arrows to choose, then choose OK. Cancel keeps your old choice.
+- To set it, open Options, then Verbosity options. Choose When encountering capital letters, then press Enter. Use the arrows to choose, then press Enter. Escape keeps your old choice.
 - By voice, say "Capital letters play a sound", "Capital letters raise pitch", "Capital letters lower pitch", "Capital letters say cap", or "Capital letters do nothing". These save at once.
 The choice is used in every part of the app, and is kept after you close it.
 Letter names, such as Alpha after A, use your normal voice. Whole words and sentences keep their usual voice. With an AI voice, single letters use the local voice so you hear them quickly. Private password text is never read aloud.
@@ -2084,11 +2087,11 @@ Letter names, such as Alpha after A, use your normal voice. Whole words and sent
 In Voice options, you can choose the voice, then change Speech rate, Voice pitch, and Speech volume. Voice options also hold the audio ducking settings. See part 25.4.
 - The voice list shows the voices of the synthesizer in use.
 - Up Arrow raises the rate, pitch, or volume. Down Arrow lowers it.
-Listen to the voice sample before you save. Control silences the sample. Escape cancels the category.
+As you arrow through the values, you hear each one in that voice. Press Enter to save it. Control silences the sample. Escape keeps your old choice.
 In Synthesizer options, you can choose SAPI, eSpeak, or an AI voice when one is set up. Then choose the voice in Voice options. This category also holds the private AI service key.
-- The checkbox Allow narration text to be sent to OpenAI gives your permission for online speech.
-- A blank key box keeps the saved key.
-- To remove the saved key, check Remove saved AI key and choose OK.
+- Allow narration text to be sent to OpenAI gives your permission for online speech. Set it to On.
+- Pressing Enter with nothing typed keeps the saved key.
+- To remove the saved key, set Remove saved AI key to On.
 Ask your helper if you need to set up an AI voice.
 
 25.4 Audio ducking
@@ -2107,10 +2110,10 @@ Ducking level sets how much quieter the sound gets. The choices are:
 To change these settings with the keyboard:
 1. Press Alt+O to open Options.
 2. Choose Voice options.
-3. Tab to Audio ducking. Press Space to turn it on or off.
-4. Tab to Ducking level. Use the arrows to choose Light, Medium, or Strong.
-5. Tab to Also lower other apps. Press Space to turn it on or off.
-6. Choose OK to save. Cancel keeps your old choices.
+3. Choose Audio ducking, press Enter, then choose On or Off and press Enter.
+4. Choose Ducking level, press Enter, then choose Light, Medium, or Strong and press Enter.
+5. Choose Also lower other apps, press Enter, then choose On or Off and press Enter.
+Each choice is saved at once. Escape keeps your old choice.
 To change these settings by voice, say one of these. They save at once.
 - "Audio ducking off" or "Turn audio ducking off".
 - "Audio ducking on" or "Turn audio ducking on".
@@ -2126,7 +2129,7 @@ Microphone level sets how loud Companion makes the microphone while it listens. 
 Dictation type is a separate choice:
 - Old school keeps the speech entry you used before. It is the default.
 - AI-based uses the local AI speech model and light cleanup. The model adds stops and capital letters as you speak. Cleanup removes um, uh, and clear repeated starts. For example, "I I, um, want to go" becomes "I want to go".
-To choose, press Alt+O and choose Input options. Tab to Dictation type. Use the arrows to choose Old school or AI-based. Choose OK to save. Cancel keeps the old choice.
+To choose, press Alt+O and choose Input options. Choose Dictation type, then press Enter. Use the arrows to choose Old school or AI-based, then press Enter. Escape keeps the old choice.
 About AI-based dictation:
 - It works for speech in documents, notes, email, and web text boxes. Typed text and commands work as usual.
 - Names, passwords, codes, and web addresses are not cleaned up. Say "Type literally" before words you want kept just as spoken.
@@ -2139,7 +2142,7 @@ In Email options:
 - Sending account chooses the address for new mail.
 - Messages per list sets how many messages load at once.
 - Announce email header names sets whether Companion says From, Subject, or another header name before its value.
-- Spoken email headers chooses which details you hear: From, Subject, Date, or Size. Keep at least one. Press Space to add or remove one. Alt+Up Arrow and Alt+Down Arrow change its place in the order.
+- Spoken email headers chooses which details you hear: From, Subject, Date, or Size. Keep at least one. Press Enter to open the list. Press Space to add or remove one. Alt+Up Arrow and Alt+Down Arrow change its place in the order.
 - Thunderbird window chooses what happens to Thunderbird when Companion starts it for your email. See below.
 - Add an email account starts the setup steps in chapter 10.
 Thunderbird window has two choices:
@@ -2212,7 +2215,7 @@ Display options change how the Companion window looks. They help if you have low
 - Highlight color: the color of the selected item and the caret. Automatic swaps the text and background colors. It is the strongest choice.
 - Line spacing on screen: single, one and a half, or double.
 - Show the window full screen: the window fills the screen. It is on at first.
-Changes show as soon as you choose OK. They are kept after you close the app. To change the size or colors without Options, see chapter 30.
+Changes show as soon as you choose them. They are kept after you close the app. To change the size or colors without Options, see chapter 30.
 
 25.11 Favorite apps in Options
 This category chooses the apps in Favorite apps, the menu that Control+F1 opens. It is the last category in Options. It used to be called My menu.
@@ -2230,7 +2233,7 @@ Voice commands in the list:
 - "Move up" or "Move down": move the app one place.
 - "Move to top" or "Move to bottom": move the app to the first or last place.
 - "Next" or "Previous": go to the next or previous app.
-To save, press Enter, or choose OK. To keep your earlier list, press Escape, or choose Cancel.
+Each change is saved at once. Press Escape or Enter to go back to the options.
 Favorite apps shows the apps you select, in the order of this list. No app is selected at first. At first the list is in this order:
 - File manager
 - Word processor
@@ -2303,7 +2306,7 @@ Companion does not force Windows to restart. It tells you if a restart is needed
 
 27.3 Read the release notes
 Release notes tell you what changed in a version and how to use the changes.
-- To open them, say "What's new" or "Release notes". Or press F1 twice quickly on the main menu, press End to reach What's new, then press Enter.
+- To open them, say "What's new" or "Release notes". Or press F1 on the main menu, press End to reach What's new, then press Enter.
 - To review them, use "Continue reading", "Next paragraph", "Previous paragraph", and the other reading commands.
 - To go back to your task, say "Close help", or press Escape until Help closes.
 The notes name the current version and the earlier version they compare it with.
@@ -2385,7 +2388,7 @@ The Companion window shows what you hear. This helps if you have some sight, or 
 - The last thing Companion said is under the name.
 - The list or menu you are in fills the middle. The selected item has an arrow in front of it. It is also bold and highlighted, so you can find it without seeing colors.
 - In a document, email, note, help topic, or web page, the text fills the middle. The line with the caret has its own background. The caret is wide and does not blink.
-- A short hint is under the typing box. It names the screen, says F1 twice for help, and gives the main keys. While Companion is asleep, it says how to wake it up. With the microphone off, it says to use the keys.
+- A short hint is under the typing box. It names the screen, says F1 for help, and gives the main keys. While Companion is asleep, it says how to wake it up. With the microphone off, it says to use the keys.
 - The window follows you as you move. It never takes your keys or adds speech.
 
 30.2 Change the text size
@@ -2537,7 +2540,7 @@ Google may also refuse to sign in a browser that a program controls. If Google s
 
 31.9 Keys, menus, and other audio
 - Press Alt to open the YouTube actions menu. It has every action, with its key.
-- For help, say "Help with YouTube", or press F1 twice quickly.
+- For help, say "Help with YouTube", or press F1.
 - When a video starts, radio, podcasts, and media files pause. If you start the radio again, the video pauses.
 - Control+P pauses or plays the video from any screen in Companion.
 - A video keeps playing when you go to the Media menu or another screen.

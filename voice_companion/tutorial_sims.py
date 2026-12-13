@@ -934,7 +934,7 @@ class FavoritesSim(Sim):
     def __init__(self):
         from favorite_list import FavoriteList
         from settings_model import SettingsSession
-        # A staged Options session, as the dialog has: OK would save it, and here nothing ever does.
+        # A staged Options session: the real Options saves each change at once; here nothing is saved.
         self.list = FavoriteList(SettingsSession({}, {}))
 
     def menu(self):

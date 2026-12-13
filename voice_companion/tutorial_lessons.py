@@ -1094,12 +1094,15 @@ def build(app):
         Step('Press Down Arrow to hear the next category.', sim='cats', goal=index_goal('cats', 1),
              how='Press the Down Arrow key once.', screen='settings', replay=(('key', 'Down'),)),
         Step('Press Enter to open that category.', keys=('Enter',),
-             reply=lambda s, v: s['cats'].items[s['cats'].index][0] + ' dialog. Here, no setting changes.', screen='settings'),
-        Step('Press Tab to reach a control. In a choice, the arrows change it. On a checkbox, Space changes it.',
-             keys=('Tab',), reply='Each control says its name and its value.', screen='settings'),
-        Step('Press Escape to close Options without saving. Choose OK to save.', keys=('Escape',),
-             reply='Options closed. ' + app.options_return_notice('awake') + ' Pressing Enter in a setting, or '
-                   'choosing OK, saves instead.', screen='settings', command='cancel settings'),
+             reply=lambda s, v: s['cats'].items[s['cats'].index][0] + '. You hear its first option and its value. '
+                                'Here, no setting changes.', screen='settings'),
+        Step('Press Enter to open an option. You hear its values.', keys=('Enter',),
+             reply='Up Arrow and Down Arrow choose a value. Enter saves it at once. There is no OK button.',
+             screen='settings'),
+        Step('Press Escape to go back one level without a change.', keys=('Escape',),
+             reply='Escape goes back one level. Nothing changed.', screen='settings'),
+        Step('Press Escape until Options closes. Every value you chose with Enter is already saved.', keys=('Escape',),
+             reply='Options closed. ' + app.options_return_notice('awake'), screen='settings', command='cancel settings'),
     ]
     from settings_model import FAVORITES_CATEGORY
     from tutorial_sims import FavoritesSim
@@ -1109,14 +1112,16 @@ def build(app):
         Step('Press End to reach the last category, ' + FAVORITES_CATEGORY + '.', sim='cats',
              goal=index_goal('cats', CATEGORIES.index(FAVORITES_CATEGORY)), how='Press the End key.', screen='settings',
              replay=(('key', 'End'),)),
-        Step('Press Tab to reach the list of apps.', keys=('Tab',), reply=lambda s, v: s['apps'].list.label(),
+        Step('Press Enter to open ' + FAVORITES_CATEGORY + '. Its option is the list of apps.', keys=('Enter',),
+             reply='Apps, 1 of 1.', screen='settings'),
+        Step('Press Enter to open the list of apps.', keys=('Enter',), reply=lambda s, v: s['apps'].list.label(),
              screen='settings'),
         act('Press Space to select the app you are on.', 'apps', keys=('Space',), phrases=('select',)),
         act('Press Down Arrow to move to the next app.', 'apps', keys=('Down',), phrases=('next app',)),
         act('Press Space to select it too.', 'apps', keys=('Space',), phrases=('select',)),
         act('Favorite apps lists them in this order. Control+Up and Control+Down move it. Press Control+Up to move this '
             'app up.', 'apps', keys=('Ctrl+Up',), phrases=('move up',)),
-        Step('Press Escape to close Options. Here, nothing is saved. In the real app, Enter or OK saves your list.',
+        Step('Press Escape to close Options. Here, nothing is saved. In the real app, each change is saved at once.',
              keys=('Escape',), reply='Options closed. ' + app.options_return_notice('awake'), screen='settings',
              command='cancel settings'),
     ]
