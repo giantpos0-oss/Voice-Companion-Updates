@@ -23,10 +23,10 @@ HERE = Path(__file__).resolve().parent
 
 class MarkTests(unittest.TestCase):
     def test_a_marked_message_equals_its_words_so_nothing_else_changes(self):
-        message = 'Downloads.' + hint(' Press F1 twice for help.')
-        self.assertEqual(message, 'Downloads. Press F1 twice for help.')
+        message = 'Downloads.' + hint(' Press F1 for help.')
+        self.assertEqual(message, 'Downloads. Press F1 for help.')
         self.assertIsInstance(message, str)
-        self.assertEqual(spoken(message, True), 'Downloads. Press F1 twice for help.')
+        self.assertEqual(spoken(message, True), 'Downloads. Press F1 for help.')
         self.assertEqual(spoken(message, False), 'Downloads.')
 
     def test_the_mark_survives_adding_text_on_either_side(self):
@@ -45,7 +45,7 @@ class MarkTests(unittest.TestCase):
 
     def test_plain_text_is_never_touched_even_when_it_looks_like_a_hint(self):
         # Read text (an email, a document, the guide) is plain: it is never shortened.
-        for text in ('Press F1 twice for help.', 'To use another calendar, say change calendar.',
+        for text in ('Press F1 for help.', 'To use another calendar, say change calendar.',
                      'Say next or previous, then that one to play.', ''):
             self.assertEqual(spoken(text, False), text)
         self.assertEqual(spoken(None, False), '')
@@ -166,7 +166,7 @@ class SpeakTests(unittest.TestCase):
         self.assertIs(type(self.heard[-1]), str)
 
     def test_off_never_shortens_plain_text(self):
-        for text in ('Press F1 twice for help.', 'Dear Will, say next or previous to move. Thanks.'):
+        for text in ('Press F1 for help.', 'Dear Will, say next or previous to move. Thanks.'):
             self.assertEqual(self.say(text, False), text)
 
     def test_a_message_that_is_only_a_hint_says_nothing_when_off(self):
@@ -209,12 +209,13 @@ class VoiceCommandTests(unittest.TestCase):
 class RealMessageTests(unittest.TestCase):
     """Messages from several screens: what goes, and what always stays."""
     def test_main_menu(self):
-        # 0.2.211: the main menu says only its first item, with no hint to drop.
+        # The main menu says where you are and its first item, with no hint to drop (0.2.211;
+        # "Main menu." came back on December 13, 2026, with Escape as the way back).
         item = companion.main_menu_item(0)
         self.assertEqual(item, 'File manager (F), 1 of 10.')
         for level in ('high', 'medium', 'low'):
             for on in (True, False):
-                self.assertEqual(spoken(prompt_text(companion.MAIN_MENU_PROMPT, level), on), item)
+                self.assertEqual(spoken(prompt_text(companion.MAIN_MENU_PROMPT, level), on), 'Main menu. ' + item)
         # A message that only starts with "Main menu." keeps all its words at every level.
         message = 'Main menu. Help closed.'
         for level in ('high', 'medium', 'low'):
@@ -225,7 +226,7 @@ class RealMessageTests(unittest.TestCase):
         with mock.patch.object(companion, 'speak', side_effect=said.append), \
                 mock.patch.object(companion, 'VERBOSITY', 'high'), mock.patch.object(companion, 'MAIN_MENU_LEAD', 'Options closed.'):
             companion.announce_main_menu()
-        self.assertEqual(spoken(said[-1], False), 'Options closed. File manager (F), 1 of 10.')
+        self.assertEqual(spoken(said[-1], False), 'Options closed. Main menu. File manager (F), 1 of 10.')
 
     def test_windows_brought_to_the_front(self):
         import own_chrome_window, window_hiding
@@ -381,7 +382,7 @@ class SpeechPathTests(unittest.TestCase):
         self.assertIn('Say wake up', spoken(text, False))
         self.assertNotIn('start tutorial', spoken(text, False))
         self.assertIn('start tutorial', spoken(text, True))
-        self.assertIn('Press F1 twice for help.', spoken(startup_speech.announcement('1.0', 'off'), False))
+        self.assertIn('Press F1 for help.', spoken(startup_speech.announcement('1.0', 'off'), False))
 
 
 class VerbosityTests(unittest.TestCase):
@@ -417,7 +418,7 @@ class VerbosityTests(unittest.TestCase):
         self.assertEqual(prompt_text(message, 'medium'), 'Dictation started. Speak naturally.')
         self.assertEqual(spoken(prompt_text(message, 'medium'), False), 'Dictation started.')
         self.assertEqual(prompt_text(message, 'low'), 'Dictation started.')
-        fallback = 'Downloads.' + hint(' Say pause download. Press F1 twice for help.', instead=' I did not understand that.')
+        fallback = 'Downloads.' + hint(' Say pause download. Press F1 for help.', instead=' I did not understand that.')
         self.assertEqual(prompt_text(fallback, 'low'), 'Downloads. I did not understand that.')
         self.assertEqual(spoken(prompt_text(fallback, 'medium'), False), 'Downloads. I did not understand that.')
 
@@ -494,7 +495,7 @@ class ContactsHintTests(CompanionHarness):
         app.handle('zebra quantum lantern', mode)
         self.assertEqual(spoken(self.speech.call_args.args[0], True),
                          'Address manager. Say next contact, find and a name, email contact, add contact, edit contact, '
-                         'or delete contact. Press F1 twice for help, or Escape for the main menu.')
+                         'or delete contact. Press F1 for help, or Escape for the main menu.')
         self.assertEqual(spoken(self.speech.call_args.args[0], False), 'Address manager. I did not understand that.')
 
 

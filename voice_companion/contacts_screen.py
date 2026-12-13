@@ -472,7 +472,7 @@ def command_here(m, raw, command):
         m.speak(describe())
         return MODE
     m.speak('Address manager.' + hint(' Say next contact, find and a name, email contact, add contact, edit contact, or delete contact. '
-            'Press F1 twice for help, or Escape for the main menu.', instead=' I did not understand that.'))
+            'Press F1 for help, or Escape for the main menu.', instead=' I did not understand that.'))
     return MODE
 
 

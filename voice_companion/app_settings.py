@@ -2,7 +2,6 @@
 import json
 from pathlib import Path
 from settings_model import SettingsSession, DEFAULTS
-from native_settings import NativeSettings
 
 ACTIONS={'open_notepad':'write a note','add_account':'add account','web_favorites':'list favorites','radio_presets':'list presets','radio_recordings':'list scheduled recordings','podcast_subscriptions':'list subscriptions','check_now':'check for updates','chrome_setup':'set up chrome'}
 
@@ -75,13 +74,20 @@ def start_label(saved,places):
     key=str(saved or '').rstrip('\\/').casefold()
     return next((name for name,path in places.items() if path.rstrip('\\/').casefold()==key),saved)
 
-def open_settings(m,mode):
-    if m.APP_WINDOW is None:
-        m.speak('The settings panel requires the app window. Voice settings commands are still available.');return mode
-    if m.SETTINGS_PANEL and not m.SETTINGS_PANEL.closed.is_set():return 'settings'
+def open_settings(m,mode,category=None):
+    """Options opens on the main window, like every other screen (options_screen.py, Will,
+    December 13, 2026, as in Guide Connect). Each change is saved when it is chosen."""
+    from options_screen import OptionsScreen
+    panel=m.SETTINGS_PANEL
+    if isinstance(panel,OptionsScreen) and not panel.closed.is_set() and mode=='settings':
+        # Alt+O in Options: back to the list of categories.
+        panel.level='categories';panel.editor=None
+        if category and panel.open_category_named(category) is not None:return 'settings'
+        return panel.opening()
     values,context=snapshot(m);session=SettingsSession(values,context)
-    m.SETTINGS_PANEL=NativeSettings(session,m.APP_WINDOW.feedback,lambda values:m.APP_WINDOW.settings_results.put(('general',values)),lambda key:m.APP_WINDOW.settings_results.put(('action',key)),interrupt=lambda:m.APP_WINDOW.commands.put(('keyboard','Control')),keyboard=lambda key:m.APP_WINDOW.commands.put(('keyboard',key)),preview=lambda values,text:m.APP_WINDOW.settings_results.put(('preview',(values,text)))).start()
-    return 'settings'
+    m.SETTINGS_PANEL=OptionsScreen(m,session)
+    if category and m.SETTINGS_PANEL.open_category_named(category) is not None:return 'settings'
+    return m.SETTINGS_PANEL.opening()
 
 def stop_preview(m):
     player=getattr(m,'SETTINGS_PREVIEW_SPEECH',None)

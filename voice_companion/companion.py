@@ -364,7 +364,7 @@ def create_named_document(value):
     checkpoint_document()
     apply_document_defaults(document)
     document.dictating=INPUT_MODE!='commands'
-    speak('New document, '+name+'.'+hint(' Speak or type to write. For help, say help with documents, or press F1 twice.'))
+    speak('New document, '+name+'.'+hint(' Speak or type to write. For help, say help with documents, or press F1.'))
     return 'document'
 
 def start_save_as(name_text=None):
@@ -459,7 +459,11 @@ def document_naming(text,typed):
 def app_context(mode):
     logical=SLEEP_RETURN_MODE if mode=='sleep' else mode
     context={'mode':logical,'source':None,'text':'','caret':0,'selection':None,'echo':PREFERENCES.get('typing_echo','characters'),'phonetic':PREFERENCES.get('phonetic_enabled',True),'delay':float(PREFERENCES.get('phonetic_delay','0.5')),'ack':0}
-    if logical=='task_input':context['task_input']=True
+    if logical=='task_input':
+        context['task_input']=True
+        prompt=getattr(TASK_NAV,'prompt',None) if TASK_NAV is not None else None
+        # The AI key in Options: typed hidden, sent apart, never said or kept (options_screen.py).
+        if prompt and str(prompt[0]).startswith('@options_secret:'):context['options_private']=True
     if logical=='tutorial' and tutorial_engine.intercepts_key(sys.modules[__name__],'Enter'):
         # The window sends every key to the tutorial (app_window.shortcut, tutorial_engine.window_key).
         context['tutorial_keys']=True
@@ -512,6 +516,8 @@ def app_context(mode):
     if logical=='calendar':__import__('calendar_screen').context(sys.modules[__name__],context)
     if logical=='youtube':__import__('youtube_screen').context(sys.modules[__name__],context)
     if logical=='draft_leave':__import__('draft_leave').context(sys.modules[__name__],context)
+    if logical=='settings' and SETTINGS_PANEL is not None and hasattr(SETTINGS_PANEL,'context') and not SETTINGS_PANEL.closed.is_set():
+        SETTINGS_PANEL.context(context)   # the list of the level you are on (options_screen.py)
     if logical=='attachments':__import__('attachment_screen').context(sys.modules[__name__],context)
     if logical=='browser_menu' and web_session:
         context['browser_name_input']=web_session.menu.level=='name'
@@ -708,10 +714,10 @@ def process_keyboard_batch(mode):
             try:command=APP_WINDOW.commands.get_nowait()
             except queue.Empty:break
             last_label=__import__('response_times').key_label(command)
-            if isinstance(command,tuple) and command and command[0] in ('account_secret','web_private_value','file_secret'):
+            if isinstance(command,tuple) and command and command[0] in ('account_secret','web_private_value','file_secret','options_secret'):
                 MAIL_LOG.remember_private(command[1].get('value') if isinstance(command[1],dict) else command[1])
             if TRANSCRIPT.enabled:
-                if isinstance(command,tuple) and command and command[0] in ('account_secret','web_private_value','file_secret'):
+                if isinstance(command,tuple) and command and command[0] in ('account_secret','web_private_value','file_secret','options_secret'):
                     TRANSCRIPT.remember_private(command[1].get('value') if isinstance(command[1],dict) else command[1])
                 label=__import__('speech_transcript').key_label(command)
                 if label:TRANSCRIPT.mode=SLEEP_RETURN_MODE+', asleep' if mode=='sleep' else mode;TRANSCRIPT.key(label)
@@ -744,6 +750,14 @@ def process_keyboard_batch(mode):
                     except Exception:command=None;speak('The private field could not be saved. Try again without saying its contents.')
                 elif command[0]=='account_secret':
                     mode=finish_account_secret(command[1],mode);continue
+                elif command[0]=='options_secret':
+                    # The AI key from Options' private box: saved, never said or kept here.
+                    nav=task_navigation()
+                    if nav.prompt and str(nav.prompt[0]).startswith('@options_secret:'):nav.prompt=None
+                    if SETTINGS_PANEL is not None and hasattr(SETTINGS_PANEL,'secret') and not SETTINGS_PANEL.closed.is_set():
+                        if mode=='sleep':SLEEP_RETURN_MODE=SETTINGS_PANEL.secret(command[1])
+                        else:mode=SETTINGS_PANEL.secret(command[1])
+                    sync_app_context(mode,True);continue
                 elif command[0]=='file_secret':
                     # A zip password from File manager's private box: never spoken or kept.
                     if FILE_MANAGER is not None:speak(FILE_MANAGER.secret(command[1]))
@@ -790,7 +804,7 @@ RESPONSE_LOG = __import__('response_times').Log()   # its folder is set when the
 MAIN_MENU_HELP = ('help me', 'what can i say', 'what can i do', 'what do i say', 'i need help', 'please help',
                   'help me please', 'help please', 'what are my choices', 'what are my options')
 MAIN_MENU_FIRST = 'You are on the main menu. It is the first screen, so there is nothing to go back to. Say a choice, or say help.'
-MAIN_MENU_NOT_UNDERSTOOD = 'I did not understand that. You are on the main menu.' + hint(' Press F1 twice for help.')
+MAIN_MENU_NOT_UNDERSTOOD = 'I did not understand that. You are on the main menu.' + hint(' Press F1 for help.')
 
 # Said together with the next main menu announcement, in one message: a second
 # message would stop the first one (the keyboard voice interrupts itself).
@@ -803,15 +817,16 @@ def main_menu_item(index=0):
     return announce_item(MAIN_MENU_CHOICES[index][0], index, len(MAIN_MENU_CHOICES))
 
 def announce_main_menu(index=0):
-    """Arriving on the main menu says only the item you are on, BrailleSense style (Will,
-    November 10, 2026): F1 and Main menu go to the first item; Escape from a group on the
+    """Arriving on the main menu says "Main menu", then the item you are on (Will, December 13,
+    2026: with Escape the way back, you must hear where you landed; from November 10 it said
+    only the item). Main menu goes to the first item, File manager; Escape from a group on the
     main menu lands on that group (main_menu_parent). The arrows go on from there."""
     global MAIN_MENU_INDEX, MAIN_MENU_LEAD, MAIN_MENU_ANNOUNCED
     index = index if 0 <= index < len(MAIN_MENU_CHOICES) else 0
     MAIN_MENU_INDEX = index
     MAIN_MENU_ANNOUNCED += 1
     lead, MAIN_MENU_LEAD = MAIN_MENU_LEAD.strip(), ''
-    speak((lead + ' ' if lead else '') + main_menu_item(index))
+    speak((lead + ' ' if lead else '') + MAIN_MENU_NAME + ' ' + main_menu_item(index))
 
 def startup_prompt():
     """The startup announcement for the microphone as it is now (startup_speech.py)."""
@@ -825,8 +840,9 @@ MAIN_MENU_INDEX = None
 # Downloads and Set up Chrome. Shut down or restart holds the two power choices. Every app's own
 # command still works from here ("email", "contacts", "calendar", "web browser").
 MAIN_MENU_CHOICES = (('File manager', 'file manager'), ('Office tools', 'office tools'), ('Organizer', 'organizer'), ('Web tools', 'web tools'), ('Media', 'media menu'), ('Options', 'options'), ('Check for updates', 'check for updates'), ('Help', 'help'), ('Shut down or restart', 'shut down or restart'), ('Exit Voice Companion', 'exit companion'))
-# What arriving on the main menu says (F1, Main menu, a screen closing): its first item only.
-MAIN_MENU_PROMPT = main_menu_item(0)
+# What arriving on the main menu says (Main menu, Escape, a screen closing): its name, then its first item.
+MAIN_MENU_NAME = 'Main menu.'
+MAIN_MENU_PROMPT = MAIN_MENU_NAME + ' ' + main_menu_item(0)
 # The groups on the main menu. Escape from one lands on its own item, as on a BrailleSense.
 MAIN_MENU_GROUPS = {'office_menu': 'Office tools', 'organizer_menu': 'Organizer', 'web_tools_menu': 'Web tools',
                     'media_menu': 'Media', 'power_menu': 'Shut down or restart'}
@@ -894,9 +910,10 @@ def save_preferences():
     from app_settings import save_preferences as save
     save(sys.modules[__name__])
 
-def open_settings(mode):
+def open_settings(mode, category=None):
+    """Options, on the main window (options_screen.py); on a category when one is named."""
     from app_settings import open_settings as show
-    return show(sys.modules[__name__],mode)
+    return show(sys.modules[__name__],mode,category)
 
 def settings_action(key,mode):
     global MEDIA_SECTION,web_session
@@ -1161,17 +1178,16 @@ def navigation_key(key,mode):
     if key=='F9':
         # F9 turns the microphone fully off or on, on every screen.
         return '@microphone'
-    if key=='F1':
-        # F1 goes back to the main menu from every screen (Will, November 6, 2026). The window
-        # sends it after waiting a moment for a second press; see f1_key.py.
-        return '@main_menu'
     if key=='Ctrl+F1':
         # Control+F1 opens Favorite apps from every screen.
         return '@favorites'
     if key=='Double:F1':
-        # F1 twice quickly: help for this screen (on the main menu, the user guide). Each screen
-        # still knows its help as 'F1', as before.
+        # A second quick F1 press is help too, the same as one press.
         key='F1'
+    # F1 is help for the screen you are on, at once, from every screen (Will, December 13, 2026,
+    # as in Guide Connect; F1 had gone to the main menu since November 6). Each screen knows its
+    # own help as 'F1' below, so a document gives document help and the web gives web help.
+    # Escape, pressed enough times, goes back to the main menu.
     if key.startswith('Display:'):
         # Control+Plus, Control+Minus, Control+0, Control+9 and F11 change the screen on every screen.
         previous=KEYBOARD_NAVIGATION;KEYBOARD_NAVIGATION=True
@@ -1181,6 +1197,11 @@ def navigation_key(key,mode):
             if request:change_display(request,mode)
         finally:KEYBOARD_NAVIGATION=previous
         return None
+    if key=='F1' and ACCOUNT_ENTRY is None and key_text_box_open(mode):
+        # F1 in a box that takes typed words (a name, a search, an answer): the box closes, as
+        # with Escape, then help for the screen behind it opens. The word "help" must never
+        # become a name, a search or an answer.
+        return '@help_here'
     if ACCOUNT_ENTRY is not None and key!='Control':
         # Setup owns the keyboard: keys must not reach the menu behind the text box.
         if key=='Escape':return 'cancel account setup'
@@ -1265,6 +1286,10 @@ def _navigation_key(key,mode):
     # Alt+F4 and the window's Close button close Companion from every screen. Screens with keys
     # of their own (YouTube, Contacts, Calendar, File manager) used to swallow it.
     if key=='Alt+F4':return 'exit companion'
+    if mode=='settings' and SETTINGS_PANEL is not None and not SETTINGS_PANEL.closed.is_set() and hasattr(SETTINGS_PANEL,'key'):
+        # Options (options_screen.py) owns its keys: arrows, Enter, Escape, letters, Space.
+        if key=='Ctrl+F1':return '@favorites'
+        return '@options_key:'+key
     menu_key=screen_menu().keyboard(key,mode)
     if menu_key is not None:return menu_key
     # "Add account" asks Thunderbird or Yahoo: Escape cancels it on every screen, as it says.
@@ -1456,9 +1481,17 @@ def task_navigation():
     if TASK_NAV is None or TASK_NAV.app is not sys.modules[__name__]:TASK_NAV=TaskNavigation(sys.modules[__name__])
     return TASK_NAV
 
+def options_where():
+    """Back in Options: the place you were (options_screen.py)."""
+    panel=SETTINGS_PANEL
+    if panel is not None and hasattr(panel,'where') and not panel.closed.is_set():
+        try:return 'Back to '+panel.where()
+        except Exception:pass
+    return 'Back to Options.'
+
 def options_return_notice(mode):
     logical=SLEEP_RETURN_MODE if mode=='sleep' else mode
-    return {'awake':'Main menu.','document':'Back to document.','email_draft':'Back to email draft.','mailbox':'Back to email.','web':'Back to web page.','browser_menu':'Back to web browser menu.','note':'Back to your note.','notepad_menu':'Back to Notepad menu.','reader_menu':'Back to Document reader menu.','files':'Back to file manager.','word_processor':'Back to Word processor menu.','document_menu':'Back to document menu.','media_menu':'Back to Media menu.','office_menu':'Back to Office tools.','organizer_menu':'Back to Organizer.','web_tools_menu':'Back to Web tools.','favorites_menu':'Back to Favorite apps.','contacts':'Back to Address manager.','calendar':'Back to Schedule manager.','power_menu':'Back to Shut down or restart.','local_media':'Back to Media player.','recent_documents':'Back to recent documents list.','reader_recent':'Back to recent documents list.','file_reader':'Back to document reader.','help':'Back to help.','media':'Back to media.','attachments':'Back to attachments.','draft_leave':'Back to the question about your email.','youtube':'Back to YouTube.'}.get(logical,'Back to '+logical.replace('_',' ')+'.')
+    return {'awake':'Main menu.','document':'Back to document.','email_draft':'Back to email draft.','mailbox':'Back to email.','web':'Back to web page.','browser_menu':'Back to web browser menu.','note':'Back to your note.','notepad_menu':'Back to Notepad menu.','reader_menu':'Back to Document reader menu.','files':'Back to file manager.','word_processor':'Back to Word processor menu.','document_menu':'Back to document menu.','media_menu':'Back to Media menu.','office_menu':'Back to Office tools.','organizer_menu':'Back to Organizer.','web_tools_menu':'Back to Web tools.','favorites_menu':'Back to Favorite apps.','contacts':'Back to Address manager.','calendar':'Back to Schedule manager.','power_menu':'Back to Shut down or restart.','local_media':'Back to Media player.','recent_documents':'Back to recent documents list.','reader_recent':'Back to recent documents list.','file_reader':'Back to document reader.','help':'Back to help.','media':'Back to media.','attachments':'Back to attachments.','draft_leave':'Back to the question about your email.','youtube':'Back to YouTube.','settings':options_where()}.get(logical,'Back to '+logical.replace('_',' ')+'.')
 
 def poll_file_manager(mode):
     global FILE_READER,SLEEP_RETURN_MODE
@@ -1504,9 +1537,13 @@ def poll_file_manager(mode):
 def options_closed(mode):
     """Options closed without saving (Escape, Cancel, Close): say where you are now."""
     __import__('app_settings').stop_preview(sys.modules[__name__])
+    global MAIN_MENU_LEAD
     mode=SETTINGS_RETURN_MODE
     sync_app_context(mode,True)
-    speak('Options closed. '+options_return_notice(mode))
+    if mode=='awake':
+        # "Options closed. Main menu." and the item you were on, said once.
+        MAIN_MENU_LEAD='Options closed.';announce_main_menu(MAIN_MENU_INDEX or 0)
+    else:speak('Options closed. '+options_return_notice(mode))
     return mode
 
 def save_options(values,mode):
@@ -4901,12 +4938,17 @@ def _handle(text, mode, typed=False):
     ai_wanted=None if text.startswith('@') else ai_voice_request(command,mode,typed)
     if ai_wanted:
         return ai_open(mode,ai_wanted[1])
-    if text in ('@favorites','@main_menu') and ACCOUNT_ENTRY is None and key_text_box_open(mode):
+    if text in ('@favorites','@main_menu','@help_here') and ACCOUNT_ENTRY is None and key_text_box_open(mode):
         # F1 or Control+F1 in a box that takes typed words: close the box first, as Escape does,
-        # so the words "main menu" never become a name, a search or an answer.
+        # so the words "help" or "main menu" never become a name, a search or an answer.
         escape=navigation_key('Escape',mode)
         if escape:mode=handle_keyboard(escape,mode)
         if mode=='exit' or key_text_box_open(mode):return mode
+    if text=='@help_here':
+        # F1 from a box, now closed: help for the screen behind it.
+        request=navigation_key('F1',mode)
+        if request in (None,'@help_here'):request='help'
+        return handle_keyboard(request,mode)
     if text=='@favorites':
         # Control+F1: Favorite apps. Other screens close first, as for the main menu, so a
         # document still asks to save; then Favorite apps opens.
@@ -5174,19 +5216,41 @@ def _handle(text, mode, typed=False):
             speak('Not replaced. '+SAVE_AS_PROMPT);return 'document_name'
         speak('Replace '+SAVE_AS_TITLE+'.docx? Yes or no. Escape keeps it.');return mode
     if mode == 'settings' and SETTINGS_PANEL is not None and not SETTINGS_PANEL.closed.is_set():
+        # Options (options_screen.py): every change is saved when it is chosen.
+        if text.startswith('@options_text:'):return SETTINGS_PANEL.text_answer(text)
+        if text.startswith('@options_secret:'):
+            # A key said aloud is never taken: it would be heard and written down.
+            return SETTINGS_PANEL.secret_spoken()
+        if text.startswith('@options_key:'):
+            result=SETTINGS_PANEL.key(text[len('@options_key:'):])
+            if result!='help with options':return mode if result is None else result
+            text=command=result
         control=speech_control(text)
         if control:
             control_speech(control);return mode
-        if command in ('main menu','back to main menu','go to main menu'):
-            # F1 or "Main menu" in Options: close it (changes not saved) and go there.
+        if text=='@main_menu' or command in ('main menu','back to main menu','go to main menu'):
+            # "Main menu" in Options: close it and go there. Changes are already saved.
             SETTINGS_PANEL.cancel();__import__('app_settings').stop_preview(sys.modules[__name__])
             MAIN_MENU_LEAD='Options closed.'   # handle() says it with Main menu, in one message
-            return 'awake'
+            announce_main_menu();return 'awake'
         if spoken_control(text) in ('exit','sleep'):
             SETTINGS_PANEL.cancel()
             return handle(text,SETTINGS_RETURN_MODE,typed)
-        SETTINGS_PANEL.command(text)
-        return mode
+        if command in ('options','open options','show options','settings','open settings','show settings','preferences','open preferences'):
+            SETTINGS_PANEL.level='categories';SETTINGS_PANEL.editor=None
+            return SETTINGS_PANEL.opening()
+        if text=='@favorites':
+            SETTINGS_PANEL.cancel();__import__('app_settings').stop_preview(sys.modules[__name__])
+            return handle('@favorites',SETTINGS_RETURN_MODE,typed)
+        if command=='help with options':pass
+        elif command in HELP_OPENERS or command.startswith(('help with ','help for ')) or command in ('help','what can i say'):
+            # Help for Options; Escape in Help comes back here.
+            text=command='help with options'
+        else:
+            result=SETTINGS_PANEL.command(text)
+            if result is not None:return result
+            speak('Not an Options command. Use the arrows and Enter, or say a category, next, previous, a setting and its value, or go back.')
+            return mode
     search_engine_request=re.fullmatch(r'(?:(?:set|choose|use) )?(?:default )?search engine(?: to)? (google|bing|brave(?: search)?|duck duck go|duckduckgo)',command)
     if search_engine_request:
         engine='brave' if search_engine_request[1].startswith('brave') else 'duckduckgo' if search_engine_request[1].startswith('duck') else search_engine_request[1]
@@ -5879,6 +5943,10 @@ def _handle(text, mode, typed=False):
             account_setup = False
             # From Office tools, the next words are Office tools, in the same message.
             if OFFICE_RETURN and mode == 'awake':MAIN_MENU_LEAD = 'Account setup canceled.'
+            elif mode == 'awake':
+                # On the main menu itself, say where you are, as every way back does.
+                MAIN_MENU_LEAD = 'Account setup canceled.'
+                announce_main_menu(MAIN_MENU_INDEX or 0)
             else:speak('Account setup canceled.')
             return mode
         if command in ('next', 'previous'):
@@ -6614,7 +6682,7 @@ def _handle(text, mode, typed=False):
         # Nothing above understood the words. A misheard word must not throw you out of
         # this menu (or stop the file playing): stay, and say where you are.
         if command in ('main menu','back to main menu','go to main menu'):return 'awake'   # handle() says Main menu
-        speak('I did not understand that. You are on the '+options_return_notice(mode)[len('Back to '):].rstrip('.')+'.'+hint(' Press F1 twice for help.'))
+        speak('I did not understand that. You are on the '+options_return_notice(mode)[len('Back to '):].rstrip('.')+'.'+hint(' Press F1 for help.'))
         return mode
     if mode == 'awake' and spoken_website(text):return 'awake'
     if mode == 'awake':
@@ -6766,7 +6834,7 @@ _HANDLE_DEPTH = 0
 SAFETY_NET = None
 # Screens that come back to the note with its words: questions, Help, sleep and Options.
 NOTE_KEPT_OPEN = ('note','sleep','help','tutorial','ai_assistant','exit_confirm','power_confirm','settings','update_offer','exit')
-COMMAND_FAILED = 'That did not work because of a problem in Voice Companion. You are still on {screen}. Try again, or press F1 twice for help.'
+COMMAND_FAILED = 'That did not work because of a problem in Voice Companion. You are still on {screen}. Try again, or press F1 for help.'
 
 
 def safety_net_on():

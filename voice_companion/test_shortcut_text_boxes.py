@@ -115,8 +115,9 @@ class ShortcutTests(unittest.TestCase):
         manager.process.assert_not_called()
         self.options.assert_called_once_with('files')
 
-    def test_f1_in_an_answer_box_closes_it_and_never_answers_main_menu(self):
+    def test_f1_in_an_answer_box_closes_it_and_never_answers(self):
         # F1 made a contact named "main menu": the box took the words as its answer.
+        # F1 is help now (December 13, 2026); Control+F1 is Favorite apps, through the main menu.
         for key in ('F1', 'Ctrl+F1'):
             with self.subTest(key=key):
                 nav = self.app.task_navigation()
@@ -126,16 +127,17 @@ class ShortcutTests(unittest.TestCase):
                     handled = [str(call.args[0]) for call in handle.call_args_list]
                     self.assertIsNone(nav.prompt)
                 self.assertFalse(any('@contacts:' in text for text in handled), handled)
-                self.assertIn('main menu', handled)
+                self.assertIn('main menu' if key == 'Ctrl+F1' else 'help with contacts', handled)
 
-    def test_f1_in_the_document_name_box_never_names_the_document_main_menu(self):
+    def test_f1_in_the_document_name_box_never_names_the_document_help(self):
         with patch.object(self.app, 'PENDING_DOCUMENT_NAME', None), \
                 patch.object(self.app, 'DOCUMENT_NAMING_ACTION', 'new document'), \
                 patch.object(self.app, 'NEW_DOCUMENT_RETURN', 'word_processor'), \
                 patch.object(self.app, 'create_named_document') as created:
-            self.assertEqual(self.keys('document_name', 'F1'), 'awake')
+            self.assertNotEqual(self.keys('document_name', 'F1'), 'document_name')
         created.assert_not_called()
-        self.assertEqual(self.said[-1], self.app.main_menu_item(0), self.said)   # F1: the first item only
+        # F1 closes the name box and opens help for the screen behind it (December 13, 2026).
+        self.assertTrue(any('User guide.' in said for said in self.said), self.said)
 
     def test_alt_f4_closes_companion_from_every_screen(self):
         # Alt+F4 (and the window's Close button) did nothing on YouTube, Contacts, Calendar,

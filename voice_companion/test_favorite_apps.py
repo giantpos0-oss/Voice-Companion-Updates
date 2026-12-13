@@ -2,8 +2,9 @@
 
 - Organizer follows Office tools on the main menu. It holds Address manager and Schedule
   manager, the old Contacts and Calendar, in alphabetical order. The old words still work.
-- F1 goes to the main menu from every screen. F1 twice quickly opens help for the screen;
-  on the main menu that is the user guide.
+- F1 opens help for the screen you are on, from every screen; on the main menu that is the
+  user guide. (From November 6 to December 13, 2026, F1 went to the main menu. Escape, pressed
+  enough times, goes there now, and saying Main menu goes straight there.)
 - Control+F1 opens Favorite apps: the apps chosen in Options, Favorite apps, then Change favorite apps.
 - Options, Favorite apps (called My menu before November 10) is one list of every app. Space selects an
   app; Control+Up and Control+Down move it. Favorite apps uses that order. Older saved options keep
@@ -15,55 +16,17 @@ from unittest import mock
 import companion
 import settings_model
 import task_navigation
-from f1_key import F1Presses
 from test_core_email_fixes import CompanionTestCase
 
 
-class Clock:
-    def __init__(self):
-        self.now = 100.0
-
-    def __call__(self):
-        return self.now
-
-
-class F1PressTests(unittest.TestCase):
-    def test_one_press_waits_then_goes_to_the_main_menu(self):
-        clock = Clock()
-        presses = F1Presses(clock)
-        self.assertIsNone(presses.press())
-        self.assertIsNone(presses.due())          # still waiting for a second press
-        clock.now += 0.5
-        self.assertEqual(presses.due(), 'F1')
-        self.assertIsNone(presses.due())          # only once
-
-    def test_two_quick_presses_are_help_and_never_the_main_menu(self):
-        clock = Clock()
-        presses = F1Presses(clock)
-        presses.press()
-        clock.now += 0.2
-        self.assertEqual(presses.press(), 'Double:F1')
-        clock.now += 1
-        self.assertIsNone(presses.due())
-
-    def test_two_slow_presses_are_two_single_presses(self):
-        clock = Clock()
-        presses = F1Presses(clock)
-        presses.press()
-        clock.now += 0.6
-        self.assertIsNone(presses.press())        # a new first press
-        self.assertIsNone(presses.due())          # the first one was overtaken, not lost twice
-        clock.now += 0.6
-        self.assertEqual(presses.due(), 'F1')
-
-    def test_window_code_uses_the_wait(self):
+class F1KeyTests(unittest.TestCase):
+    def test_window_sends_f1_at_once(self):
+        # F1 is help on every screen now (December 13, 2026), so the window no longer waits
+        # to see whether a second press follows.
         from pathlib import Path
         source = (Path(__file__).parent / 'app_window.py').read_text(encoding='utf-8')
-        self.assertIn("self.commands.put(('keyboard','Double:F1'))", source)
-        self.assertIn("root.after(int(F1_WAIT*1000)+20,single_f1)", source)
-        settings = (Path(__file__).parent / 'native_settings.py').read_text(encoding='utf-8')
-        self.assertIn("self.keyboard('Double:F1')", settings)
-        self.assertIn("self.f1_presses.due()", settings)
+        self.assertIn("self.commands.put(('keyboard','F1'));return 'break'", source)
+        self.assertNotIn('F1_WAIT', source)
 
 
 class MenuTests(CompanionTestCase):
@@ -141,20 +104,21 @@ class MenuTests(CompanionTestCase):
 
     # F1
 
-    def test_f1_goes_to_the_main_menu_from_every_screen(self):
+    def test_f1_never_goes_to_the_main_menu(self):
         for mode in ('awake', 'document', 'email_draft', 'note', 'mailbox', 'web', 'files', 'local_media',
                      'media_menu', 'word_processor', 'file_reader', 'settings', 'help', 'media', 'tutorial',
                      'office_menu', 'organizer_menu', 'favorites_menu', 'contacts', 'calendar'):
             with self.subTest(mode=mode):
-                self.assertEqual(companion.navigation_key('F1', mode), '@main_menu')
+                self.assertNotEqual(companion.navigation_key('F1', mode), '@main_menu')
 
-    def test_f1_twice_is_help_for_the_screen(self):
+    def test_f1_is_help_for_the_screen(self):
         cases = {'awake': 'help', 'note': 'help with notepad', 'mailbox': 'help with email', 'web': 'help with web',
                  'contacts': 'help with contacts', 'calendar': 'help with calendar', 'files': 'file manager help',
                  'office_menu': 'help with main menu', 'organizer_menu': 'help with main menu',
                  'favorites_menu': 'help with main menu'}
         for mode, request in cases.items():
             with self.subTest(mode=mode):
+                self.assertEqual(companion.navigation_key('F1', mode), request)
                 self.assertEqual(companion.navigation_key('Double:F1', mode), request)
 
     def test_f1_twice_on_the_main_menu_opens_the_user_guide(self):
@@ -164,16 +128,16 @@ class MenuTests(CompanionTestCase):
         self.open_document()
         self.assertEqual(companion.navigation_key('Double:F1', 'document'), 'help with documents')
 
-    def test_menus_say_f1_twice_for_help_and_f1_for_the_main_menu(self):
+    def test_menus_say_f1_for_help_and_no_key_for_the_main_menu(self):
         navigation = companion.task_navigation()
         items = navigation.items('notepad_menu')
-        self.assertIn('Main menu, 4 of 4. F1.', navigation.describe(items[3], 3, 4).replace(' (M)', ''))
+        self.assertEqual('Main menu, 4 of 4.', navigation.describe(items[3], 3, 4).replace(' (M)', ''))
         items = navigation.items('reader_menu')
         help_item = next(i for i, item in enumerate(items) if item[0] == 'Help')
-        self.assertTrue(navigation.describe(items[help_item], help_item, len(items)).endswith('F1 twice.'))
+        self.assertTrue(navigation.describe(items[help_item], help_item, len(items)).endswith('F1.'))
 
     def test_spoken_messages_name_f1_twice_for_help(self):
-        self.assertIn('Press F1 twice for help.', companion.MAIN_MENU_NOT_UNDERSTOOD)
+        self.assertIn('Press F1 for help.', companion.MAIN_MENU_NOT_UNDERSTOOD)
         import startup_speech
         self.assertTrue(all('Press F1 for' not in words for words in vars(startup_speech).values() if isinstance(words, str)))
 
@@ -219,8 +183,8 @@ class MenuTests(CompanionTestCase):
             if mode != 'contacts': break
         self.assertEqual(mode, 'favorites_menu')
         self.assertTrue(self.said[-1].startswith('Favorite apps. Address manager'), self.said[-1])
-        # F1 from there: the main menu, and the way back is used up.
-        self.assertEqual(self.key('F1', mode), 'awake')
+        # Escape from there: the main menu, and the way back is used up.
+        self.assertEqual(self.key('Escape', mode), 'awake')
         self.assertFalse(companion.OFFICE_RETURN)
 
     def test_control_f1_in_a_note_saves_it_then_opens_favorite_apps(self):
@@ -252,14 +216,10 @@ class MenuTests(CompanionTestCase):
 
     def test_change_favorite_apps_opens_options_on_favorite_apps(self):
         mode = self.key('Ctrl+F1', 'awake')
-        panel = mock.Mock()
-        def opened(mode):
-            companion.SETTINGS_PANEL = panel
-            return 'settings'
-        with mock.patch.object(companion, 'open_settings', side_effect=opened), \
+        with mock.patch.object(companion, 'open_settings', return_value='settings') as opened, \
                 mock.patch.object(companion, 'SETTINGS_PANEL', None):
             self.assertEqual(self.key('Enter', mode), 'settings')
-        panel.command.assert_called_once_with('Favorite apps')
+        opened.assert_called_once_with('favorites_menu', 'Favorite apps')
         self.assertEqual(companion.SETTINGS_RETURN_MODE, 'favorites_menu')
         self.assertEqual(companion.options_return_notice('favorites_menu'), 'Back to Favorite apps.')
 
@@ -282,7 +242,7 @@ class MenuTests(CompanionTestCase):
         self.assertEqual(list(session.values['favorite_order']), [name for name, _ in task_navigation.FAVORITE_APPS])
 
     def test_first_letters_in_the_category_list_reach_favorite_apps(self):
-        # The categories list (native_settings): F goes to File manager options, then Favorite apps,
+        # The categories list (options_screen.py): F goes to File manager options, then Favorite apps,
         # then round to File manager options again. End goes to Favorite apps, the last category.
         from menu_navigation import next_match
         names = settings_model.CATEGORIES
@@ -292,7 +252,7 @@ class MenuTests(CompanionTestCase):
         self.assertEqual(names[second], 'Favorite apps')
         self.assertEqual(next_match(names, second, 'f'), first)    # first letters go round
         self.assertEqual(len(names) - 1, second)
-        # S still goes Synthesizer, then Startup and exit options (test_native_settings on Windows).
+        # S still goes Synthesizer, then Startup and exit options (test_options_screen).
         self.assertEqual([names[next_match(names, 0, 's')], names[next_match(names, 2, 's')]],
                          ['Synthesizer options', 'Startup and exit options'])
 
@@ -493,22 +453,29 @@ class SavedFavoriteAppsTests(unittest.TestCase):
 
 
 class FavoriteAppsOptionsWordsTests(unittest.TestCase):
-    def test_the_list_says_what_it_is_and_its_keys(self):
-        from favorite_list import FavoriteList
-        from native_settings import ROLES, apps_words
-        field = settings_model.fields('Favorite apps', {})[0]
-        self.assertEqual(ROLES[field.kind], 'list box')
-        model = FavoriteList(settings_model.SettingsSession({}, {}))
-        self.assertEqual(apps_words(field, model), 'Apps, list box. File manager, not selected, 1 of 12. '
-                                                   'Space selects or unselects. Control+Up or Control+Down moves.')
+    def screen(self):
+        import options_screen
+        said = []
+        m = mock.Mock(speak=said.append, hint=lambda text: text)
+        screen = options_screen.OptionsScreen(m, settings_model.SettingsSession({}, {}))
+        screen.open_category(len(settings_model.CATEGORIES) - 1)
+        screen.open_field()
+        return screen, said, m
 
-    def test_the_dialog_wires_the_list_keys_and_words(self):
-        import inspect, native_settings
-        source = inspect.getsource(native_settings.NativeSettings._run)
-        for wanted in ("words=apps[0].keyboard(key,held)", "message=apps[0].voice(text_command)",
-                       # The helper buttons for a mouse are out of the Tab order (no WS_TABSTOP, 0x10000).
-                       "button=control('BUTTON',label,0,225+j*155,y+APPS_HEIGHT+28,145,27,310+j)"):
-            self.assertTrue(wanted in source, wanted)
+    def test_the_list_says_what_it_is_and_its_keys(self):
+        screen, said, _ = self.screen()
+        self.assertEqual(said[-1], 'Apps. File manager, not selected, 1 of 12. '
+                                   'Space selects or unselects. Control+Up or Control+Down moves. Escape goes back.')
+
+    def test_the_list_keys_and_words_change_and_save_at_once(self):
+        screen, said, m = self.screen()
+        screen.key('Space')
+        self.assertEqual(said[-1], 'File manager, selected.')
+        screen.key('Ctrl+Down')
+        self.assertEqual(said[-1], 'File manager, moved to 2 of 12.')
+        screen.voice('move to top')
+        self.assertEqual(said[-1], 'File manager, moved to 1 of 12.')
+        self.assertEqual(m.apply_settings.call_count, 3)   # each change is saved
 
     def test_help_and_lessons_name_the_list(self):
         import onboard_help

@@ -58,7 +58,7 @@ ASK = re.compile(r"(?:(?:what s|what is|whats) on (?:my )?(?:calendar|schedule)|
                  r"(?:my )?(?:calendar|schedule) for)(?: for)?(?: (?P<day>.+))?")
 GUIDANCE = ('Only the calendar kept on this computer is in Thunderbird. To hear your Google or other online calendar here, '
             'add it to Thunderbird: open Thunderbird, choose New Calendar, then On the Network, and sign in. '
-            'Press F1 twice for the steps.')
+            'Press F1 for the steps.')
 
 DAY = None             # the day on screen
 EVENTS = []
@@ -488,7 +488,7 @@ def command_here(m, raw, command):
         # "go to February 30", "What's on February 30?": a date was meant. Say why, and ask again.
         return ask(m, 'go-to', date_problem(m, raw))
     m.speak('Schedule manager.' + hint(' Say next event, next day, today, read event, add event, edit event, or delete event. '
-            'Press F1 twice for help, or Escape for the main menu.', instead=' I did not understand that.'))
+            'Press F1 for help, or Escape for the main menu.', instead=' I did not understand that.'))
     return MODE
 
 
@@ -723,8 +723,8 @@ def ask(m, action, words, optional=False):
     return 'task_input'
 
 
-NOTHING_TO_CHANGE = 'Thunderbird has no calendar that can be changed. Press F1 twice to learn how to add one.'
-NO_CALENDARS = 'Thunderbird has no calendars turned on. Press F1 twice to learn how to add one.'
+NOTHING_TO_CHANGE = 'Thunderbird has no calendar that can be changed. Press F1 to learn how to add one.'
+NO_CALENDARS = 'Thunderbird has no calendars turned on. Press F1 to learn how to add one.'
 WHEN_PROMPT = 'New event. When is it? For example, say tomorrow at 3 PM, or Friday all day. Escape cancels.'
 
 

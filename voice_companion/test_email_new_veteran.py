@@ -119,7 +119,8 @@ class AccountTypeQuestionTests(CompanionCase):
             companion.mail_session = MailSession('thunderbird', self.folder, FakeClient) if mode == 'mailbox' else None
             companion.handle('add account', mode)
             self.assertEqual(self.press('Escape', mode), mode)
-            self.assertEqual(self.last(), 'Account setup canceled.')
+            # On the main menu it also says where you are (December 13, 2026).
+            self.assertEqual(self.last(), 'Account setup canceled.' + (' ' + companion.MAIN_MENU_PROMPT if mode == 'awake' else ''))
             self.assertFalse(companion.account_setup)
 
     def test_next_previous_and_that_one_by_voice(self):

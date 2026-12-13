@@ -101,10 +101,9 @@ class TaskMenuTests(unittest.TestCase):
         self.assertTrue((self.root/'Report.docx').is_file())
 
     def test_options_select_word_processor_and_return_target(self):
-        panel=Mock();app.SETTINGS_PANEL=panel
-        with patch.object(app,'open_settings',return_value='settings'):
+        with patch.object(app,'open_settings',return_value='settings') as opened:
             self.assertEqual(app.handle('options','word_processor'),'settings')
-        panel.command.assert_called_once_with('Word processor')
+        opened.assert_called_once_with('word_processor','Word processor')
         self.assertEqual(app.SETTINGS_RETURN_MODE,'word_processor')
 
     def test_parameter_shortcut_does_not_dictate_prompt_into_document(self):

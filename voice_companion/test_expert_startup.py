@@ -167,7 +167,7 @@ class HelpListWordsTests(KeyTestCase):
     item. The hint is now said when a list opens, and each move says only the item."""
 
     def test_moves_say_the_item_and_opening_a_list_says_how_to_choose(self):
-        mode = self.keys('awake', 'Double:F1')          # F1 twice quickly: the user guide
+        mode = self.keys('awake', 'Double:F1')          # F1: the user guide
         self.assertEqual(mode, 'help')
         count = str(len(companion.help_session.topics))  # 33 on Windows, where What's new is built
         self.assertTrue(self.said[0].endswith('1 of ' + count + '. Say next or previous, then that one. Say help with followed by '
@@ -233,11 +233,11 @@ class ClosedThenMainMenuTests(KeyTestCase):
         self.assertEqual(self.said, ['Canceled. Back to help.'])
 
     def test_leaving_help_for_the_main_menu_says_help_closed(self):
-        for how in ('F1', 'main menu'):
+        for how in ('Escape', 'main menu'):
             with self.subTest(how=how):
-                mode = self.keys('awake', 'Double:F1')
+                mode = self.keys('awake', 'F1')
                 self.said.clear()
-                mode = self.keys(mode, how) if how == 'F1' else companion.handle(how, mode)
+                mode = self.keys(mode, how) if how == 'Escape' else companion.handle(how, mode)
                 self.assertEqual(mode, 'awake')
                 self.assertEqual(self.said, ['Help closed. ' + companion.MAIN_MENU_PROMPT])
 

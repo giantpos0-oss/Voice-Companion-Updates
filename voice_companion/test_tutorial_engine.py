@@ -120,8 +120,16 @@ class LessonFlowTests(AppHarness):
         self.say('previous', typed=True)
         self.assertEqual(session.step_index, at + 2)
 
-    def test_escape_stop_tutorial_and_f1_leave_with_the_place_saved(self):
-        for leave in ('Escape', 'F1', 'stop tutorial', 'Main menu.'):
+    def test_f1_says_tutorial_help_and_stays(self):
+        # F1 is help on every screen (December 13, 2026); in the tutorial it no longer leaves.
+        self.start()
+        self.say('email')
+        self.assertEqual(self.press('F1'), 'tutorial')
+        self.assertIsNotNone(companion.tutorial_session)
+        self.assertIn('F1 says this help again.', self.last())
+
+    def test_escape_stop_tutorial_and_main_menu_leave_with_the_place_saved(self):
+        for leave in ('Escape', 'stop tutorial', 'Main menu.'):
             with self.subTest(leave=leave):
                 self.start()
                 self.say('email')

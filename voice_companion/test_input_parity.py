@@ -160,7 +160,7 @@ class ScreenKeyEffectTests(unittest.TestCase):
                     app.email_draft=VoiceEmail(self.root/'Email Drafts')
                 if mode=='media':app.MEDIA_HUB=Mock()
                 if mode=='mailbox':app.mail_session=Mock(folder_picker=None,folder_choice=None,pending=None,view='folder')
-                self.assertEqual(self.press('Double:F1',mode),'help')   # F1 twice quickly
+                self.assertEqual(self.press('Double:F1',mode),'help')   # F1
                 level_name=app.help_session.topics[app.help_session.topic_index]['name']
                 if topic:self.assertEqual(level_name.casefold(),topic.casefold())
                 else:self.assertEqual(app.help_session.level,'topics')
@@ -435,7 +435,8 @@ class NewKeyEffectTests(ScreenKeyEffectTests):
         def fresh():
             app.tutorial_session=None;app.handle('start tutorial','awake');app.handle('email','tutorial')
         state=lambda:(app.tutorial_session.state,app.tutorial_session.step_index) if app.tutorial_session else None
-        for key,voice in (('Double:F1','What can I say?'),('Escape','Stop tutorial.'),('F1','Main menu.')):
+        # F1 is tutorial help, once or twice (December 13, 2026); Escape stops the tutorial.
+        for key,voice in (('F1','What can I say?'),('Double:F1','What can I say?'),('Escape','Stop tutorial.')):
             with self.subTest(key=key):self.both('tutorial',key,voice,setup=fresh,state=state)
 
     def test_radio_station_actions_can_be_spoken_by_name(self):

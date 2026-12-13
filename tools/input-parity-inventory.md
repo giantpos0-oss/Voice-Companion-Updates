@@ -278,7 +278,7 @@ The command box (Alt+T, type the command, Enter) also works everywhere but is no
 ### File manager help
 
 - Voice: "File manager help"
-- Keyboard: F1 twice
+- Keyboard: F1
 - Status: Both
 
 ### Main menu
@@ -968,7 +968,7 @@ The command box (Alt+T, type the command, Enter) also works everywhere but is no
 ### Document help
 
 - Voice: "Help with documents"
-- Keyboard: F1 twice
+- Keyboard: F1
 - Status: Both
 
 ### Word processor options
@@ -1120,7 +1120,7 @@ The command box (Alt+T, type the command, Enter) also works everywhere but is no
 ### Main menu
 
 - Voice: "Main menu"
-- Keyboard: F1 twice
+- Keyboard: First letter, arrows, Enter
 - Status: Both
 
 ## Reader Menu
@@ -1146,13 +1146,13 @@ The command box (Alt+T, type the command, Enter) also works everywhere but is no
 ### Help
 
 - Voice: "Help with document reader"
-- Keyboard: F1 twice
+- Keyboard: F1
 - Status: Both
 
 ### Main menu
 
 - Voice: "Main menu"
-- Keyboard: F1 twice
+- Keyboard: First letter, arrows, Enter
 - Status: Both
 
 ## Media Menu
@@ -2444,7 +2444,7 @@ The command box (Alt+T, type the command, Enter) also works everywhere but is no
 ### Email help
 
 - Voice: "Help with email"
-- Keyboard: F1 twice
+- Keyboard: F1
 - Status: Both
 
 ## Alt menu, Email draft: Message
@@ -2672,7 +2672,7 @@ The command box (Alt+T, type the command, Enter) also works everywhere but is no
 ### Writing email help
 
 - Voice: "Help with writing email"
-- Keyboard: F1 twice
+- Keyboard: F1
 - Status: Both
 
 ## Alt menu, Note: Note
@@ -2770,7 +2770,7 @@ The command box (Alt+T, type the command, Enter) also works everywhere but is no
 ### Notepad help
 
 - Voice: "Help with notepad"
-- Keyboard: F1 twice
+- Keyboard: F1
 - Status: Both
 
 ### Main menu
@@ -2926,7 +2926,7 @@ The command box (Alt+T, type the command, Enter) also works everywhere but is no
 ### Web help
 
 - Voice: "Help with web"
-- Keyboard: F1 twice
+- Keyboard: F1
 - Status: Both
 
 ## Alt menu, Downloads: Download
@@ -3000,7 +3000,7 @@ The command box (Alt+T, type the command, Enter) also works everywhere but is no
 ### Downloads help
 
 - Voice: "Help with downloads"
-- Keyboard: F1 twice
+- Keyboard: F1
 - Status: Both
 
 ## Alt menu, Address manager: Contact
@@ -3078,7 +3078,7 @@ The command box (Alt+T, type the command, Enter) also works everywhere but is no
 ### Address manager help
 
 - Voice: "Help with contacts"
-- Keyboard: F1 twice
+- Keyboard: F1
 - Status: Both
 
 ## Alt menu, Schedule manager: Event
@@ -3182,7 +3182,7 @@ The command box (Alt+T, type the command, Enter) also works everywhere but is no
 ### Schedule manager help
 
 - Voice: "Help with calendar"
-- Keyboard: F1 twice
+- Keyboard: F1
 - Status: Both
 
 ## Alt menu, Help: Help
@@ -3336,7 +3336,7 @@ The command box (Alt+T, type the command, Enter) also works everywhere but is no
 ### Attachments help
 
 - Voice: "Help with attachments"
-- Keyboard: F1 twice
+- Keyboard: F1
 - Status: Both
 
 ## Alt menu, Document: Read
@@ -3470,7 +3470,7 @@ The command box (Alt+T, type the command, Enter) also works everywhere but is no
 ### Document reader help
 
 - Voice: "Help with document reader"
-- Keyboard: F1 twice
+- Keyboard: F1
 - Status: Both
 
 ## Alt menu, YouTube actions: Play
@@ -3806,7 +3806,7 @@ The command box (Alt+T, type the command, Enter) also works everywhere but is no
 ### YouTube help
 
 - Voice: "Help with youtube"
-- Keyboard: F1 twice
+- Keyboard: F1
 - Status: Both
 
 ### Media menu
@@ -4010,7 +4010,7 @@ The command box (Alt+T, type the command, Enter) also works everywhere but is no
 ### Help for the current screen
 
 - Voice: "Help with documents", "Help with email", ...
-- Keyboard: F1 twice
+- Keyboard: F1
 - Status: Added: F1 on email, notes, web, media, reader and menu screens
 
 ### Choose a topic or part
@@ -4088,7 +4088,7 @@ The command box (Alt+T, type the command, Enter) also works everywhere but is no
 ### Hear the step again
 
 - Voice: "Repeat"
-- Keyboard: F1 twice quickly (tutorial help ends with the step)
+- Keyboard: F1 (tutorial help ends with the step)
 - Status: Both
 
 ### Hear how, or skip a step
@@ -4100,7 +4100,7 @@ The command box (Alt+T, type the command, Enter) also works everywhere but is no
 ### Tutorial help
 
 - Voice: "What can I say?"
-- Keyboard: F1 twice quickly
+- Keyboard: F1
 - Status: Both
 
 ### Next lesson or lesson list
@@ -4112,7 +4112,7 @@ The command box (Alt+T, type the command, Enter) also works everywhere but is no
 ### Stop the tutorial
 
 - Voice: "Stop tutorial", "Main menu"
-- Keyboard: Escape, F1
+- Keyboard: Escape
 - Status: Both
 
 ## Speech and voices
@@ -4318,7 +4318,7 @@ The command box (Alt+T, type the command, Enter) also works everywhere but is no
 ### Notepad help
 
 - Voice: "Help with notepad"
-- Keyboard: F1 twice
+- Keyboard: F1
 - Status: Added: F1
 
 ### Start or end of the typing line
@@ -4454,7 +4454,7 @@ The command box (Alt+T, type the command, Enter) also works everywhere but is no
 ### Help with writing email
 
 - Voice: "Help with writing email"
-- Keyboard: F1 twice
+- Keyboard: F1
 - Status: Added: F1
 
 ## Email: read and organize
@@ -4618,7 +4618,7 @@ The command box (Alt+T, type the command, Enter) also works everywhere but is no
 ### Email help
 
 - Voice: "Help with email"
-- Keyboard: F1 twice
+- Keyboard: F1
 - Status: Added: F1
 
 ## Web: page reading
@@ -4716,7 +4716,7 @@ The command box (Alt+T, type the command, Enter) also works everywhere but is no
 ### Web help
 
 - Voice: "Help with web"
-- Keyboard: F1 twice
+- Keyboard: F1
 - Status: Added: F1
 
 ### Close the browser window, even when kept open
@@ -4918,7 +4918,7 @@ The command box (Alt+T, type the command, Enter) also works everywhere but is no
 ### Radio or podcast help
 
 - Voice: "Help with radio", "Help with podcasts"
-- Keyboard: F1 twice
+- Keyboard: F1
 - Status: Added: F1
 
 ## Media player
@@ -4938,7 +4938,7 @@ The command box (Alt+T, type the command, Enter) also works everywhere but is no
 ### Media player help
 
 - Voice: "Help with media player"
-- Keyboard: F1 twice
+- Keyboard: F1
 - Status: Added: F1
 
 ## Document reader
@@ -5000,7 +5000,7 @@ The command box (Alt+T, type the command, Enter) also works everywhere but is no
 ### Help
 
 - Voice: "Help with document reader"
-- Keyboard: F1 twice
+- Keyboard: F1
 - Status: Added: F1 and voice Help
 
 ## Sleep, exit and power

@@ -2205,7 +2205,7 @@ def here(m, s, raw, command, typed=False):
         if command in OPEN:
             m.speak(s.where())
             return MODE
-        m.speak('YouTube.' + hint(' Say search for and words to search, or press Alt for the YouTube menu. Press F1 twice for help.', instead=' I did not understand that.'))
+        m.speak('YouTube.' + hint(' Say search for and words to search, or press Alt for the YouTube menu. Press F1 for help.', instead=' I did not understand that.'))
         return MODE
     if action == 'leave':
         return leave(m, s)

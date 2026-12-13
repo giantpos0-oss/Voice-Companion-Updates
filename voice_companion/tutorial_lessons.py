@@ -456,8 +456,10 @@ def task_menu_lesson(app, mode, title, key, name, intro):
     for label, item_key, command in nav_items:
         keys = (key_id(item_key),) if item_key and key_id(item_key) else ()
         if command == 'main menu':
-            # Main menu and F1 are the app's own, on every screen.
-            steps.append(Step('Choose ' + label + '. Press F1, or say main menu.', keys=('F1',), phrases=('main menu',),
+            # Main menu is the app's own, on every screen. Saying it here would stop the tutorial,
+            # so this step takes the words itself. F1 opened it until December 13, 2026; F1 is
+            # help now, and Escape goes back one screen at a time.
+            steps.append(Step('Choose ' + label + '. Say main menu.', phrases=('main menu',),
                               reply=app.MAIN_MENU_PROMPT, screen=mode, command='main menu'))
         elif keys and mode == 'local_media' and keys[0] in ('Space', 'Left', 'Right', 'Up', 'Down', 'Home'):
             # With the menu open, the arrows move in it; with it closed, they control the file.
@@ -553,10 +555,10 @@ def build(app):
                'Some main menu items are groups of apps. They work like the main menu.', group_steps),
     ]
     everywhere = [
-        Step('Press F1. On every screen, F1 goes to the main menu.', keys=('F1',), reply=app.MAIN_MENU_PROMPT,
-             screen='awake', command='@main_menu'),
-        Step('Press F1 twice quickly. That opens help for the screen you are on.', keys=('Double:F1',),
+        Step('Press F1. On every screen, F1 opens help for the screen you are on.', keys=('F1',),
              reply='On the main menu, that opens the user guide.', screen='awake', command='help'),
+        Step('Press Escape. Escape goes back one screen. Press it until you hear Main menu.', keys=('Escape',),
+             reply=app.MAIN_MENU_PROMPT, screen='awake'),
         Step('Press Control. It stops speech at once.', keys=('Control',), reply='Speech stops.', screen='awake'),
         Step('Press Alt+T. That is the command box, for typing a command.', keys=('Alt+T',),
              reply='Now type the words what time is it, and press Enter.', screen='awake'),
@@ -576,7 +578,7 @@ def build(app):
              command='go to sleep'),
         Step('Press F9. It turns the microphone fully off or on.', keys=('F9',),
              reply='Here, the microphone stays as it is.', screen='awake'),
-        Step('Say main menu. It works on every screen, like F1.', phrases=('main menu', 'back to main menu'),
+        Step('Say main menu. It works on every screen, and goes straight there.', phrases=('main menu', 'back to main menu'),
              reply=app.MAIN_MENU_PROMPT, screen='awake'),
     ]
     basics.append(Lesson('everywhere', 'Keys that work everywhere',
@@ -662,7 +664,7 @@ def build(app):
              screen='document_name'),
         Step('Say confirm, or press Enter.', keys=('Enter',), phrases=('confirm',),
              reply=lambda s, v: 'New document, ' + (s['name'].value or 'Untitled') + '. Speak or type to write. '
-                                'For help, say help with documents, or press F1 twice.',
+                                'For help, say help with documents, or press F1.',
              screen='document_name', command='confirm'),
     ]
     from task_navigation import DOCUMENT_ACTIONS

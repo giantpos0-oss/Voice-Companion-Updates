@@ -132,11 +132,14 @@ class DialogWordTests(CompanionTestCase):
         window.setup_ai_voice.assert_called_once()
         self.assertTrue(self.said[-1].startswith('AI voice setup dialog. '), self.said[-1])
 
-    def test_options_announces_each_category_as_a_dialog(self):
-        import inspect, native_settings
-        source = inspect.getsource(native_settings.NativeSettings._run)
-        self.assertIn("self.session.category_name()+' dialog. '", source)
-        self.assertIn('last_focus[0]=focused_control()', source)
+    def test_options_announces_each_category_with_its_first_option(self):
+        # Options is a screen of the main window now (options_screen.py, December 13, 2026).
+        import options_screen, settings_model
+        said = []
+        m = mock.Mock(speak=said.append, hint=lambda text: text)
+        screen = options_screen.OptionsScreen(m, settings_model.SettingsSession({}, {}))
+        screen.open_category(0)
+        self.assertTrue(said[-1].startswith('Verbosity options. Verbosity, high, 1 of 8.'), said[-1])
 
 
 class MainMenuWhereAmITests(CompanionTestCase):
@@ -177,7 +180,7 @@ class UnknownWordsOnLaunchMenusTests(CompanionTestCase):
                 self.assertEqual(companion.handle(command, 'awake'), mode)
                 self.said.clear()
                 self.assertEqual(companion.handle('banana bread', mode), mode)
-                self.assertEqual(self.said, ['I did not understand that. You are on the ' + name + '. Press F1 twice for help.'])
+                self.assertEqual(self.said, ['I did not understand that. You are on the ' + name + '. Press F1 for help.'])
 
     def test_main_menu_from_a_launch_menu_says_main_menu_once(self):
         for command, mode, name in self.SCREENS:
@@ -189,10 +192,10 @@ class UnknownWordsOnLaunchMenusTests(CompanionTestCase):
                 self.assertEqual(self.said, [companion.MAIN_MENU_PROMPT])
 
     def test_the_main_menu_says_where_you_are_like_other_menus(self):
-        # Will, October 2026: the same short answer as the other menus, with F1 twice for help
+        # Will, October 2026: the same short answer as the other menus, with F1 for help
         # (F1 once is the main menu since November 6, 2026).
         companion.handle('banana bread', 'awake')
-        self.assertEqual(self.said[-1], 'I did not understand that. You are on the main menu. Press F1 twice for help.')
+        self.assertEqual(self.said[-1], 'I did not understand that. You are on the main menu. Press F1 for help.')
 
 
 class UpdaterStateTests(unittest.TestCase):
@@ -234,7 +237,7 @@ class HelpAndTutorialReturnTests(CompanionTestCase):
 
     def test_closing_help_names_the_menu_you_return_to(self):
         mode = companion.handle('word processor', 'awake')
-        mode = self.key('Double:F1', mode)                 # F1 twice quickly: help
+        mode = self.key('Double:F1', mode)                 # F1: help
         self.assertEqual(mode, 'help')
         self.assertNotIn('..', self.said[-1])
         mode = self.key('Escape', self.key('Escape', mode))
@@ -242,7 +245,7 @@ class HelpAndTutorialReturnTests(CompanionTestCase):
         self.assertEqual(self.said[-1], 'Help closed. Back to Word processor menu.')
 
     def test_closing_help_on_the_main_menu_is_one_message(self):
-        mode = self.key('Double:F1', 'awake')              # F1 twice quickly: the user guide
+        mode = self.key('Double:F1', 'awake')              # F1: the user guide
         self.assertEqual(mode, 'help')
         self.said.clear()
         self.assertEqual(self.key('Escape', mode), 'awake')
@@ -361,12 +364,13 @@ class OptionsLeavingTests(CompanionTestCase):
         self.assertEqual(companion.options_closed('settings'), 'word_processor')
         self.assertEqual(self.said[-1], 'Options closed. Back to Word processor menu.')
 
-    def test_the_options_window_passes_main_menu_and_microphone_keys_to_the_app(self):
-        import inspect, native_settings
-        source = inspect.getsource(native_settings.NativeSettings._run)
-        self.assertIn("self.keyboard('Ctrl+F1')", source)          # Favorite apps
-        self.assertIn("self.keyboard('Double:F1')", source)        # help; F1 once (the main menu) follows the wait
-        self.assertIn("self.keyboard('F9')", source)
+    def test_keys_of_every_screen_still_work_in_options(self):
+        # Options is a screen of the main window, so F9, F12 and the rest work as everywhere.
+        self.panel.key = mock.Mock(return_value=None)
+        self.assertEqual(companion.navigation_key('Ctrl+F1', 'settings'), '@favorites')
+        self.assertEqual(companion.navigation_key('F9', 'settings'), '@microphone')
+        self.assertEqual(companion.navigation_key('Alt+F4', 'settings'), 'exit companion')
+        self.assertEqual(companion.navigation_key('F1', 'settings'), '@options_key:F1')
 
 
 class MicrophoneRetryTests(CompanionTestCase):

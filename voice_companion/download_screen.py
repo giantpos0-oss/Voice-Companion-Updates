@@ -368,7 +368,7 @@ def command_here(m, raw, command):
             select(records, matches[0])
             m.speak(describe(m))
             return MODE
-    m.speak('Downloads.' + hint(' Say pause download, cancel download, open download, or move to next. Press F1 twice for help, or Escape to go back.', instead=' I did not understand that.'))
+    m.speak('Downloads.' + hint(' Say pause download, cancel download, open download, or move to next. Press F1 for help, or Escape to go back.', instead=' I did not understand that.'))
     return MODE
 
 
