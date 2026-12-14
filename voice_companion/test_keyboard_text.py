@@ -136,7 +136,7 @@ class KeyboardTextTests(unittest.TestCase):
         worker=KeyboardSpeech.__new__(KeyboardSpeech);worker.queue=queue.Queue()
         worker.queue.put('Old paragraph.');worker.queue.put('Old character.')
         worker.interrupt()
-        self.assertEqual(worker.queue.get_nowait(),('interrupt',));self.assertTrue(worker.queue.empty())
+        self.assertEqual(worker.queue.get_nowait()[0],'interrupt');self.assertTrue(worker.queue.empty())
     def test_fast_espeak_review_discards_obsolete_feedback_before_speaking(self):
         worker=KeyboardSpeech.__new__(KeyboardSpeech)
         engine=Mock(enabled=True);worker.settings=('',2,75,engine);worker.problem=None

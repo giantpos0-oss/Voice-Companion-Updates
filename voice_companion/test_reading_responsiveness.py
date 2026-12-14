@@ -18,7 +18,7 @@ class ReadingResponsivenessTests(unittest.TestCase):
         # Four presses reach Web tools (File manager, Office tools and Organizer come first, November 6 and 10, 2026).
         window=self.window([('keyboard','Down')]*4)
         with patch.object(app,'APP_WINDOW',window),patch.object(app,'MAIN_MENU_INDEX',None),patch.object(app,'SYNTH_PICK_INDEX',None),patch.object(app,'VOICE_PICK_INDEX',None),patch.object(app,'account_setup',False),patch.object(app,'interrupt_speech'),patch.object(app,'sync_app_context'),patch.object(app,'KEYBOARD_BATCH_TEXT',None):
-            self.assertEqual(app.process_keyboard_batch('awake'),'awake');self.assertEqual(app.MAIN_MENU_INDEX,3);window.feedback.assert_called_once_with('Web tools (W), 4 of 10.')
+            self.assertEqual(app.process_keyboard_batch('awake'),'awake');self.assertEqual(app.MAIN_MENU_INDEX,3);window.feedback.assert_called_once_with('Email (E), 4 of 15.')
     def test_voice_navigation_fast_in_every_reading_context(self):
         with patch.object(app,'INPUT_MODE','mixed'):
             for mode in ('document','email_draft','mailbox','help','web','note'):

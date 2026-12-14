@@ -21,7 +21,19 @@ class KeyboardSpeech:
         self.interrupt();self.narration_interrupt.set();self.active=True
         self.queue.put(('preview',str(text),settings))
     def busy(self):return (self.active and not getattr(self,'paused',False)) or time.monotonic()<self.quiet_until
-    def control(self,action):self.queue.put((action,))
+    def control(self,action):
+        # The shared ReadSpeaker or eSpeak player is also spoken to directly by Companion. This
+        # thread can reach a stop or pause a moment late, after Companion has queued a reply,
+        # and must never silence that reply (Will, December 13, 2026: voice command replies and
+        # the wake up and go to sleep prompts were lost). So note which phrase was current.
+        settings=getattr(self,'settings',())
+        player=settings[3] if len(settings)>3 else None
+        self.queue.put((action,getattr(player,'generation',None)))
+    @staticmethod
+    def _still_current(player,request):
+        """True when the shared player says nothing newer than when this request was made."""
+        asked=request[1] if len(request)>1 else None
+        return asked is None or getattr(player,'generation',None)==asked
     def interrupt(self,notify=True):
         if notify and hasattr(self,'narration_interrupt'):
             self.narration_interrupt.set()
@@ -66,10 +78,11 @@ class KeyboardSpeech:
                         voice_id,rate,volume,espeak,pitch=settings
                     if isinstance(text,tuple):
                         action=text[0]
+                        current=bool(espeak) and self._still_current(espeak,text)
                         if action=='pause':
                             if not getattr(self,'paused',False):voice.Pause()
                             self.paused=True
-                            if espeak:espeak.pause()
+                            if current:espeak.pause()
                         elif action in ('resume','interrupt'):
                             if getattr(self,'paused',False):voice.Resume()
                             self.paused=False
@@ -78,8 +91,8 @@ class KeyboardSpeech:
                                 if windows_spoke:voice.Speak('',3);windows_spoke=False
                                 self.active=False;self.quiet_until=time.monotonic()+.15
                                 self.stop_seconds=getattr(self,'stop_seconds',0.0)+time.monotonic()-stop_started
-                                if espeak:espeak.interrupt()
-                            elif espeak:espeak.resume()
+                                if current:espeak.interrupt()
+                            elif current:espeak.resume()
                         continue
                     if getattr(self,'paused',False):voice.Resume();self.paused=False
                     self.active=True

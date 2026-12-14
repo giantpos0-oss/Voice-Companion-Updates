@@ -1,6 +1,6 @@
 VOICE COMPANION USER GUIDE
 
-Guide version: 0.2.224-test.
+Guide version: 0.2.225-test.
 Voice Companion is a talking app for Windows. It speaks its own menus and messages. You can use your voice, your keyboard, or both. You do not need Microsoft Word or a screen reader to use it.
 This guide has numbered chapters. Each chapter has short numbered parts. Each part starts with the task, then tells you what to say or which key to press.
 Spoken commands are in quotation marks, such as "Help". Keys are written the way they are labeled, such as Control+F1 or Down Arrow. A plus sign means hold the first key, then press the next one.
@@ -93,7 +93,7 @@ Contents
   12.5 Create and manage folders
   12.6 Read links and load more mail
   12.7 Open and save attachments
-13 Address manager
+13 Contacts
   13.1 Open your contacts
   13.2 Hear a contact's details
   13.3 Email a contact
@@ -102,7 +102,7 @@ Contents
   13.6 Change a contact
   13.7 Get your Google or Outlook contacts
   13.8 Choose which address book you see
-14 Schedule manager
+14 Calendar
   14.1 Open your calendar
   14.2 Move to another day
   14.3 Add an event
@@ -244,40 +244,32 @@ The keyboard works even while voice commands are asleep. Press Down Arrow to hea
 If a key press stops the ready message, say "What version?", or press Control+V. You hear the version and whether the microphone is on.
 
 1.3 Use the main menu
-The main menu is where every task starts. Its apps are in groups. It has these choices, in this order:
+The main menu is where every task starts. Each app is its own item. It has these choices, in this order:
 - File manager
-- Office tools
-- Organizer
-- Web tools
-- Media
-- Options
-- Check for updates
-- Help
-- Shut down or restart
-- Exit Voice Companion
-Office tools has these apps:
 - Word processor
 - Notepad
 - Email
 - Document reader
-Organizer has these apps:
-- Address manager. It keeps your contacts. It used to be called Contacts.
-- Schedule manager. It keeps your calendar. It used to be called Calendar.
-The old words still work. Say "Contacts" or "Calendar" to open them.
-Web tools has these choices:
+- Contacts. It keeps your contacts.
+- Calendar. It keeps your calendar.
 - Web browser
-- Web favorites
-- Web history
-- Downloads
-- Set up Chrome
-Web browser opens the web browser menu. Web favorites lists the pages you saved. Web history lists the pages you visited. Downloads opens the download manager. Set up Chrome links your own Chrome to Companion.
-You can still say "Web browser", "Web history", or "Download manager" from the main menu.
-Media has Radio, Podcasts, Media player, and YouTube. Shut down or restart has Shut down the computer and Restart the computer. Each one still asks first.
-To open Office tools, say "Office tools", or press Enter on it. To open Organizer, say "Organizer". To open Web tools, say "Web tools". Move and choose the same way as on the main menu.
-In Office tools, Organizer, Web tools, or Shut down or restart, say "Help with main menu", or press F1, to hear this part of the guide.
-When you leave an app you opened from Office tools, Organizer, or Web tools, you go back to that menu. Escape there goes back to the main menu, on that menu's name. "Main menu" always goes straight to the first item of the main menu.
-When you get to the main menu, you hear "Main menu", then the item you are on. For example, you hear "Main menu. File manager (F), 1 of 10." The letter is the key that jumps to that item.
+- Media and Entertainment
+- Options
+- Check for updates
+- Help
+- Shut down the computer
+- Restart the computer
+- Exit Voice Companion
+Media and Entertainment has Radio, Podcasts, Media player, and YouTube.
+Shut down the computer and Restart the computer each ask first.
+Web favorites, Web history, Downloads, and Set up Chrome are in the web browser menu. Set up Chrome is also in Options, under Web browser.
+You can say the name of any app from the main menu. For example, say "Calendar" or "Web history".
+Contacts used to be called Address manager. Calendar used to be called Schedule manager. The old names still work.
+Office tools, Organizer, Web tools, and Shut down or restart are gone. If you say one of those names, you land on its first app on the main menu.
+When you leave an app, Escape takes you back to the main menu, on the item you left from. "Main menu" always goes straight to the first item.
+When you get to the main menu, you hear "Main menu", then the item you are on. For example, you hear "Main menu. File manager (F), 1 of 15." The letter is the key that jumps to that item. Press it again for the next item with that letter.
 Favorite apps is your own short list of apps. To open it, press Control+F1 on any screen, or say "Favorite apps".
+- In Favorite apps, say "Help with main menu", or press F1, to hear this part of the guide.
 - It lists the apps you chose. The last item is Change favorite apps.
 - Change favorite apps opens Options on Favorite apps. Press Space on each app you want. Control+Up Arrow and Control+Down Arrow change the order.
 - If you have not chosen any apps yet, Favorite apps says so.
@@ -437,7 +429,7 @@ The list has these items:
 - Continue where you stopped. It is there when you stopped in the middle of a lesson.
 - Go in order. It starts with the first lesson you have not finished.
 - One item for each course.
-Courses cover Getting around, Alt menus, Word processor, Email, Web tools, File manager, Notepad, Document reader, Address manager, Schedule manager, Radio, Podcasts, Media player, YouTube, Options, Help and updates, and Sleep and exit.
+Courses cover Getting around, Alt menus, Word processor, Email, Web browser, File manager, Notepad, Document reader, Contacts, Calendar, Radio, Podcasts, Media player, YouTube, Options, Help and updates, and Sleep and exit.
 
 3.4 Practice a lesson
 - When a step is right, you hear a word of praise, what the app says, and the next step.
@@ -716,13 +708,13 @@ Music files also give the title, artist, album, genre, year, track, and length, 
 7. DOCUMENT READER
 
 7.1 Open the Document reader menu
-Document reader is in Office tools on the main menu. Say "Document reader", or choose it in Office tools. Its menu has:
+Document reader is on the main menu. Say "Document reader", or choose it there. Its menu has:
 - Open a document, Control+O. Browse to a file, then press Enter to read it.
 - Recent documents, Control+R. The files you read last, newest first. A file that is gone is taken off the list.
 - Options, Alt+O. Choose whether a file is read aloud as soon as it opens.
 - Help, F1.
 - Main menu.
-Escape in a document goes back to this menu. Escape on the menu goes back to Office tools, or to the main menu if you started there.
+Escape in a document goes back to this menu. Escape on the menu goes back to the main menu.
 
 7.2 Open supported files
 You can also press Enter on a file in File manager. It opens in the Document reader inside Voice Companion. You do not need Microsoft Word.
@@ -764,7 +756,7 @@ You can open Options while you read. When you close Options, you return to the r
 
 8.1 Create and name a document
 The Word processor makes files that Microsoft Word can open. You do not need Word installed.
-Choose Word processor in Office tools to open its menu. You can also say "Word processor". It has these choices:
+Choose Word processor on the main menu to open its menu. You can also say "Word processor". It has these choices:
 - Create a document, or press Control+N. Companion asks for a name, then starts a blank file.
 - Open a document, or press Control+O. This starts at the File manager start place. That is the drive list unless you changed it.
 - Recent documents, or press Control+R. This lists files you used in the app. A file that is gone is taken off the list, and you hear how many were removed.
@@ -919,7 +911,7 @@ Document keys:
 
 9.1 Start and save a note
 Notepad is for a short plain text note. Use the Word processor when you need headings, fonts, or tables.
-Choose Notepad in Office tools, or say "Notepad". The Notepad menu opens. It has these choices:
+Choose Notepad on the main menu, or say "Notepad". The Notepad menu opens. It has these choices:
 - Create a note, or press Control+N.
 - Open a note, or press Control+O.
 - Options, or press Alt+O.
@@ -929,7 +921,7 @@ To write a note:
 2. Speak or type your note. Press Enter after typed words.
 3. To listen to it, say "Read from top", or press Control+R.
 4. To save it, say "Save note", or press Control+S.
-To save the note and go back to the Notepad menu, say "Go back", or press Escape. Escape on the Notepad menu goes back to Office tools, or to the main menu if you started there.
+To save the note and go back to the Notepad menu, say "Go back", or press Escape. Escape on the Notepad menu goes back to the main menu.
 To save the note and go straight to the main menu, say "Main menu". Going to sleep also saves your text.
 For Notepad help, say "Help with notepad", or press F1.
 Press Alt to open the note menu. Its Note group has Read note, Save and close note, and Saved notes. Its Edit group has New line, Undo, Redo, and Remove last words. Its Options and help group has Notepad options, Notepad help, and Main menu. Words you typed are added to the note first.
@@ -966,7 +958,7 @@ Connect an account before you rely on Companion to send or sort email. Companion
 2. Choose Thunderbird or Yahoo. Say its name, or press T or Y, then Enter. You can also use Up and Down Arrow, then Enter.
 3. Follow the steps Companion gives. Ask your helper if you need help with a sign-in page.
 4. Open the inbox and send a test message to someone you know.
-If no account is set up yet, opening Email starts these steps for you. Choose Email in Office tools, or say "Email".
+If no account is set up yet, opening Email starts these steps for you. Choose Email on the main menu, or say "Email".
 You can also say "Add Gmail account" or "Add Outlook account". Companion adds it to Thunderbird. See part 10.4.
 Older versions of Companion could connect Gmail and Outlook by themselves. They now work only through Thunderbird. If you had one of those accounts, Companion removes it the first time it starts and tells you. Your drafts and contacts are kept. To use that address again, say "Add account" and choose Thunderbird.
 Yahoo uses an app password, not your normal password. To make one, sign in to Yahoo, open Account security, and choose Generate app password. Copy it. Then follow these steps.
@@ -1012,13 +1004,13 @@ To connect the account again later, say "Add account".
 Accounts are also in the email menu. In email, press Alt, then 6. Choose Add account, Switch account, Which account, Remove account, or Add Thunderbird account.
 
 10.3 Add and find contacts
-A contact is a saved name with an email address or a phone number. Address manager keeps your contacts. It is in Organizer on the main menu. See chapter 13.
+A contact is a saved name with an email address or a phone number. Contacts keeps your contacts. It is on the main menu. See chapter 13.
 - To save a contact, say "Add contact", the person's name, "as", and their email address. For example, say "Add contact Bob as bob@example.com". Or in the inbox, press Alt, T, then C. Type the name, the word as, and the address, then press Enter.
 - To hear saved names, say "List contacts", or press P in the inbox. While you write an email, press Control+K. Use the arrows to hear each name. Press Enter to hear the address.
 - To find a contact, say "Find contact", followed by the saved name, such as "Find contact Bob".
 - When Companion asks who to email, you can say a saved contact's name.
 Your Google and Outlook contacts come from Thunderbird. Contacts saved only on this computer are kept too. Contacts brought in from Google Contacts before are kept, and you can change them.
-Your Google calendar is in Schedule manager. See chapter 14. Google Drive is not connected in this version.
+Your Google calendar is in Calendar. See chapter 14. Google Drive is not connected in this version.
 
 10.4 Add a Thunderbird account
 You can add an email account to Thunderbird without leaving Companion. Each address becomes its own account in Companion. You can add several, one after another.
@@ -1135,7 +1127,7 @@ A saved draft keeps its attached files. When you open it again, they are still t
 12. READ AND ORGANIZE EMAIL
 
 12.1 Read messages
-1. Say "Email" or "Check email", or choose Email in Office tools.
+1. Say "Email" or "Check email", or choose Email on the main menu.
 2. Listen to the sender, subject, and date of the selected message.
 3. To hear another message, say "Next message" or "Previous message", or press Down Arrow or Up Arrow.
 4. To read it, say "That one", "Open email", or "Open current message", or press Enter. Companion says "Message opened." Then it reads the message.
@@ -1287,11 +1279,11 @@ A program or script asks first before it opens. Only open programs from people y
 A large file can take a while. Companion says how far it has got. Press Escape to stop. Nothing half saved is left behind.
 If a file is damaged, Companion says it could not be saved.
 
-13. ADDRESS MANAGER
+13. CONTACTS
 
 13.1 Open your contacts
-Choose Address manager in Organizer, or say "Address manager". Address manager used to be called Contacts, so "Open contacts" still works.
-Address manager is one list of the people you saved. It joins two places:
+Choose Contacts on the main menu, or say "Contacts". Contacts used to be called Address manager, so "Address manager" still works.
+Contacts is one list of the people you saved. It joins two places:
 - Thunderbird's address books. Thunderbird keeps your Google, Outlook, and other contacts up to date by itself.
 - Contacts saved only on this computer.
 A person saved in both places is in the list once. The list is in order by name.
@@ -1299,8 +1291,8 @@ A person saved in both places is in the list once. The list is in order by name.
 - Home and End reach the first and last contact. At either end you hear Start of list or End of list.
 - To jump to a name, type its first letter.
 - To hear the next or previous contact by voice, say "Next contact" or "Previous contact".
-- To leave Address manager, say "Close contacts", or press Escape. You go back to Organizer, or to the main menu if you started there.
-Press Alt to open the Address manager menu. It lists every action with its key.
+- To leave Contacts, say "Close contacts", or press Escape. You go back to the main menu.
+Press Alt to open the Contacts menu. It lists every action with its key.
 For help on this screen, say "Help with contacts", or press F1.
 
 13.2 Hear a contact's details
@@ -1314,7 +1306,7 @@ Press Enter on a contact to open its details. If it has an email address, the fi
 
 13.3 Email a contact
 - To email the contact you are on, say "Email contact", or press Control+E. A new email opens with the address filled in. Then Companion asks for the subject.
-- From the main menu or Address manager, say "Email", then a name. For example, say "Email John", "Send an email to John Smith", or "Write to Mary".
+- From the main menu or Contacts, say "Email", then a name. For example, say "Email John", "Send an email to John Smith", or "Write to Mary".
 - A first name works when only one contact has it.
 - If two contacts match, you hear a short list. If a contact has more than one email address, you hear its addresses. Use the arrows and Enter to choose.
 - If a contact has no email address, Companion says so.
@@ -1355,7 +1347,7 @@ If your account is in Thunderbird but its contacts are missing, a helper can add
 3. Type your email address, then choose Continue.
 4. Sign in if asked. Choose the address books to add.
 Then say "Refresh contacts" in Companion.
-If you hear that the Voice Companion connection must be updated, wait a moment. Companion updates it by itself. Then open Address manager again.
+If you hear that the Voice Companion connection must be updated, wait a moment. Companion updates it by itself. Then open Contacts again.
 
 13.8 Choose which address book you see
 This part is for people with two or more email accounts in Thunderbird, such as Gmail and Outlook. With one account, you always see all your contacts, and this choice is not offered.
@@ -1365,24 +1357,24 @@ You can see all your contacts. Or you can see only one account, or only one addr
 3. Press Enter to choose. Or press Escape to keep what you see.
 Each address book is named with its account, such as Contacts, Outlook, vet@outlook.com. So two address books with the same name are easy to tell apart.
 - To choose by voice, say "Show", then the name. For example, say "Show Gmail contacts", "Show Outlook contacts", or "Show all contacts". This works from the main menu too.
-- To hear what you see, say "Which address book am I in?" or "Where am I?". Companion also tells you when Address manager opens.
+- To hear what you see, say "Which address book am I in?" or "Where am I?". Companion also tells you when Contacts opens.
 - Companion remembers your choice for next time. If that address book is gone from Thunderbird, you see all of them. Companion tells you once.
 - A new contact goes into the address book you see. If you see all of them, or one that cannot be changed, it goes to the usual place. Companion tells you where it went.
 - A person saved in two accounts is in the list for each one.
 
-14. SCHEDULE MANAGER
+14. CALENDAR
 
 14.1 Open your calendar
-Choose Schedule manager in Organizer, or say "Schedule manager". Schedule manager used to be called Calendar, so "Open calendar" still works. It opens on today. You hear the date, how many events there are, and the first event. For example: Today, Monday, October 26. 3 events.
+Choose Calendar on the main menu, or say "Calendar". Calendar used to be called Schedule manager, so "Schedule manager" still works. It opens on today. You hear the date, how many events there are, and the first event. For example: Today, Monday, October 26. 3 events.
 The calendar comes from Thunderbird. Thunderbird keeps Google and other online calendars up to date by itself. Companion starts Thunderbird in the background when it needs it.
 Each event says its time, its name, and its calendar. For example: ten thirty AM to eleven AM, Doctor appointment, Google.
 - To hear the next event, say "Next event", or press Down Arrow.
 - To hear the previous event, say "Previous event", or press Up Arrow.
 - To hear the time, place, and notes, say "Read event", or press Enter.
 - To change the event, say "Edit event", or press F2. See part 14.4.
-- To leave Schedule manager, say "Close calendar", or press Escape. You go back to Organizer, or to the main menu if you started there.
+- To leave Calendar, say "Close calendar", or press Escape. You go back to the main menu.
 A day with no events says No events. An event that goes past midnight is on both days. If the day could not be read, you hear only why, not No events.
-Press Alt to open the Schedule manager menu. It lists every action with its key.
+Press Alt to open the Calendar menu. It lists every action with its key.
 For help on this screen, say "Help with calendar", or press F1.
 
 14.2 Move to another day
@@ -1408,7 +1400,7 @@ You can say times such as "half past two", "quarter past nine", or "quarter to t
 If Thunderbird could not save the event, its name and time are kept. Say "Yes" to try again, or "No" to cancel.
 To use another calendar, say "Change calendar" before you say Yes. Companion remembers the calendar you used last.
 If you chose to see one calendar, the event goes there. See part 14.8.
-You can also say it all at once, from the main menu or Schedule manager. For example, say "Add appointment tomorrow at 3 PM called doctor".
+You can also say it all at once, from the main menu or Calendar. For example, say "Add appointment tomorrow at 3 PM called doctor".
 
 14.4 Change an event
 1. Move to the event.
@@ -1436,7 +1428,7 @@ If the event repeats, such as every week, Companion asks: this one, or all of th
 Some calendars, such as a holiday calendar, cannot be changed. Companion tells you when an event cannot be deleted.
 
 14.6 Ask what is on your calendar
-You can ask about a day from the main menu and most other screens. Schedule manager does not need to be open. For example, say "What's on my calendar today?", "What's on my calendar tomorrow?", or "What do I have Friday?". You hear the day and each event.
+You can ask about a day from the main menu and most other screens. Calendar does not need to be open. For example, say "What's on my calendar today?", "What's on my calendar tomorrow?", or "What do I have Friday?". You hear the day and each event.
 This always uses all your calendars.
 In a document, email, or note, these words are written as text.
 
@@ -1449,7 +1441,7 @@ If your account is in Thunderbird but its calendar is missing, a helper can add 
 4. Type your email address, then choose Find Calendars.
 5. Sign in if asked. Choose the calendars to add, then choose Subscribe.
 Then say "Refresh calendar" in Companion.
-If only Thunderbird's own Home calendar is there, Companion tells you how to add one when you open Schedule manager.
+If only Thunderbird's own Home calendar is there, Companion tells you how to add one when you open Calendar.
 Thunderbird keeps a copy of your calendar. Without internet access, you hear the events Thunderbird already has.
 
 14.8 Choose which calendar you see
@@ -1460,7 +1452,7 @@ You can see all your calendars. Or you can see only one account, or only one cal
 3. Press Enter to choose. Or press Escape to keep what you see.
 Each calendar is named with its account, such as Calendar, Outlook, vet@outlook.com. So two calendars with the same name are easy to tell apart.
 - To choose by voice, say "Show", then the name. For example, say "Show Gmail calendar", "Show the Family calendar", or "Show all calendars". This works from the main menu too.
-- To hear what you see, say "Which calendar am I in?" or "Where am I?". Companion also tells you when Schedule manager opens.
+- To hear what you see, say "Which calendar am I in?" or "Where am I?". Companion also tells you when Calendar opens.
 - Companion remembers your choice for next time. If that calendar is gone from Thunderbird, you see all of them. Companion tells you once.
 - A new event goes into the calendar you see. If you see all of them, or one that cannot be changed, such as a holiday calendar, Companion picks one. The question before you save names it.
 - If a calendar cannot be read, Companion names it. The other calendars still work.
@@ -1468,7 +1460,7 @@ Each calendar is named with its account, such as Calendar, Outlook, vet@outlook.
 15. BROWSE THE WEB
 
 15.1 Open the web browser menu
-Choose Web browser in Web tools on the main menu, or say "Web browser" from any menu. The web browser menu opens, even if you used a page earlier. You hear only its first item, such as "Search or enter address (S), 1 of 10." It has these choices:
+Choose Web browser on the main menu, or say "Web browser" from any menu. The web browser menu opens, even if you used a page earlier. You hear only its first item, such as "Search or enter address (S), 1 of 10." It has these choices:
 - Resume where you left off. This shows only when a page is kept open.
 - Search or enter address
 - Go to favorite
@@ -1480,7 +1472,7 @@ Choose Web browser in Web tools on the main menu, or say "Web browser" from any 
 - Web history
 - Downloads
 - Set up Chrome
-Use the arrows and Enter, or say the name of a menu item. Press Escape to go back. You go back to Web tools if you opened the browser from there. If not, you go to the main menu.
+Use the arrows and Enter, or say the name of a menu item. Press Escape to go back. You go back to the main menu.
 On this menu, Alt says where you are and the item you are on.
 
 15.2 Search or open an address
@@ -1705,7 +1697,7 @@ If you type the address of a file, Companion says the address is a file and down
 If you leave the page while embedded Edge is still downloading, its window stays open until the downloads end.
 
 17.2 Open your downloads
-To open the download manager, say "Download manager", or press Control+D on a web page or in the web browser menu. You can also choose Downloads in the web browser menu, or in Web tools on the main menu.
+To open the download manager, say "Download manager", or press Control+D on a web page or in the web browser menu. You can also choose Downloads in the web browser menu.
 - The newest download is first. Press Up Arrow and Down Arrow to hear each one.
 - Home and End reach the first and last. At either end you hear Start of list or End of list.
 - A running download says its name, how far along it is, and "downloading". For example: report.pdf, 45 percent, downloading.
@@ -1764,7 +1756,7 @@ The installer has a box named Set up Chrome and the Voice Companion extension wh
 If setup does not finish, ask your helper. A helper can open Voice Companion Browser Connection in the Chrome Web Store and choose Add to Chrome. For Edge or a test copy, a helper can follow Browser Connection Setup in the Voice Companion Start menu folder.
 
 18.2 Read and use your browser
-1. Open Web browser from Web tools on the main menu. Choose Resume where you left off to read the active browser tab.
+1. Open Web browser from the main menu. Choose Resume where you left off to read the active browser tab.
 2. Use your usual web keys and voice commands. They work the same as in chapter 15, including letter keys, lists, tables, and forms.
 3. Type and dictate in fields from Companion as usual. Tab moves among controls. Enter uses a control. Space selects a radio button or checkbox.
 4. Escape goes back to the web browser menu. From there, Escape goes to the main menu.
@@ -1790,9 +1782,9 @@ A copy added this way gets each new version when Companion updates.
 19. MEDIA PLAYER
 
 19.1 Open and play a file
-1. Choose Media on the main menu, then Media player. Radio, Podcasts, and YouTube are also in the Media menu.
+1. Choose Media and Entertainment on the main menu, then Media player. Radio, Podcasts, and YouTube are also in the Media and Entertainment menu.
 2. Press Control+O to open the drive list.
-3. Use the arrows and Enter to open a drive, then a folder, then a sound or video file. Escape goes up one folder. Escape at the drive list goes back to the Media menu.
+3. Use the arrows and Enter to open a drive, then a folder, then a sound or video file. Escape goes up one folder. Escape at the drive list goes back to the Media and Entertainment menu.
 4. Companion says the file name and starts to play it.
 You can also press Enter on a sound or video file in File manager.
 
@@ -1814,12 +1806,12 @@ While a file plays, only Alt opens the player menu. You can also say "Player men
 - Use Up Arrow and Down Arrow, or Left Arrow and Right Arrow, to choose an item. Then press Enter.
 - Space, Control+S, and Control+I still work while the menu is open.
 - Press Alt again to close the menu and go back to the player.
-When you choose Media player from the Media menu, the player menu is already open.
+When you choose Media player from the Media and Entertainment menu, the player menu is already open.
 To leave the player, press Escape, from the menu or while a file plays.
 - You go back to the folder the file came from, on the same file.
 - Each press of Escape then goes up one folder.
-- From the drive list, Escape goes to the Media menu. One more Escape goes to the main menu.
-- If you did not open the file from a folder, Escape goes back to the Media menu.
+- From the drive list, Escape goes to the Media and Entertainment menu. One more Escape goes to the main menu.
+- If you did not open the file from a folder, Escape goes back to the Media and Entertainment menu.
 Audio stops when you leave, unless Keep audio playing in the background is on.
 
 20. LISTEN TO RADIO
@@ -1849,7 +1841,7 @@ In a document, email, note, or web text box, these words are typed as text. On a
 20.3 Use the radio menus and keys
 The radio screen has two lists: an actions list and a results list. When it opens, you hear only the first action, such as "Search stations (S), 1 of 22." Tab or Shift+Tab moves between the two lists.
 - Use the arrows, Home, End, and first letters to choose an item. Enter opens an action or plays a station.
-- Escape from the station results says "Station actions." The next Escape says "Radio menu." Escape again goes to the Media menu. "Go back" does the same as Escape.
+- Escape from the station results says "Station actions." The next Escape says "Radio menu." Escape again goes to the Media and Entertainment menu. "Go back" does the same as Escape.
 - Control+F opens search. Control+Shift+P lists saved stations. F5 refreshes the station lists.
 - Alt moves you to the radio menu, which is the actions list. Press Alt again to go back to the results.
 - To choose a list by voice, say "Radio menu", "Actions", or "Results".
@@ -1967,7 +1959,7 @@ To find a show by its name, search:
 The podcast screen has an actions list and a results list. When it opens, you hear only the first action, such as "Browse podcasts (B), 1 of 25." Tab and Shift+Tab move between them.
 - Use the arrows, Home, End, and first letters to choose.
 - Enter on a show opens its episodes. Enter on an episode or downloaded file plays it.
-- Escape goes from player controls to episodes, then to shows, then to categories if you browsed, then to actions, then to the Media menu.
+- Escape goes from player controls to episodes, then to shows, then to categories if you browsed, then to actions, then to the Media and Entertainment menu.
 - Control+F searches. Control+Shift+P lists subscriptions. Control+D downloads the selected episode. F5 refreshes your saved shows.
 - Alt moves you to the podcasts menu, which is the actions list. Press Alt again to go back to the results.
 - To move by voice, say "Podcasts menu", "Actions", "Results", "Next action", or "Previous action".
@@ -2240,8 +2232,8 @@ Favorite apps shows the apps you select, in the order of this list. No app is se
 - Notepad
 - Email
 - Document reader
-- Address manager
-- Schedule manager
+- Contacts
+- Calendar
 - Web browser
 - Radio
 - Podcasts
@@ -2273,10 +2265,10 @@ Closing Companion does not shut down Windows.
 
 26.3 Restart or shut down the computer
 These choices affect the whole computer. Save your work in other apps first.
-1. Choose Shut down or restart on the main menu. Then choose Restart the computer or Shut down the computer. Or say "Restart computer" or "Shut down computer".
+1. Choose Restart the computer or Shut down the computer on the main menu. Or say "Restart computer" or "Shut down computer".
 2. Listen to the question. It names the action.
 3. Say "Yes" to go ahead, or "No" to cancel. You can also press Alt+Y, or Alt+N or Escape.
-If you say No in Shut down or restart, you go back there.
+If you say No, you go back to the main menu, on the same item.
 If a document is open, Companion asks whether to save it first. Press Escape at that question to cancel.
 Windows may ask about unsaved work in other apps. Companion does not force them to close.
 The startup choice and the computer power choices are separate settings.
@@ -2384,7 +2376,7 @@ Thunderbird has its own record, always on. While Thunderbird starts, or while yo
 
 30.1 What the screen shows
 The Companion window shows what you hear. This helps if you have some sight, or if a helper is with you.
-- The name of the screen is at the top, in large letters. For example, Main menu, Email: Inbox, or Schedule manager: Today, Monday, October 26. In a list, your place comes next, such as 3 of 15.
+- The name of the screen is at the top, in large letters. For example, Main menu, Email: Inbox, or Calendar: Today, Monday, October 26. In a list, your place comes next, such as 3 of 15.
 - The last thing Companion said is under the name.
 - The list or menu you are in fills the middle. The selected item has an arrow in front of it. It is also bold and highlighted, so you can find it without seeing colors.
 - In a document, email, note, help topic, or web page, the text fills the middle. The line with the caret has its own background. The caret is wide and does not blink.
@@ -2420,7 +2412,7 @@ In a document, email, or note, spoken words such as "Bigger text" are typed as t
 31. WATCH YOUTUBE
 
 31.1 Open YouTube
-YouTube is in the Media menu. Companion uses the real YouTube website, but you hear simple menus and lists instead of the page.
+YouTube is in the Media and Entertainment menu. Companion uses the real YouTube website, but you hear simple menus and lists instead of the page.
 1. Say "YouTube". Or choose Media on the main menu, then YouTube.
 2. You hear the YouTube menu. It has Search, Home, Subscriptions, New from subscriptions, History, Watch later, Liked videos, My playlists, and Sign in or Sign out.
 3. Press Down Arrow and Up Arrow to move. Or press the first letter of a name, such as H for Home.
@@ -2428,7 +2420,7 @@ YouTube is in the Media menu. Companion uses the real YouTube website, but you h
 5. In a list, each video says its title, channel, length, views, and age. Lists keep going: more videos load as you move down. Page Down and Page Up move ten at a time. You can also say "Next page" or "Previous page".
 6. Press Enter to play the video you hear. On a channel or playlist, Enter opens its videos.
 Live videos, Shorts, channels, playlists, and ads say what they are first.
-Escape goes back one list. From a list, Escape goes back to the YouTube menu. From the YouTube menu, Escape goes to the Media menu.
+Escape goes back one list. From a list, Escape goes back to the YouTube menu. From the YouTube menu, Escape goes to the Media and Entertainment menu.
 To go back to the YouTube menu from a list, you can also say "YouTube menu".
 
 31.2 Search with filters
@@ -2543,7 +2535,7 @@ Google may also refuse to sign in a browser that a program controls. If Google s
 - For help, say "Help with YouTube", or press F1.
 - When a video starts, radio, podcasts, and media files pause. If you start the radio again, the video pauses.
 - Control+P pauses or plays the video from any screen in Companion.
-- A video keeps playing when you go to the Media menu or another screen.
+- A video keeps playing when you go to the Media and Entertainment menu or another screen.
 - Going back to the main menu stops the video, unless Keep audio playing in the background is on. See part 25.8.
 - Videos play in a browser tab of their own, so you can look through lists while one plays.
 

@@ -11,18 +11,19 @@ from mail_voice import MailSession
 class MenuKeyboardTests(unittest.TestCase):
     def test_repeated_letters_stop_at_last_matching_main_item_without_activation(self):
         with patch.object(app,'MAIN_MENU_INDEX',None),patch.object(app,'SYNTH_PICK_INDEX',None),patch.object(app,'VOICE_PICK_INDEX',None),patch.object(app,'account_setup',False),patch.object(app,'speak') as say:
-            # O: Office tools, then Organizer, then Options, then it stops there.
-            app.navigation_key('Letter:o','awake')
-            self.assertEqual(app.MAIN_MENU_CHOICES[app.MAIN_MENU_INDEX][0],'Office tools')
-            say.assert_called_with('Office tools (O), 2 of 10.')
-            app.navigation_key('Letter:o','awake')
-            self.assertEqual(app.MAIN_MENU_CHOICES[app.MAIN_MENU_INDEX][0],'Organizer')
-            say.assert_called_with('Organizer (O), 3 of 10.')
-            app.navigation_key('Letter:o','awake')
-            self.assertEqual(app.MAIN_MENU_CHOICES[app.MAIN_MENU_INDEX][0],'Options')
-            app.navigation_key('Letter:o','awake')
-            self.assertEqual(app.MAIN_MENU_CHOICES[app.MAIN_MENU_INDEX][0],'Office tools')   # round to the first O
-            say.assert_called_with('Office tools (O), 2 of 10.')
+            # C: Contacts, then Calendar, then Check for updates, then round to Contacts again
+            # (the main menu has no groups from December 13, 2026).
+            app.navigation_key('Letter:c','awake')
+            self.assertEqual(app.MAIN_MENU_CHOICES[app.MAIN_MENU_INDEX][0],'Contacts')
+            say.assert_called_with('Contacts (C), 6 of 15.')
+            app.navigation_key('Letter:c','awake')
+            self.assertEqual(app.MAIN_MENU_CHOICES[app.MAIN_MENU_INDEX][0],'Calendar')
+            say.assert_called_with('Calendar (C), 7 of 15.')
+            app.navigation_key('Letter:c','awake')
+            self.assertEqual(app.MAIN_MENU_CHOICES[app.MAIN_MENU_INDEX][0],'Check for updates')
+            app.navigation_key('Letter:c','awake')
+            self.assertEqual(app.MAIN_MENU_CHOICES[app.MAIN_MENU_INDEX][0],'Contacts')   # round to the first C
+            say.assert_called_with('Contacts (C), 6 of 15.')
     def test_folder_letters_only_select_and_do_not_touch_messages(self):
         picker={'folders':[('Inbox','i'),('Sent','s'),('Stuff','x')],'index':0}
         session=SimpleNamespace(folder_picker=picker,pending=None,_spoken_folder=lambda x:x)

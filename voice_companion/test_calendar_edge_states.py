@@ -121,11 +121,11 @@ class LastContactOnThisComputerTests(ContactsSourceHarness):
         self.assertEqual(self.said(), 'Deleted Zed Local. No contacts here. Press Control+L to show another address book, '
                                       'or Control+N to add a contact.')
         app.handle('where am i', mode)
-        self.assertEqual(self.said(), 'Address manager. Showing Saved on this computer. No contacts here. Press Control+L to show '
+        self.assertEqual(self.said(), 'Contacts. Showing Saved on this computer. No contacts here. Press Control+L to show '
                                       'another address book, or Control+N to add a contact.')
         app.handle('close contacts', mode)
         self.open()
-        self.assertEqual(self.said(), 'Address manager. Showing Saved on this computer. No contacts here. Press Control+L to show '
+        self.assertEqual(self.said(), 'Contacts. Showing Saved on this computer. No contacts here. Press Control+L to show '
                                       'another address book, or Control+N to add a contact.')
         self.assertNotIn('no longer in Thunderbird', self.everything_said())
 

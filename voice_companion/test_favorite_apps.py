@@ -1,6 +1,6 @@
 """Organizer, Favorite apps, Options for Favorite apps, and the F1 keys (Will, November 6 and 10, 2026).
 
-- Organizer follows Office tools on the main menu. It holds Address manager and Schedule
+- Organizer follows Office tools on the main menu. It holds Contacts and Schedule
   manager, the old Contacts and Calendar, in alphabetical order. The old words still work.
 - F1 opens help for the screen you are on, from every screen; on the main menu that is the
   user guide. (From November 6 to December 13, 2026, F1 went to the main menu. Escape, pressed
@@ -48,33 +48,30 @@ class MenuTests(CompanionTestCase):
 
     # Organizer
 
-    def test_organizer_follows_office_tools(self):
+    def test_contacts_and_calendar_are_main_menu_items(self):
+        # Organizer is gone (December 13, 2026): they follow Document reader on the main menu.
         names = [name for name, _ in companion.MAIN_MENU_CHOICES]
-        self.assertEqual(names[:3], ['File manager', 'Office tools', 'Organizer'])
-        mode = companion.handle('Organizer.', 'awake')
-        self.assertEqual(mode, 'organizer_menu')
-        self.assertTrue(self.said[-1].startswith('Organizer. Address manager'), self.said[-1])
-        self.assertEqual([name for name, _, _ in companion.task_navigation().items('organizer_menu')],
-                         ['Address manager', 'Schedule manager'])
+        self.assertEqual(names[5:7], ['Contacts', 'Calendar'])
+        self.assertEqual(companion.handle('Organizer.', 'awake'), 'awake')
+        self.assertEqual(self.said[-1], 'Main menu. Contacts (C), 6 of 15.')
 
-    def test_address_manager_opens_from_organizer_and_comes_back(self):
-        mode = companion.handle('organizer', 'awake')
-        mode = self.key('Enter', mode)
+    def test_contacts_opens_from_the_main_menu_and_comes_back(self):
+        companion.handle('organizer', 'awake')
+        mode = self.key('Enter', 'awake')
         self.assertEqual(mode, 'contacts')
-        self.assertTrue(any(said.startswith('Address manager.') for said in self.said), self.said)
+        self.assertTrue(any(said.startswith('Contacts.') for said in self.said), self.said)
         for _ in range(5):
             mode = self.key('Escape', mode)
             if mode != 'contacts': break
-        self.assertEqual(mode, 'organizer_menu')
-        self.assertTrue(self.said[-1].startswith('Organizer. Address manager'), self.said[-1])
-        self.assertEqual(self.key('Escape', mode), 'awake')
+        self.assertEqual(mode, 'awake')
+        self.assertTrue(self.said[-1].startswith('Main menu. Contacts (C), 6 of 15.'), self.said[-1])
 
     def test_new_and_old_names_open_the_same_screens(self):
-        for said in ('Address manager.', 'open address manager', 'contacts', 'address book'):
+        for said in ('Contacts.', 'open address manager', 'contacts', 'address book'):
             with self.subTest(said=said):
                 self.assertEqual(companion.handle(said, 'awake'), 'contacts')
         import calendar_screen
-        for said in ('Schedule manager.', 'open schedule manager', 'calendar'):
+        for said in ('Calendar.', 'open schedule manager', 'calendar'):
             with self.subTest(said=said), mock.patch.object(calendar_screen, 'handle', side_effect=lambda m, text, mode, typed:
                                                              'calendar' if m.normalized_command(text) in calendar_screen.OPEN else None):
                 self.assertEqual(companion.handle(said, 'awake'), 'calendar')
@@ -83,8 +80,8 @@ class MenuTests(CompanionTestCase):
         from pathlib import Path
         import onboard_help
         guide = Path(companion.__file__).with_name('START HERE - Veteran.txt')
-        for wanted, chapter in (('address manager', 'Address manager'), ('contacts', 'Address manager'),
-                                ('schedule manager', 'Schedule manager'), ('calendar', 'Schedule manager'),
+        for wanted, chapter in (('address manager', 'Contacts'), ('contacts', 'Contacts'),
+                                ('schedule manager', 'Calendar'), ('calendar', 'Calendar'),
                                 ('organizer', 'Getting started'), ('favorite apps', 'Getting started')):
             with self.subTest(wanted=wanted):
                 session = onboard_help.HelpSession(guide)
@@ -114,7 +111,6 @@ class MenuTests(CompanionTestCase):
     def test_f1_is_help_for_the_screen(self):
         cases = {'awake': 'help', 'note': 'help with notepad', 'mailbox': 'help with email', 'web': 'help with web',
                  'contacts': 'help with contacts', 'calendar': 'help with calendar', 'files': 'file manager help',
-                 'office_menu': 'help with main menu', 'organizer_menu': 'help with main menu',
                  'favorites_menu': 'help with main menu'}
         for mode, request in cases.items():
             with self.subTest(mode=mode):
@@ -173,16 +169,16 @@ class MenuTests(CompanionTestCase):
         self.assertIn('No apps are in it yet.', self.said[-1])
 
     def test_an_app_from_favorite_apps_comes_back_there(self):
-        self.choose('Notepad', 'Address manager')
+        self.choose('Notepad', 'Contacts')
         mode = self.key('Ctrl+F1', 'awake')
-        self.key('Down', mode)                       # Notepad, then Address manager
+        self.key('Down', mode)                       # Notepad, then Contacts
         mode = self.key('Enter', mode)
         self.assertEqual(mode, 'contacts')
         for _ in range(5):
             mode = self.key('Escape', mode)
             if mode != 'contacts': break
         self.assertEqual(mode, 'favorites_menu')
-        self.assertTrue(self.said[-1].startswith('Favorite apps. Address manager'), self.said[-1])
+        self.assertTrue(self.said[-1].startswith('Favorite apps. Contacts'), self.said[-1])
         # Escape from there: the main menu, and the way back is used up.
         self.assertEqual(self.key('Escape', mode), 'awake')
         self.assertFalse(companion.OFFICE_RETURN)

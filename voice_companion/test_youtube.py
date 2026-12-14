@@ -287,7 +287,7 @@ class MenuAndSearchTests(NoBrowser):
                 self.assertEqual(self.loaded[-1], feed)
         # Escape on the menu goes back to the Media menu, on YouTube.
         self.assertEqual(self.press('Escape'), 'media_menu')
-        self.assertEqual(self.said[-1], 'Media menu. YouTube (Y), 4 of 4.')
+        self.assertEqual(self.said[-1], 'Media and Entertainment menu. YouTube (Y), 4 of 4.')
 
     def test_control_f_asks_for_words_and_typing_goes_into_the_box(self):
         from input_parity import screen_key

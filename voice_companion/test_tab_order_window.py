@@ -34,7 +34,7 @@ BASE = dict(source=None, text='', caret=0, ack=0, focus=True)
 SCREENS = (
     ('Main menu', dict(mode='awake', menu_letters=True), 'command box', {'command box'}),
     ('Favorite apps', dict(mode='favorites_menu', menu_letters=True), 'command box', {'command box'}),
-    ('Address manager', dict(mode='contacts', menu_letters=True), 'command box', {'command box'}),
+    ('Contacts', dict(mode='contacts', menu_letters=True), 'command box', {'command box'}),
     ('Email list', dict(mode='mailbox'), 'command box', {'command box'}),
     ('Notepad', dict(mode='note'), 'command box', {'command box'}),
     ('YouTube', dict(mode='youtube', menu_letters=False), 'command box', {'command box'}),

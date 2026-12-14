@@ -80,6 +80,11 @@ def command_phrases():
             value = node.value.strip()
             if re.fullmatch(r"[a-z][a-z0-9 ']{1,40}", value) and 1 <= len(value.split()) <= 6:
                 phrases.add(value)
+    # Every main menu item's command is a command phrase too, wherever its screen handles it
+    # (December 13, 2026: "contacts" and "calendar" are handled in their own screen modules).
+    for node in ast.walk(ast.parse(source)):
+        if isinstance(node, ast.Assign) and any(getattr(t, 'id', '') == 'MAIN_MENU_CHOICES' for t in node.targets):
+            phrases.update(command for _, command in ast.literal_eval(node.value))
     return sorted(phrases) + list(SENTENCES)
 
 

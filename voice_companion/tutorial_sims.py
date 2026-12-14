@@ -1,7 +1,7 @@
 """Practice copies of the app's screens for the tutorial, run by the app's own code.
 
 Each screen here is the real one, cut off from your data and the outside world:
-- Address manager and Schedule manager run contacts_screen and calendar_screen. They are
+- Contacts and Calendar run contacts_screen and calendar_screen. They are
   loaded as private copies, so the real screens' state is never touched. Contacts are kept
   in a temporary folder; Thunderbird is replaced by a practice calendar in memory.
 - Radio and Podcasts run the real MediaHub and MediaNavigation, with sample stations and
@@ -193,13 +193,13 @@ class ScreenSim(Sim):
 
 
 def contacts_sim(app):
-    """Address manager with no Thunderbird and an empty address book in a temporary folder."""
+    """Contacts with no Thunderbird and an empty address book in a temporary folder."""
     pim = private('thunderbird_pim')
     pim.usable = lambda folder: False
     pim.connected = lambda: False
     book = private('contacts_book', thunderbird_pim=pim)
     screen = private('contacts_screen', contacts_book=book, thunderbird_pim=pim)
-    sim = ScreenSim(app, screen, 'contacts', 'Address manager')
+    sim = ScreenSim(app, screen, 'contacts', 'Contacts')
     sim.open()
     return sim
 
@@ -271,14 +271,14 @@ class PracticeCalendar:
 
 
 def calendar_sim(app):
-    """Schedule manager with one practice calendar holding a doctor appointment today."""
+    """Calendar with one practice calendar holding a doctor appointment today."""
     pim = private('thunderbird_pim')
     calendar = PracticeCalendar(app.CLOCK().date())
     pim.usable = lambda folder: True
     pim.connected = lambda: True
     pim.call = calendar.call
     screen = private('calendar_screen', thunderbird_pim=pim)
-    sim = ScreenSim(app, screen, 'calendar', 'Schedule manager')
+    sim = ScreenSim(app, screen, 'calendar', 'Calendar')
     sim.calendar = calendar
     sim.open()
     return sim

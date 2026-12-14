@@ -53,7 +53,8 @@ class MediaPlayerMenuTests(unittest.TestCase):
         self.root=Path(self.stack.enter_context(tempfile.TemporaryDirectory()))
         for name,value in {'APP':self.root,'APP_WINDOW':None,'TASK_NAV':None,'document':None,'FILE_MANAGER':None,
                            'FILE_READER':None,'MEDIA_HUB':None,'SETTINGS_PANEL':None,'NAMED_LIST':None,
-                           'KEYBOARD_DIRTY':{},'EDIT_ACK':{},'INPUT_MODE':'mixed','PREFERENCES':dict(app.PREFERENCES)}.items():
+                           'KEYBOARD_DIRTY':{},'EDIT_ACK':{},'INPUT_MODE':'mixed','PREFERENCES':dict(app.PREFERENCES),
+                           'MAIN_MENU_LEFT':None,'MAIN_MENU_INDEX':None}.items():
             self.stack.enter_context(patch.object(app,name,value))
         app.PREFERENCES['keep_audio_playing']=False
         self.said=[]
@@ -140,7 +141,7 @@ class MediaPlayerMenuTests(unittest.TestCase):
         mode=self.key('Alt',mode);self.assertEqual(mode,'local_media')
         mode=self.key('Escape',mode)
         self.assertEqual(mode,'media_menu')
-        self.assertTrue(self.said[-1].startswith('Media menu.'))
+        self.assertTrue(self.said[-1].startswith('Media and Entertainment menu.'))
         self.assertIn(('stop',15,None),self.player.calls)
 
     def test_enter_on_menu_item_runs_it_and_keeps_menu(self):
@@ -311,7 +312,7 @@ class MediaPlayerMenuTests(unittest.TestCase):
         self.said.clear();step('Escape');self.assertEqual(mode,'awake')
         # Escape from the Media menu lands on Media on the main menu, said once with where you are
         # (November 10 and December 13, 2026).
-        self.assertEqual(self.said,['Main menu. Media (M), 5 of 10.'])
+        self.assertEqual(self.said,['Main menu. Media and Entertainment (M), 9 of 15.'])
 
     def test_player_after_media_menu_forgets_file_manager_origin(self):
         manager,mode=self.browse_to_song()

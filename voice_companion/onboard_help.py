@@ -97,11 +97,11 @@ class HelpSession:
             'voice':'speech and voices', 'speech':'speech and voices', 'ai voice':'speech and voices', 'ai':'speech and voices',
             'ai voice setup':'speech and voices', 'voice setup':'speech and voices',
             'reading':'reading and editing text', 'commands':'using voice commands', 'input modes':'using voice commands',
-            # Address manager and Schedule manager were called Contacts and Calendar (Will, November 6, 2026).
-            'contacts':'address manager', 'address book':'address manager', 'contact list':'address manager',
-            'address manager':'address manager', 'accounts':'set up email', 'folders':'read and organize email',
-            'calendar':'schedule manager', 'events':'schedule manager', 'appointments':'schedule manager',
-            'schedule':'schedule manager', 'schedule manager':'schedule manager',
+            # Contacts and Calendar again (Will, December 13, 2026); their names from November 6 still work.
+            'contacts':'contacts', 'address book':'contacts', 'contact list':'contacts',
+            'address manager':'contacts', 'accounts':'set up email', 'folders':'read and organize email',
+            'calendar':'calendar', 'events':'calendar', 'appointments':'calendar',
+            'schedule':'calendar', 'schedule manager':'calendar',
             'organizer':'getting started', 'office tools':'getting started', 'favorite apps':'getting started',
             'favourite apps':'getting started', 'my menu':'change your options', 'my menu options':'change your options',
             'favorite apps options':'change your options', 'favourite apps options':'change your options',

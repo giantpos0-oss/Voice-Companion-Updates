@@ -96,7 +96,7 @@ class FileManagerTests(unittest.TestCase):
             app.handle('no','files');self.assertFalse(self.backend.actions)
         # File manager is first on the main menu, on its own (Will, November 6, 2026).
         self.assertEqual(app.MAIN_MENU_CHOICES[0],('File manager','file manager'))
-        self.assertNotIn('File manager',[name for name,_,_ in app.task_navigation().items('office_menu')])
+        self.assertEqual(app.MAIN_MENU_CHOICES[0][0],'File manager')
         self.assertEqual(app.options_return_notice('document'),'Back to document.')
 
 @unittest.skipUnless(os.name=='nt','Real Windows Shell integration')

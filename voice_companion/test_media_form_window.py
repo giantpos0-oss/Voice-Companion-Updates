@@ -148,7 +148,7 @@ class MenuSpaceWindowTests(_Window):
     "space". Down Arrow and Enter then did nothing at all, until Backspace."""
 
     def test_space_is_not_typed_and_the_arrows_still_work(self):
-        for mode, title, items in (('media_menu', 'Media menu', ['Radio', 'Podcasts', 'Media player', 'YouTube']),
+        for mode, title, items in (('media_menu', 'Media and Entertainment menu', ['Radio', 'Podcasts', 'Media player', 'YouTube']),
                                    ('awake', 'Main menu', ['File manager', 'Office tools', 'Media'])):
             with self.subTest(screen=title):
                 self.menu(mode, title, items)
@@ -171,7 +171,7 @@ class MenuCommandBoxWindowTests(_Window):
 
     def test_alt_t_types_letters_and_spaces(self):
         from key_state import ALT_STATE
-        for mode, title, items in (('media_menu', 'Media menu', ['Radio', 'Podcasts', 'Media player', 'YouTube']),
+        for mode, title, items in (('media_menu', 'Media and Entertainment menu', ['Radio', 'Podcasts', 'Media player', 'YouTube']),
                                    ('awake', 'Main menu', ['File manager', 'Office tools', 'Media']),
                                    ('media', 'Radio', ['WGN Radio 720', 'WBEZ Chicago'])):
             with self.subTest(screen=title):
@@ -190,7 +190,7 @@ class MenuCommandBoxWindowTests(_Window):
 
     def test_escape_clears_a_typed_command_and_the_letters_jump_again(self):
         from key_state import ALT_STATE
-        self.menu('media_menu', 'Media menu', ['Radio', 'Podcasts', 'Media player', 'YouTube'])
+        self.menu('media_menu', 'Media and Entertainment menu', ['Radio', 'Podcasts', 'Media player', 'YouTube'])
         self.press('t', ALT_STATE)
         self.press('x')
         if not self.wait(lambda: self.typed() == 'x'):

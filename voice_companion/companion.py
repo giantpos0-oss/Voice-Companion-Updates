@@ -52,7 +52,7 @@ from menu_navigation import boundary_notice, bounded_index, next_match, menu_lab
 APP = Path(os.getenv('VOICE_COMPANION_DATA_DIR') or
            (Path(os.getenv('LOCALAPPDATA', str(Path.home()))) / 'VoiceCompanion'))
 DEFAULT_APP = APP
-APP_VERSION = '0.2.224-test'
+APP_VERSION = '0.2.225-test'
 POWER_COMMANDS={'restart computer':'restart','restart the computer':'restart','restart windows':'restart','reboot computer':'restart','shut down computer':'shutdown','shut down the computer':'shutdown','shutdown computer':'shutdown','shut down windows':'shutdown','turn off computer':'shutdown','turn off the computer':'shutdown'}
 POWER_COMMANDS.update(dict.fromkeys(('shut off the computer','shut off computer','turn the computer off','turn computer off','shut the computer down','shut computer down'), 'shutdown'))
 POWER_COMMANDS.update(dict.fromkeys(('reboot the damn thing','reboot the computer','reboot','restart','restart the damn thing'), 'restart'))
@@ -116,7 +116,11 @@ def load_preferences(folder):
     """The saved options, and True when preferences.json is there but damaged.
     A missing file (the first start) is not damaged."""
     try:
-        return DEFAULTS | json.loads((Path(folder)/'preferences.json').read_text(encoding='utf-8')), False
+        saved = json.loads((Path(folder)/'preferences.json').read_text(encoding='utf-8'))
+        if not isinstance(saved, dict):
+            return dict(DEFAULTS), True   # readable, but not a set of options: damaged
+        # Favorite apps picked as Address manager or Schedule manager stay picked as Contacts and Calendar.
+        return DEFAULTS | __import__('task_navigation').renamed_favorites(saved), False
     except OSError:
         return dict(DEFAULTS), False
     except (ValueError,TypeError):
@@ -821,7 +825,8 @@ def announce_main_menu(index=0):
     2026: with Escape the way back, you must hear where you landed; from November 10 it said
     only the item). Main menu goes to the first item, File manager; Escape from a group on the
     main menu lands on that group (main_menu_parent). The arrows go on from there."""
-    global MAIN_MENU_INDEX, MAIN_MENU_LEAD, MAIN_MENU_ANNOUNCED
+    global MAIN_MENU_INDEX, MAIN_MENU_LEAD, MAIN_MENU_ANNOUNCED, MAIN_MENU_LEFT
+    MAIN_MENU_LEFT = None   # back on the main menu: the item you left from is used up
     index = index if 0 <= index < len(MAIN_MENU_CHOICES) else 0
     MAIN_MENU_INDEX = index
     MAIN_MENU_ANNOUNCED += 1
@@ -834,29 +839,70 @@ def startup_prompt():
     return startup_speech.announcement(APP_VERSION, microphone_state())
 
 MAIN_MENU_INDEX = None
-# Grouped (Will, November 6, 2026): File manager first, on its own. Office tools holds Word
-# processor, Notepad, Email and Document reader. Organizer holds Address manager (contacts) and
-# Schedule manager (calendar). Web tools (November 10) holds Web browser, Web favorites, Web history,
-# Downloads and Set up Chrome. Shut down or restart holds the two power choices. Every app's own
-# command still works from here ("email", "contacts", "calendar", "web browser").
-MAIN_MENU_CHOICES = (('File manager', 'file manager'), ('Office tools', 'office tools'), ('Organizer', 'organizer'), ('Web tools', 'web tools'), ('Media', 'media menu'), ('Options', 'options'), ('Check for updates', 'check for updates'), ('Help', 'help'), ('Shut down or restart', 'shut down or restart'), ('Exit Voice Companion', 'exit companion'))
+# No groups (Will, December 13, 2026): every app is its own item on the main menu, except
+# Radio, Podcasts, Media player and YouTube, which stay together in Media and Entertainment.
+# Web favorites, Web history, Downloads and Set up Chrome are in the Web browser menu (and Set up
+# Chrome in Options, Web browser), not here.
+# Office tools, Organizer, Web tools and Shut down or restart are gone; saying their names
+# lands on their first app here (main_menu_at).
+MAIN_MENU_CHOICES = (('File manager', 'file manager'), ('Word processor', 'word processor'), ('Notepad', 'notepad'),
+                     ('Email', 'email'), ('Document reader', 'document reader'), ('Contacts', 'contacts'),
+                     ('Calendar', 'calendar'), ('Web browser', 'web browser'), ('Media and Entertainment', 'media menu'), ('Options', 'options'), ('Check for updates', 'check for updates'),
+                     ('Help', 'help'), ('Shut down the computer', 'shut down computer'),
+                     ('Restart the computer', 'restart computer'), ('Exit Voice Companion', 'exit companion'))
 # What arriving on the main menu says (Main menu, Escape, a screen closing): its name, then its first item.
 MAIN_MENU_NAME = 'Main menu.'
 MAIN_MENU_PROMPT = MAIN_MENU_NAME + ' ' + main_menu_item(0)
-# The groups on the main menu. Escape from one lands on its own item, as on a BrailleSense.
-MAIN_MENU_GROUPS = {'office_menu': 'Office tools', 'organizer_menu': 'Organizer', 'web_tools_menu': 'Web tools',
-                    'media_menu': 'Media', 'power_menu': 'Shut down or restart'}
+# The main menu item each screen belongs to. Escape out of a screen lands on its own item,
+# as on a BrailleSense; saying Main menu always goes to the first item.
+MAIN_MENU_HOMES = {'files': 'file manager', 'word_processor': 'word processor', 'document': 'word processor',
+                   'document_menu': 'word processor', 'recent_documents': 'word processor',
+                   'notepad_menu': 'notepad', 'note': 'notepad', 'mailbox': 'email', 'email_draft': 'email',
+                   'attachments': 'email', 'reader_menu': 'document reader', 'reader_recent': 'document reader',
+                   'file_reader': 'document reader', 'contacts': 'contacts', 'calendar': 'calendar',
+                   'web': 'web browser', 'browser_menu': 'web browser', 'search': 'web browser',
+                   'downloads': 'web browser', 'media_menu': 'media menu', 'media': 'media menu',
+                   'podcast': 'media menu', 'youtube': 'media menu', 'local_media': 'media menu',
+                   'settings': 'options', 'help': 'help'}
+
+
+def main_menu_index(command):
+    commands = [item for _, item in MAIN_MENU_CHOICES]
+    return commands.index(command) if command in commands else 0
+
+
+# Where you left the main menu from: (the item you were on, the app that opened). Coming back from
+# that app lands on that item again; coming back from another app lands on that app's own item.
+MAIN_MENU_LEFT = None
+
+
+def left_main_menu(mode, result):
+    """Remember the main menu item when a command or key leaves the main menu."""
+    global MAIN_MENU_LEFT
+    if mode == 'awake' and result not in ('awake', 'sleep', 'exit'):
+        MAIN_MENU_LEFT = (MAIN_MENU_INDEX or 0, MAIN_MENU_HOMES.get(result))
 
 
 def main_menu_parent(text, mode):
-    """The main menu item to land on when `text` left `mode` for the main menu."""
-    if mode not in MAIN_MENU_GROUPS or text == '@main_menu' or normalized_command(text) in OFFICE_LEAVE_TO_MAIN:return 0
-    names = [name for name, _ in MAIN_MENU_CHOICES]
-    return names.index(MAIN_MENU_GROUPS[mode]) if MAIN_MENU_GROUPS[mode] in names else 0
+    """The main menu item to land on when `text` left `mode` for the main menu: the item you
+    left from (F1 on File manager, then Escape from Help, is File manager again), or the
+    screen's own item when you came another way. Saying Main menu goes to the first item."""
+    if text == '@main_menu' or normalized_command(text) in OFFICE_LEAVE_TO_MAIN:return 0
+    home = MAIN_MENU_HOMES.get(mode)
+    if MAIN_MENU_LEFT and (home is None or home == MAIN_MENU_LEFT[1]):return MAIN_MENU_LEFT[0]
+    return main_menu_index(home)
+
+
+def main_menu_at(command, lead=''):
+    """The main menu, on the item that runs `command`. "Office tools" lands on Word processor."""
+    global MAIN_MENU_LEAD
+    if lead:MAIN_MENU_LEAD = lead
+    announce_main_menu(main_menu_index(command))
+    return 'awake'
 
 
 def resume_from_sleep():
-    global MAIN_MENU_INDEX
+    global MAIN_MENU_INDEX, MAIN_MENU_LEAD
     interrupt_speech()
     mode = SLEEP_RETURN_MODE
     if mode == 'awake' and account_setup:
@@ -866,6 +912,9 @@ def resume_from_sleep():
         return mode
     if mode == 'awake':
         MAIN_MENU_INDEX = None
+        # Waking says the microphone hears you, on the main menu as everywhere else (Will,
+        # December 13, 2026: "I get no indication anymore as to what the microphone state is").
+        if microphone_state() == 'on':MAIN_MENU_LEAD='I am listening.'
         announce_main_menu()
         sync_app_context(mode,True)
         return mode
@@ -1491,7 +1540,7 @@ def options_where():
 
 def options_return_notice(mode):
     logical=SLEEP_RETURN_MODE if mode=='sleep' else mode
-    return {'awake':'Main menu.','document':'Back to document.','email_draft':'Back to email draft.','mailbox':'Back to email.','web':'Back to web page.','browser_menu':'Back to web browser menu.','note':'Back to your note.','notepad_menu':'Back to Notepad menu.','reader_menu':'Back to Document reader menu.','files':'Back to file manager.','word_processor':'Back to Word processor menu.','document_menu':'Back to document menu.','media_menu':'Back to Media menu.','office_menu':'Back to Office tools.','organizer_menu':'Back to Organizer.','web_tools_menu':'Back to Web tools.','favorites_menu':'Back to Favorite apps.','contacts':'Back to Address manager.','calendar':'Back to Schedule manager.','power_menu':'Back to Shut down or restart.','local_media':'Back to Media player.','recent_documents':'Back to recent documents list.','reader_recent':'Back to recent documents list.','file_reader':'Back to document reader.','help':'Back to help.','media':'Back to media.','attachments':'Back to attachments.','draft_leave':'Back to the question about your email.','youtube':'Back to YouTube.','settings':options_where()}.get(logical,'Back to '+logical.replace('_',' ')+'.')
+    return {'awake':'Main menu.','document':'Back to document.','email_draft':'Back to email draft.','mailbox':'Back to email.','web':'Back to web page.','browser_menu':'Back to web browser menu.','note':'Back to your note.','notepad_menu':'Back to Notepad menu.','reader_menu':'Back to Document reader menu.','files':'Back to file manager.','word_processor':'Back to Word processor menu.','document_menu':'Back to document menu.','media_menu':'Back to Media and Entertainment menu.','favorites_menu':'Back to Favorite apps.','contacts':'Back to Contacts.','calendar':'Back to Calendar.','local_media':'Back to Media player.','recent_documents':'Back to recent documents list.','reader_recent':'Back to recent documents list.','file_reader':'Back to document reader.','help':'Back to help.','media':'Back to media.','attachments':'Back to attachments.','draft_leave':'Back to the question about your email.','youtube':'Back to YouTube.','settings':options_where()}.get(logical,'Back to '+logical.replace('_',' ')+'.')
 
 def poll_file_manager(mode):
     global FILE_READER,SLEEP_RETURN_MODE
@@ -1708,8 +1757,7 @@ FAST_OFFLINE_COMMANDS = frozenset((
 # there is acted on without the dictation model's slower second pass (quick_voice_command).
 COMMAND_SCREENS = frozenset(('awake', 'attachments', 'browser_menu', 'document_menu', 'downloads', 'favorites_menu',
                              'file_reader', 'files', 'help', 'local_media', 'mailbox', 'media', 'media_menu', 'notepad_menu',
-                             'office_menu', 'organizer_menu', 'power_menu', 'reader_menu', 'reader_recent',
-                             'recent_documents', 'web_tools_menu', 'word_processor', 'web', 'document', 'email_draft', 'note'))
+                             'reader_menu', 'reader_recent', 'recent_documents', 'word_processor', 'web', 'document', 'email_draft', 'note'))
 _COMMAND_PHRASES = None
 
 
@@ -1831,8 +1879,10 @@ def command_here(text,mode):
             state=menu_state(menu)
             return {normalized_command(re.sub(r'\s*\([^)]*\)$','',str(name))) for name in state[0]} if state else set()
         if command in names(mode):return True
-        # The apps inside the main menu's groups (Web tools, Office tools...) open from any screen.
+        # The apps in Favorite apps and Media and Entertainment open from any screen.
         if any(command in names(group) for group in GROUP_MENU_MODES+('media_menu',)):return True
+        # The old group names ("Office tools") still land on their first app (December 13, 2026).
+        if any(command in words for words in __import__('task_navigation').OLD_GROUPS.values()):return True
     except Exception:
         pass   # a screen in an odd state: fall back to what Companion suggested
     return SPEECH_STOP.suggested(text)
@@ -4952,7 +5002,7 @@ def _handle(text, mode, typed=False):
     if text=='@favorites':
         # Control+F1: Favorite apps. Other screens close first, as for the main menu, so a
         # document still asks to save; then Favorite apps opens.
-        if mode in ('awake',)+GROUP_MENU_MODES+('power_menu','media_menu') and ACCOUNT_ENTRY is None and THUNDERBIRD_SETUP is None and not account_setup:
+        if mode in ('awake',)+GROUP_MENU_MODES+('media_menu',) and ACCOUNT_ENTRY is None and THUNDERBIRD_SETUP is None and not account_setup:
             FAVORITES_AFTER=False
             return open_favorites()
         FAVORITES_AFTER=True
@@ -5134,10 +5184,7 @@ def _handle(text, mode, typed=False):
     if mode=='power_confirm':
         if command in ('no','no thanks','cancel','main menu','back'):
             POWER_ACTION=None
-            if POWER_RETURN_MODE=='power_menu' and command!='main menu':
-                # Asked from Shut down or restart: back there, on the same choice.
-                return group_menu('power_menu','Canceled. Shut down or restart.')
-            return canceled_to('awake' if POWER_RETURN_MODE=='power_menu' else POWER_RETURN_MODE)
+            return canceled_to(POWER_RETURN_MODE)
         if command in ('yes','yes please','okay','ok','confirm','confirm that','that one'):
             # Never lose work: as Exit does, stay open when the draft or the note cannot be saved.
             not_done='The computer was not restarted.' if POWER_ACTION=='restart' else 'The computer was not shut down.'
@@ -5624,7 +5671,7 @@ def _handle(text, mode, typed=False):
             if picker=='document' and getattr(task_navigation(),'pick_return',None)=='document' and document is not None:
                 speak('Canceled. Back to document.');return 'document'
             # On Media player, where you were, as leaving the player says (task_navigation.py).
-            if picker=='media':return task_navigation().enter('media_menu','Media menu',2)
+            if picker=='media':return task_navigation().enter('media_menu',__import__('task_navigation').MEDIA_MENU_NAME,2)
             if picker:return task_navigation().enter('word_processor','Word processor menu')
             return 'awake'
         if FILE_MANAGER.pending and FILE_MANAGER.pending[0]=='delete':CONFIRM_CHOICE='no'
@@ -6678,7 +6725,7 @@ def _handle(text, mode, typed=False):
         SEARCH_RETURN_MODE='awake'
         speak('Web address or search. Say or type an address or a search, then press Enter. Addresses do not need www or https. Escape cancels.')
         return 'search'
-    if mode in ('word_processor','notepad_menu','reader_menu','media_menu','office_menu','organizer_menu','web_tools_menu','favorites_menu','power_menu','local_media','recent_documents','reader_recent'):
+    if mode in ('word_processor','notepad_menu','reader_menu','media_menu','favorites_menu','local_media','recent_documents','reader_recent'):
         # Nothing above understood the words. A misheard word must not throw you out of
         # this menu (or stop the file playing): stay, and say where you are.
         if command in ('main menu','back to main menu','go to main menu'):return 'awake'   # handle() says Main menu
@@ -6870,22 +6917,13 @@ def command_failed(exc, mode, lost=None):
 # the main menu. Saying Main menu, or F1, still goes to the main menu (Will, November 5 and 6, 2026).
 OFFICE_RETURN = False
 OFFICE_LEAVE_TO_MAIN = ('main menu', 'back to main menu', 'go to main menu', 'go back to main menu', 'return to main menu')
-GROUP_MENU_MODES = ('office_menu', 'organizer_menu', 'web_tools_menu', 'favorites_menu')
-# Places that are not part of Office tools or Organizer: going there ends the way back.
-# Favorite apps holds the web browser and media too, so only Shut down or restart ends its way back.
-OFFICE_ELSEWHERE = ('web', 'browser_menu', 'search', 'media', 'media_menu', 'local_media', 'podcast', 'youtube', 'power_menu')
-# Web tools holds the web pages, search and Downloads: media, Shut down or restart and the
-# Office tools and Organizer apps end its way back. (A document or draft can be opened from a
-# download or a link, so those keep it.)
-WEB_TOOLS_ELSEWHERE = ('media', 'media_menu', 'podcast', 'youtube', 'power_menu', 'word_processor', 'notepad_menu',
-                       'reader_menu', 'mailbox', 'contacts', 'calendar')
+GROUP_MENU_MODES = ('favorites_menu',)
 
 
 def way_back_ends(result):
-    """True when going to `result` ends the way back to the group menu in OFFICE_RETURN."""
-    if OFFICE_RETURN == 'favorites_menu':return False
-    if OFFICE_RETURN == 'web_tools_menu':return result in WEB_TOOLS_ELSEWHERE
-    return result in OFFICE_ELSEWHERE
+    """True when going to `result` ends the way back to the group menu in OFFICE_RETURN.
+    Favorite apps, the one group menu left, holds every app, so nothing ends its way back."""
+    return False
 # Control+F1 opens Favorite apps once the screen you were on is closed (a document may ask
 # to save first). These questions keep that request waiting for their answer.
 FAVORITES_AFTER = False
@@ -6913,11 +6951,11 @@ def office_return(text, mode, result, announced=None):
                        or announced is not None and MAIN_MENU_ANNOUNCED != announced and result == 'awake')
     if mode in GROUP_MENU_MODES and result == 'awake' and not leaving_to_main and normalized_command(text) not in (
             'escape', 'go back', 'back', 'exit', 'leave', 'close'):
-        # The app could not open (Schedule manager before Thunderbird is set up) and said why: stay here.
+        # The app could not open (Calendar before Thunderbird is set up) and said why: stay here.
         lead, MAIN_MENU_LEAD = MAIN_MENU_LEAD.strip(), ''
         if lead:speak(lead)
         return mode
-    if (result == 'power_menu' or way_back_ends(result)
+    if (way_back_ends(result)
             or result in GROUP_MENU_MODES or mode in GROUP_MENU_MODES and result == 'awake' and not setting_up):
         # Back in a group menu (Help closed there), or left it for the main menu: the way back
         # is used up. Kept, the next main menu key would jump into that menu.
@@ -6937,8 +6975,7 @@ def office_return(text, mode, result, announced=None):
     return group_menu(back, (lead + ' ' if lead else '') + GROUP_TITLES[back] + '.')
 
 
-GROUP_TITLES = {'office_menu': 'Office tools', 'organizer_menu': 'Organizer', 'web_tools_menu': 'Web tools', 'favorites_menu': 'Favorite apps',
-                'power_menu': 'Shut down or restart'}
+GROUP_TITLES = {'favorites_menu': 'Favorite apps'}
 
 
 def open_favorites(lead=''):
@@ -6954,8 +6991,7 @@ def open_favorites(lead=''):
 
 
 def group_menu(menu, words):
-    """Back to a group menu (Office tools, Organizer, Favorite apps, Shut down or restart), on the
-    item you left, in one message."""
+    """Back to Favorite apps, on the item you left, in one message."""
     navigation = task_navigation()
     items = navigation.items(menu)
     index = navigation.indices.get(menu, 0)
@@ -7040,9 +7076,6 @@ def handle(text, mode, typed=False):
         # A key or command that opened another screen (Control+T, Options) ends the account type
         # question; left on, its arrows would move through account types on that screen.
         account_setup = False
-    if _HANDLE_DEPTH == 0 and mode == 'power_menu' and result == 'power_confirm':
-        # No at the question goes back to Shut down or restart, one level up.
-        POWER_RETURN_MODE = 'power_menu'
     if result == 'awake' and mode not in ('awake', 'sleep') and _HANDLE_DEPTH == 0:
         if MEDIA_HUB and not PREFERENCES.get('keep_audio_playing',False):MEDIA_HUB.audio_command('stop audio')
         __import__('youtube_screen').main_menu(sys.modules[__name__])
@@ -7050,6 +7083,7 @@ def handle(text, mode, typed=False):
         setting_up=account_setup or ACCOUNT_ENTRY is not None or THUNDERBIRD_SETUP is not None
         if MAIN_MENU_ANNOUNCED==announced and not setting_up:announce_main_menu(main_menu_parent(text,mode))
     if result!=mode:DICTATION_ECHO.clear()
+    if _HANDLE_DEPTH==0:left_main_menu(mode,result)
     if _HANDLE_DEPTH==0 and result!='exit':sync_app_context(result,result!=mode)
     return result
 

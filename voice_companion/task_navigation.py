@@ -172,29 +172,22 @@ def gone_words(gone):
     return str(gone) + ' files are gone, so they were removed from the list. '
 
 
-# The main menu groups the apps (Will, November 5 and 6, 2026). File manager is first on the
-# main menu, on its own. Office tools holds the writing, reading and email apps. Organizer holds
-# Address manager (contacts) and Schedule manager (calendar), in alphabetical order. Each item
-# runs the same command as before, so "contacts" and "calendar" still work too.
-OFFICE_TOOLS = (('Word processor', '', 'word processor'), ('Notepad', '', 'notepad'), ('Email', '', 'email'),
-                ('Document reader', '', 'document reader'))
-OFFICE_OPEN = ('office tools', 'open office tools', 'office tools menu', 'go to office tools')
-ORGANIZER = (('Address manager', '', 'contacts'), ('Schedule manager', '', 'calendar'))
-ORGANIZER_OPEN = ('organizer', 'open organizer', 'organizer menu', 'go to organizer', 'organiser', 'open organiser',
-                  'organiser menu', 'go to organiser')
-# Web tools (Will, November 10, 2026): the web browser and the other web places, which were
-# only inside the web browser menu before. Each item runs the same command as before, so
-# "web browser", "downloads" and "web history" still work from anywhere.
-WEB_TOOLS = (('Web browser', '', 'web browser'), ('Web favorites', '', 'list favorites'), ('Web history', '', 'web history'),
-             ('Downloads', '', 'download manager'), ('Set up Chrome', '', 'set up chrome'))
-WEB_TOOLS_OPEN = ('web tools', 'open web tools', 'web tools menu', 'go to web tools')
-POWER_CHOICES = (('Shut down the computer', '', 'shut down computer'), ('Restart the computer', '', 'restart computer'))
-POWER_OPEN = ('shut down or restart', 'power menu', 'power options', 'open power menu')
+# The main menu has no groups (Will, December 13, 2026): each app is its own item. The old group
+# names still work by voice and land on their first app on the main menu (companion.main_menu_at).
+OLD_GROUPS = {'word processor': ('office tools', 'open office tools', 'office tools menu', 'go to office tools'),
+              'contacts': ('organizer', 'open organizer', 'organizer menu', 'go to organizer', 'organiser',
+                           'open organiser', 'organiser menu', 'go to organiser'),
+              'web browser': ('web tools', 'open web tools', 'web tools menu', 'go to web tools'),
+              'shut down computer': ('shut down or restart', 'power menu', 'power options', 'open power menu')}
+# Address manager and Schedule manager are Contacts and Calendar again (Will, December 13, 2026).
+# Favorite apps saved with the old names keep them (renamed_favorites).
+RENAMED_APPS = {'Address manager': 'Contacts', 'Schedule manager': 'Calendar'}
+MEDIA_MENU_NAME = 'Media and Entertainment menu'
 # Favorite apps (Control+F1): the apps you chose in Options, Favorite apps. This is the order
 # before you change it there (favorite_order), and the order of saved options from before 0.2.211.
 FAVORITE_APPS = (('File manager', 'file manager'), ('Word processor', 'word processor'), ('Notepad', 'notepad'),
-                 ('Email', 'email'), ('Document reader', 'document reader'), ('Address manager', 'contacts'),
-                 ('Schedule manager', 'calendar'), ('Web browser', 'web browser'), ('Radio', 'radio'),
+                 ('Email', 'email'), ('Document reader', 'document reader'), ('Contacts', 'contacts'),
+                 ('Calendar', 'calendar'), ('Web browser', 'web browser'), ('Radio', 'radio'),
                  ('Podcasts', 'podcasts'), ('Media player', 'media player'), ('YouTube', 'youtube'))
 # Not "favorites" or "my favorites": those are the web browser's saved pages.
 FAVORITES_OPEN = ('favorite apps', 'favourite apps', 'open favorite apps', 'open favourite apps',
@@ -207,6 +200,22 @@ FAVORITES_CHANGE = ('change favorite apps', 'change favourite apps', 'edit favor
                     'my menu', 'open my menu', 'my menu options')
 # The saved order of every app in Options, Favorite apps: a list of app names.
 FAVORITE_ORDER = 'favorite_order'
+
+
+def renamed_favorites(preferences):
+    """Saved options with Address manager and Schedule manager under their new names, so an app
+    picked before the rename stays picked, in the same place."""
+    if not isinstance(preferences, dict):
+        return preferences
+    for old, new in RENAMED_APPS.items():
+        old_key, new_key = favorite_key(old), favorite_key(new)
+        if old_key in preferences:
+            value = preferences.pop(old_key)
+            preferences.setdefault(new_key, value)
+    order = preferences.get(FAVORITE_ORDER)
+    if isinstance(order, (list, tuple)):
+        preferences[FAVORITE_ORDER] = type(order)(RENAMED_APPS.get(item, item) if isinstance(item, str) else item for item in order)
+    return preferences
 
 
 def favorite_key(name):
@@ -234,14 +243,11 @@ def favorite_items(preferences):
 
 
 # Group menus: leaving an app opened from one goes back to it (companion.group_return).
-GROUP_MENUS = {'office_menu': 'Office tools', 'organizer_menu': 'Organizer', 'web_tools_menu': 'Web tools',
-               'favorites_menu': 'Favorite apps'}
+GROUP_MENUS = {'favorites_menu': 'Favorite apps'}
 # Simple list menus: arrows, first letters, Enter and Escape.
-LIST_MENUS = ('word_processor', 'notepad_menu', 'reader_menu', 'media_menu', 'office_menu', 'organizer_menu',
-              'favorites_menu', 'power_menu', 'web_tools_menu')
+LIST_MENUS = ('word_processor', 'notepad_menu', 'reader_menu', 'media_menu', 'favorites_menu')
 # Menus whose items run a command from the main menu.
-MAIN_LEVEL_MENUS = ('media_menu', 'word_processor', 'notepad_menu', 'office_menu', 'organizer_menu', 'favorites_menu',
-                    'power_menu', 'web_tools_menu')
+MAIN_LEVEL_MENUS = ('media_menu', 'word_processor', 'notepad_menu', 'favorites_menu')
 
 READER_BACK_WORDS = {'reader_recent': 'your recent documents', 'reader_picker': 'the file list',
                      'recent_documents': 'your recent documents', 'files': 'the file list',
@@ -297,17 +303,8 @@ class TaskNavigation:
             # Opening Notepad lands here first (Will, October 2026).
             return [('Create a note', 'Ctrl+N', 'write a note'), ('Open a note', 'Ctrl+O', 'list notes'),
                     ('Options', 'Alt+O', '@options:Notepad'), ('Main menu', '', 'main menu')]
-        if mode == 'office_menu':
-            # Office tools on the main menu (Will, November 5 and 6, 2026).
-            return list(OFFICE_TOOLS)
-        if mode == 'organizer_menu':
-            return list(ORGANIZER)
-        if mode == 'web_tools_menu':
-            return list(WEB_TOOLS)
         if mode == 'favorites_menu':
             return favorite_items(getattr(self.app, 'PREFERENCES', {}))
-        if mode == 'power_menu':
-            return list(POWER_CHOICES)
         if mode == 'media_menu':
             return [('Radio', '', 'radio'), ('Podcasts', '', 'podcasts'), ('Media player', '', 'media player'), ('YouTube', '', 'youtube')]
         if mode == 'recent_documents':
@@ -628,7 +625,7 @@ class TaskNavigation:
                 return {'Ctrl+N':'create a document','Ctrl+O':'@open','Ctrl+R':'@recent','Alt+O':'@options'}[key]
             if mode == 'reader_menu' and key in ('Ctrl+O','Ctrl+R','Alt+O'):
                 return {'Ctrl+O':'@reader_open','Ctrl+R':'@reader_recent','Alt+O':'@options:Document reader'}[key]
-            if mode in ('office_menu','organizer_menu','web_tools_menu','favorites_menu','power_menu','media_menu') and key == 'Alt+O':
+            if mode in ('favorites_menu','media_menu') and key == 'Alt+O':
                 # These menus have no options of their own: Alt+O opens Options, as on every screen.
                 return 'open options'
             if mode == 'notepad_menu' and key in ('Ctrl+N','Ctrl+O','Alt+O'):
@@ -683,7 +680,7 @@ class TaskNavigation:
             return self.action('@options',mode)
         if mode=='document_menu' and command in ('main menu','back to main menu','exit companion'):
             return m.handle(text,'document',typed=True)
-        if mode in ('word_processor','media_menu','office_menu','organizer_menu','web_tools_menu','favorites_menu','power_menu','recent_documents','document_menu','local_media','notepad_menu','reader_menu','reader_recent') and (m.spoken_control(command) or command in ('help','exit companion','go to sleep','wake up','main menu','back to main menu')):
+        if mode in ('word_processor','media_menu','favorites_menu','recent_documents','document_menu','local_media','notepad_menu','reader_menu','reader_recent') and (m.spoken_control(command) or command in ('help','exit companion','go to sleep','wake up','main menu','back to main menu')):
             return None
         editor = m.document if mode == 'document' else m.email_draft if mode == 'email_draft' else None
         if editor is not None and command in ('toggle bold','toggle italic','toggle underline') and (mode == 'document' or (editor.compose_step or 'body') == 'body'):
@@ -710,21 +707,18 @@ class TaskNavigation:
             return self.enter('notepad_menu', 'Notepad menu')
         if mode == 'notepad_menu' and command in ('create a note','new note','open a note','open notes','options','open options','notepad options'):
             return self.action({'create a note':'write a note','new note':'write a note','open a note':'list notes','open notes':'list notes'}.get(command,'@options:Notepad'), mode)
-        if command in OFFICE_OPEN and mode not in ('document','email_draft','note'):
-            return self.enter('office_menu', 'Office tools')
-        if command in ORGANIZER_OPEN and mode not in ('document','email_draft','note'):
-            return self.enter('organizer_menu', 'Organizer')
-        if command in WEB_TOOLS_OPEN and mode not in ('document','email_draft','note'):
-            return self.enter('web_tools_menu', 'Web tools')
+        if mode not in ('document','email_draft','note'):
+            first = next((app for app, words in OLD_GROUPS.items() if command in words), None)
+            if first:
+                # The groups are gone: their name lands on their first app on the main menu.
+                return m.main_menu_at(first)
         if command in FAVORITES_OPEN and mode not in ('document','email_draft','note'):
             return m.open_favorites()
         if command in FAVORITES_CHANGE and mode not in ('document','email_draft','note'):
             return m.screen_menu().run('@options:' + FAVORITES_CATEGORY, mode)
-        if command in POWER_OPEN and mode not in ('document','email_draft','note'):
-            return self.enter('power_menu', 'Shut down or restart')
-        if command in ('media','media menu','open media') and mode not in ('document','email_draft'):
+        if command in ('media','media menu','open media','media and entertainment','open media and entertainment','entertainment') and mode not in ('document','email_draft'):
             # Back from Radio or Podcasts, you are on the one you left, not on Radio.
-            return self.enter('media_menu', 'Media menu', (1 if getattr(m, 'MEDIA_SECTION', 'radio') == 'podcast' else 0) if mode == 'media' else 0)
+            return self.enter('media_menu', MEDIA_MENU_NAME, (1 if getattr(m, 'MEDIA_SECTION', 'radio') == 'podcast' else 0) if mode == 'media' else 0)
         if command in ('media player','open media player'):
             self.player_files = None; self.player_picker = None; self.player_return = None
             return self.enter('local_media', 'Media player')
@@ -800,7 +794,7 @@ class TaskNavigation:
                     self.picker = picker
                     from file_manager import location_name
                     m.speak(('Back to '+location_name(files.location)+'. ' if picker else 'File manager. ')+files.say_current()); return 'files'
-                return self.enter('media_menu', 'Media menu', 2)  # On Media player, where you left.
+                return self.enter('media_menu', MEDIA_MENU_NAME, 2)  # On Media player, where you left.
             # handle() says Main menu once when the screen changes.
             return 'awake'
         if command in ('next','previous','home','end'):

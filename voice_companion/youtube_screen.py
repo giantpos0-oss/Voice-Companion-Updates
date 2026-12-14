@@ -2417,7 +2417,7 @@ def leave(m, s):
             pass
     target = s.return_mode or 'media_menu'
     if target == 'media_menu':
-        return m.task_navigation().enter('media_menu', 'Media menu', 3)
+        return m.task_navigation().enter('media_menu', __import__('task_navigation').MEDIA_MENU_NAME, 3)
     if target == 'web' and not (m.web_session and m.web_session.snapshot):
         target = 'awake'
     if target != 'awake':

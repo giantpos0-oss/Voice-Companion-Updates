@@ -137,7 +137,8 @@ class MainMenuSaidOnceTests(Journey):
         with patch.object(app,'web_session',session):
             session.menu.start()
             self.assertEqual(self.say('escape','browser_menu',typed=True),'awake')
-        self.assertEqual(self.spoken,[self.PROMPT])
+        # Once, on Web browser's own item (December 13, 2026: Escape lands where the app is).
+        self.assertEqual(self.spoken,['Main menu. '+app.main_menu_item(app.main_menu_index('web browser'))])
 
     def test_closing_the_browser_is_said_with_the_main_menu_in_one_message(self):
         session=Mock(snapshot={'url':'https://va.gov/','title':'VA','text':'Welcome'},page_revision=0,pending=None,submit_pending=None,list_focus=None,keyboard_field=None)
@@ -198,18 +199,18 @@ class RadioJourneyTests(Journey):
 
 
     def test_escape_from_podcasts_or_the_player_returns_to_that_media_menu_item(self):
-        """Escape from Podcasts or Media player said "Media menu. Radio, 1 of 3." and lost your place."""
+        """Escape from Podcasts or Media player said "Media and Entertainment menu. Radio, 1 of 3." and lost your place."""
         self.hub()
         mode=self.say('media menu','awake');self.say('next',mode)
         mode=self.say('that one',mode);self.assertEqual(mode,'media')
         mode=app.handle_keyboard(app.navigation_key('Escape',mode),mode)
-        self.assertEqual(mode,'media_menu');self.assertEqual(self.spoken[-1],'Media menu. Podcasts (P), 2 of 4.')
+        self.assertEqual(mode,'media_menu');self.assertEqual(self.spoken[-1],'Media and Entertainment menu. Podcasts (P), 2 of 4.')
         self.say('next',mode);mode=self.say('that one',mode);self.assertEqual(mode,'local_media')
         self.spoken.clear();mode=app.handle_keyboard(app.navigation_key('Escape',mode),mode)
-        self.assertEqual(mode,'media_menu');self.assertEqual(self.spoken[-1],'Media menu. Media player (M), 3 of 4.')
+        self.assertEqual(mode,'media_menu');self.assertEqual(self.spoken[-1],'Media and Entertainment menu. Media player (M), 3 of 4.')
         self.say('previous',mode);self.say('previous',mode);mode=self.say('that one',mode)
         self.spoken.clear();mode=app.handle_keyboard(app.navigation_key('Escape',mode),mode)
-        self.assertEqual(self.spoken[-1],'Media menu. Radio (R), 1 of 4.')
+        self.assertEqual(self.spoken[-1],'Media and Entertainment menu. Radio (R), 1 of 4.')
 
 
     def test_next_episode_plays_the_next_episode_while_one_plays(self):

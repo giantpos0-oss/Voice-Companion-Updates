@@ -66,11 +66,7 @@ SCREEN_KEYS = {
     'recent_documents': {'F1': 'help with documents'},
     'media_menu': {'F1': 'help with media player'},
     # Office tools and Shut down or restart are parts of the main menu: its Help topic.
-    'office_menu': {'F1': 'help with main menu'},
-    'organizer_menu': {'F1': 'help with main menu'},
-    'web_tools_menu': {'F1': 'help with main menu'},
     'favorites_menu': {'F1': 'help with main menu'},
-    'power_menu': {'F1': 'help with main menu'},
     'notepad_menu': {'F1': 'help with notepad'},
     'reader_menu': {'F1': 'help with document reader'},
     'reader_recent': {'F1': 'help with document reader'},
@@ -104,7 +100,7 @@ OLD_KEYS = {
 # Control+F12 puts the microphone to sleep from any main screen; while asleep it wakes it.
 # F12 alone, or Insert+F12, says the time (twice quickly, the date) on every screen; see time_date.py.
 for _mode in ('awake', 'note', 'email_draft', 'mailbox', 'file_reader', 'web', 'browser_menu', 'media', 'word_processor',
-              'recent_documents', 'media_menu', 'office_menu', 'organizer_menu', 'web_tools_menu', 'favorites_menu', 'power_menu', 'local_media', 'notepad_menu', 'reader_menu', 'reader_recent', 'help', 'tutorial', 'document', 'files', 'document_menu', 'downloads',
+              'recent_documents', 'media_menu', 'favorites_menu', 'local_media', 'notepad_menu', 'reader_menu', 'reader_recent', 'help', 'tutorial', 'document', 'files', 'document_menu', 'downloads',
               'contacts', 'calendar', 'attachments', 'youtube'):
     SCREEN_KEYS.setdefault(_mode, {})['Ctrl+F12'] = 'go to sleep'
 # The AI assistant (ai_assistant.py, Will, November 16, 2026): Control+Shift+Q opens it from every
@@ -227,7 +223,7 @@ def catalog():
     for group,items in DOCUMENT_ACTIONS.items():
         for name,key,voice in items:add('Document: '+group,name,voice,key or 'Alt, group number, item key')
     nav=app.task_navigation()
-    for mode in ('office_menu','organizer_menu','web_tools_menu','favorites_menu','power_menu','word_processor','notepad_menu','reader_menu','media_menu','local_media'):
+    for mode in ('favorites_menu','word_processor','notepad_menu','reader_menu','media_menu','local_media'):
         for name,key,voice in nav.items(mode):add(mode.replace('_',' ').title(),name,name if voice.startswith('@') else voice,key or 'First letter, arrows, Enter')
     from app_settings import ACTIONS
     for category in CATEGORIES:

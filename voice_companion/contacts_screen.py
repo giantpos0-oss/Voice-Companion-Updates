@@ -181,12 +181,12 @@ def describe(index=None):
 
 
 def summary(notice=''):
-    """'Address manager. Showing all address books. 6 contacts. Ann Brown, ann@example.com, 1 of 6.'"""
+    """'Contacts. Showing all address books. 6 contacts. Ann Brown, ann@example.com, 1 of 6.'"""
     global SOURCE_NOTICE
     count = len(CONTACTS)
     lead = SOURCE_NOTICE + ' ' if SOURCE_NOTICE else showing() + ' ' if choosing() else ''
     SOURCE_NOTICE = ''
-    text = 'Address manager. ' + lead + (str(count) + (' contact. ' if count == 1 else ' contacts. ') if count else '') + describe()
+    text = 'Contacts. ' + lead + (str(count) + (' contact. ' if count == 1 else ' contacts. ') if count else '') + describe()
     return text + (' ' + notice if notice else '')
 
 
@@ -294,7 +294,7 @@ def _handle(m, raw, command, mode, typed):
             if not choosing_after_opening(m):
                 m.speak(summary(OPEN_NOTICE[0]))
                 return MODE
-            return show_source(m, wanted['what'], lead='Address manager. ')
+            return show_source(m, wanted['what'], lead='Contacts. ')
         if mode == 'awake' and command in ADD:
             open_screen(m, mode)
             return start_adding(m)
@@ -353,10 +353,10 @@ def command_here(m, raw, command):
         return 'awake'      # handle() says Main menu when the screen changes
     if command in ('back to contacts', 'back to list', 'contact list', 'escape', 'go back', 'back') and VIEW == 'details':
         VIEW = 'list'
-        m.speak('Address manager. ' + describe())
+        m.speak('Contacts. ' + describe())
         return MODE
     if command in ('where am i', 'repeat', 'say that again', 'repeat that') and VIEW == 'details' and DETAILS and current():
-        m.speak('Address manager. ' + current().name + '. ' + details_item())      # say it, and stay in the details
+        m.speak('Contacts. ' + current().name + '. ' + details_item())      # say it, and stay in the details
         return MODE
     if command in OPEN + ('where am i', 'list contacts', 'repeat', 'say that again', 'repeat that'):
         VIEW = 'list'
@@ -471,7 +471,7 @@ def command_here(m, raw, command):
         select(CONTACTS.index(matches[0]))
         m.speak(describe())
         return MODE
-    m.speak('Address manager.' + hint(' Say next contact, find and a name, email contact, add contact, edit contact, or delete contact. '
+    m.speak('Contacts.' + hint(' Say next contact, find and a name, email contact, add contact, edit contact, or delete contact. '
             'Press F1 for help, or Escape for the main menu.', instead=' I did not understand that.'))
     return MODE
 
@@ -598,7 +598,7 @@ def choosing_after_opening(m):
 
 def show_source(m, words, lead=''):
     """'Show Gmail contacts': show them, or ask which when the words fit more than one.
-    lead: 'Address manager. ' when the screen opens with this."""
+    lead: 'Contacts. ' when the screen opens with this."""
     if not choosing():
         m.speak(summary())
         return MODE
@@ -840,7 +840,7 @@ def email_by_name(m, command, mode):
     if len(matches) == 1:
         contact = matches[0]
         if not contact.emails:
-            m.speak(contact.name + ' has no email address saved. Open Address manager to add one.')
+            m.speak(contact.name + ' has no email address saved. Open Contacts to add one.')
             return mode
         if len(contact.emails) == 1:
             return write_to(m, contact.emails[0], mode, contact.name)

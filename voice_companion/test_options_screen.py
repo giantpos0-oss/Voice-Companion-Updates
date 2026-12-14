@@ -94,7 +94,7 @@ class LevelTests(OptionsScreenCase):
         self.assertEqual(self.said[-1], 'Options. Verbosity options (V), 1 of 17.')
         mode = self.key('Escape', mode)
         self.assertEqual(mode, 'awake')
-        self.assertEqual(self.said[-1], 'Options closed. Main menu. File manager (F), 1 of 10.')
+        self.assertEqual(self.said[-1], 'Options closed. Main menu. File manager (F), 1 of 15.')
         self.assertTrue(companion.SETTINGS_PANEL.closed.is_set())
 
     def test_closing_goes_back_where_options_was_opened(self):

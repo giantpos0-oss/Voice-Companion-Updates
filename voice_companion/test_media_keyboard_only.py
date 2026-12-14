@@ -80,7 +80,7 @@ class EmptyPresetsKeepTheRadioMenuTests(ExpertMediaTestCase):
         self.key('Ctrl+Shift+P')
         self.key('Delete')
         self.assertEqual(self.key('Escape'), 'Radio menu. Search stations (S), 1 of 22.')
-        self.assertEqual(self.key('Escape'), 'Media menu. Radio (R), 1 of 4.')
+        self.assertEqual(self.key('Escape'), 'Media and Entertainment menu. Radio (R), 1 of 4.')
 
     def test_saved_presets_still_get_the_station_actions(self):
         self.say('Media', 'Radio', 'Play WGN', 'Save preset as News', 'Stop')
@@ -238,4 +238,4 @@ class OpenMediaFileEscapeTests(unittest.TestCase):
         self.said.clear()
         mode = self.key('Escape', mode)
         self.assertEqual(mode, 'media_menu')
-        self.assertEqual(self.said, ['Media menu. Media player (M), 3 of 4.'])
+        self.assertEqual(self.said, ['Media and Entertainment menu. Media player (M), 3 of 4.'])

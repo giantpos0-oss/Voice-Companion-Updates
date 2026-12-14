@@ -212,7 +212,7 @@ MENUS = {
             ('Close downloads', 'Escape', 'close downloads'),
             ('Downloads help', 'F1', 'help with downloads')]),
     ]),
-    'contacts': ('Address manager menu', [
+    'contacts': ('Contacts menu', [
         ('Contact', [
             ('Email this person', 'Ctrl+E', 'email contact'),
             ('Open details', 'Enter', 'open contact'),
@@ -228,9 +228,9 @@ MENUS = {
             ('Choose address book', 'Ctrl+L', 'choose address book')]),
         ('Leave and help', [
             ('Main menu', '', 'main menu'),
-            ('Address manager help', 'F1', 'help with contacts')]),
+            ('Contacts help', 'F1', 'help with contacts')]),
     ]),
-    'calendar': ('Schedule manager menu', [
+    'calendar': ('Calendar menu', [
         ('Event', [
             ('Read event', 'Enter', 'read event'),
             ('Next event', 'Down', 'next event'),
@@ -251,7 +251,7 @@ MENUS = {
             ('Choose calendar', 'Ctrl+L', 'choose calendar')]),
         ('Leave and help', [
             ('Main menu', '', 'main menu'),
-            ('Schedule manager help', 'F1', 'help with calendar')]),
+            ('Calendar help', 'F1', 'help with calendar')]),
     ]),
     'help': ('Help menu', [
         ('Help', [
@@ -379,7 +379,7 @@ MENUS = {
         ('Leave and help', [
             ('Go back', 'Escape', 'go back'),
             ('YouTube help', 'F1', 'help with youtube'),
-            ('Media menu', '', 'media menu'),
+            ('Media and Entertainment', '', 'media menu'),
             ('Main menu', '', 'main menu')]),
     ]),
 }
@@ -445,11 +445,11 @@ LETTERS = {
     'open download': 'O', 'pause or resume download': 'P', 'delete download': 'C', 'download details': 'I',
     'move to next': 'S', 'move download earlier': 'E', 'move download later': 'L', 'open downloads folder': 'F',
     'close downloads': 'C',
-    # Address manager
+    # Contacts
     'email contact': 'M', 'open contact': 'O', 'read contact': 'R', 'call details': 'P', 'edit contact': 'E',
     'delete contact': 'D', 'add contact': 'A', 'find contact {value}': 'F', 'refresh contacts': 'R',
     'choose address book': 'C',
-    # Schedule manager
+    # Calendar
     'read event': 'R', 'next event': 'N', 'previous event': 'P', 'add event': 'A', 'edit event': 'E', 'delete event': 'D',
     'today': 'T', 'next day': 'N', 'previous day': 'P', 'next week': 'W', 'previous week': 'K', 'go to date': 'G',
     'refresh calendar': 'R', 'choose calendar': 'C',

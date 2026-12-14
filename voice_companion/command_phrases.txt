@@ -160,6 +160,7 @@ do not replace
 do not send
 document
 document help
+document reader
 documents
 done dictating
 download
@@ -682,6 +683,7 @@ which station database
 which thunderbird do i have
 which version
 which version is this
+word processor
 write a document
 write a message
 write a new message
