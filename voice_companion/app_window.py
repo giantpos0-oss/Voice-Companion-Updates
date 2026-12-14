@@ -1344,7 +1344,15 @@ class CompanionWindow:
                             if mode!='files':show_body(body or history)
                             if mode!='email_draft' or not self.email_field:
                                 self.email_field=None;self.last_email_request=None
-                                if transition and not field.get('media_form') and not ((mode=='document_name' or field.get('file_name_input')) and old.get('mode')=='settings'):typed.delete(0,'end')
+                                naming_field=lambda f:f.get('mode')=='document_name' or f.get('file_name_input')
+                                if mode=='settings' and old.get('mode')!='settings' and naming_field(old):
+                                    # Options is a screen of this window now and uses this box for typed options.
+                                    # Keep a name the user was typing, so it is still there when Options closes.
+                                    local['held_name']=typed.get()
+                                if transition and not field.get('media_form') and not (naming_field(field) and old.get('mode')=='settings'):typed.delete(0,'end')
+                                held=local.pop('held_name',None) if mode!='settings' else None
+                                if held is not None and naming_field(field) and old.get('mode')=='settings':
+                                    typed.delete(0,'end');typed.insert(0,held);typed.icursor('end')
                             request=field.get('naming_request')
                             if mode=='document_name' and request and request!=self.last_name_request:
                                 typed.delete(0,'end');typed.insert(0,request[1]);typed.icursor('end');self.last_name_request=request
