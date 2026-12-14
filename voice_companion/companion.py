@@ -856,7 +856,7 @@ def main_menu_parent(text, mode):
 
 
 def resume_from_sleep():
-    global MAIN_MENU_INDEX
+    global MAIN_MENU_INDEX, MAIN_MENU_LEAD
     interrupt_speech()
     mode = SLEEP_RETURN_MODE
     if mode == 'awake' and account_setup:
@@ -866,6 +866,9 @@ def resume_from_sleep():
         return mode
     if mode == 'awake':
         MAIN_MENU_INDEX = None
+        # Waking says the microphone hears you, on the main menu as everywhere else (Will,
+        # December 13, 2026: "I get no indication anymore as to what the microphone state is").
+        if microphone_state() == 'on':MAIN_MENU_LEAD='I am listening.'
         announce_main_menu()
         sync_app_context(mode,True)
         return mode

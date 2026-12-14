@@ -186,7 +186,16 @@ class MainMenuArrivalTests(MenuLayoutCase):
         with mock.patch.object(companion, 'interrupt_speech'), mock.patch.object(companion, 'sync_app_context'), \
                 mock.patch.object(companion, 'account_setup', False):
             self.assertEqual(companion.resume_from_sleep(), 'awake')
-        self.assertEqual(self.said[-1], FIRST_ITEM)
+        # December 13, 2026: waking also says the microphone hears you.
+        expected = ('I am listening. ' if companion.microphone_state() == 'on' else '') + FIRST_ITEM
+        self.assertEqual(self.said[-1], expected)
+
+    def test_waking_up_with_the_microphone_on_says_i_am_listening(self):
+        with mock.patch.object(companion, 'interrupt_speech'), mock.patch.object(companion, 'sync_app_context'), \
+                mock.patch.object(companion, 'account_setup', False), \
+                mock.patch.object(companion, 'microphone_state', return_value='on'):
+            self.assertEqual(companion.resume_from_sleep(), 'awake')
+        self.assertTrue(self.said[-1].startswith('I am listening. Main menu.'), self.said[-1])
 
     def test_the_first_startup_words_still_say_where_you_are(self):
         import startup_speech

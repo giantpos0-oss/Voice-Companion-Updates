@@ -89,7 +89,9 @@ class TypedWakeUpTests(CompanionTestCase):
     def test_typed_wake_up_on_the_main_menu_says_the_main_menu(self):
         companion.SLEEP_RETURN_MODE = 'awake'
         self.assertEqual(companion.handle_keyboard('Wake up.', 'sleep'), 'awake')
-        self.assertEqual(self.said, [companion.MAIN_MENU_PROMPT])
+        # As on every other screen, waking says the microphone hears you first (December 13, 2026).
+        lead = 'I am listening. ' if companion.microphone_state() == 'on' else ''
+        self.assertEqual(self.said, [lead + companion.MAIN_MENU_PROMPT])
 
 
 class WakeDuringAQuestionTests(CompanionTestCase):
