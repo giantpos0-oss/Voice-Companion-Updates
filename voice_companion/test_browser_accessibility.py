@@ -19,7 +19,7 @@ class BrowserAccessibilityTests(unittest.TestCase):
         worker=KeyboardSpeech.__new__(KeyboardSpeech);worker.queue=queue.Queue();worker.narration_interrupt=threading.Event()
         engine=Mock();worker.settings=('',0,100,engine,0);worker.ai=Mock()
         worker.queue.put('obsolete speech');worker.poll_control(True)
-        self.assertEqual(list(worker.queue.queue),[('interrupt',)]);self.assertTrue(worker.narration_interrupt.is_set())
+        self.assertEqual([item[0] for item in worker.queue.queue],['interrupt']);self.assertTrue(worker.narration_interrupt.is_set())
         worker.ai.interrupt.assert_called_once();engine.interrupt.assert_called_once()
         worker.poll_control(True);engine.interrupt.assert_called_once()
         worker.poll_control(False);worker.poll_control(True);self.assertEqual(engine.interrupt.call_count,2)
@@ -254,9 +254,8 @@ class WebPolishTests(unittest.TestCase):
     def test_link_role_is_first_and_main_menu_has_requested_name(self):
         from web_browse import describe
         self.assertEqual(describe({'role':'link','label':'Result'}),'Link Result.')
-        # Web browser is in Web tools on the main menu (November 10, 2026).
-        self.assertIn(('Web tools','web tools'),app.MAIN_MENU_CHOICES)
-        self.assertIn(('Web browser','','web browser'),__import__('task_navigation').WEB_TOOLS)
+        # Web browser is its own main menu item (December 13, 2026).
+        self.assertIn(('Web browser','web browser'),app.MAIN_MENU_CHOICES)
     def test_navigation_readiness_runs_before_virtual_snapshot(self):
         calls=[];self.backend.wait_ready=lambda:calls.append('ready')
         original=self.backend.snapshot

@@ -1,37 +1,42 @@
 {
-  "version": "0.2.224-test",
+  "version": "0.2.225-test",
   "status": "Testing build",
   "date": "December 13, 2026",
-  "baseline": "0.2.223-test",
-  "scope": "F1 gives help on every screen. Escape takes you back to the main menu. Options works like Guide Connect.",
+  "baseline": "0.2.224-test",
+  "scope": "Voice command replies are no longer lost. Every app is on the main menu. Contacts and Calendar have their old names back.",
   "sections": [
     {
       "title": "New in this version",
       "topics": [
         {
-          "title": "F1 is help on every screen",
+          "title": "Every app is on the main menu",
           "details": [
-            "Press F1 to hear help for the screen you are on.",
-            "In a document you get document help. On the web you get web help.",
-            "On the main menu, F1 opens the user guide.",
-            "You only press F1 once. There is no wait for a second press.",
-            "In a box where you type, like a search or a name, F1 closes the box. Then you get help for the screen behind it.",
-            "In the tutorial, F1 gives tutorial help and keeps your place."
+            "Office tools, Organizer, Web tools, and Shut down or restart are gone.",
+            "Each app now has its own place on the main menu.",
+            "File manager is first. Then come Word processor, Notepad, and Email.",
+            "Next are Document reader, Contacts, and Calendar. Then Web browser.",
+            "Next is Media and Entertainment. It has Radio, Podcasts, Media player, and YouTube.",
+            "Then come Options, Check for updates, and Help.",
+            "Last are Shut down, Restart, and Exit.",
+            "Say an old group name, like Office tools. You land on its first app."
           ]
         },
         {
-          "title": "Options works like Guide Connect",
+          "title": "Web extras are in the web browser",
           "details": [
-            "Options now opens in the main window, not in a separate box.",
-            "It has three levels. First pick a group, then an option, then a value.",
-            "Use Up and Down to move. Press Enter to open or choose. Press Escape to go back one level.",
-            "Options that turn on or off give you Off and On to choose from.",
-            "Your choice is saved as soon as you press Enter. There is no OK button.",
-            "If a choice can't be saved, Options tells you why and keeps the old one.",
-            "For options you type, like a folder, the answer box opens.",
-            "Favorite apps and the email details you hear each have their own list. Each change is saved right away.",
-            "Spoken commands still work. For example, say Speech rate 5, Email options, Next, Go back or Close options.",
-            "Press F1 in Options to open the Options part of the guide."
+            "Web favorites, Web history, Downloads, and Set up Chrome left the main menu.",
+            "Find them in the web browser menu.",
+            "Set up Chrome is also in Options, under Web browser.",
+            "You can still say Web history or Download manager from the main menu."
+          ]
+        },
+        {
+          "title": "Contacts and Calendar",
+          "details": [
+            "The old name Address manager is gone. It is Contacts again.",
+            "The old name Schedule manager is gone. It is Calendar again.",
+            "The old names still open them.",
+            "If you picked them in Favorite apps, they stay picked."
           ]
         }
       ]
@@ -40,18 +45,27 @@
       "title": "What works better",
       "topics": [
         {
-          "title": "Escape takes you back to the main menu",
+          "title": "Replies to voice commands are spoken",
           "details": [
-            "Press Escape to go back one screen at a time.",
-            "When you reach the main menu, you hear Main menu, then the item you are on.",
-            "For example: Main menu. File manager F, 1 of 10.",
-            "Saying Main menu still takes you straight there."
+            "Sometimes you gave a voice command and heard nothing back.",
+            "This happened with ReadSpeaker and eSpeak voices.",
+            "Companion stopped its old speech twice. The second stop came late and erased the reply.",
+            "Now a late stop never erases newer words."
           ]
         },
         {
-          "title": "Help tips are shorter",
+          "title": "Wake up and Go to sleep speak again",
           "details": [
-            "Tips that said Press F1 twice for help now say Press F1 for help."
+            "You hear Going to sleep. Say wake up when you need me.",
+            "When you wake Companion on the main menu, you hear I am listening, then the menu item.",
+            "So you always know if the microphone is listening."
+          ]
+        },
+        {
+          "title": "Escape goes back to where you were",
+          "details": [
+            "When you leave an app, you land on its item on the main menu.",
+            "Saying Main menu still goes to the first item."
           ]
         }
       ]

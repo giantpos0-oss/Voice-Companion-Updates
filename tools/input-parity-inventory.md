@@ -7,8 +7,8 @@ The command box (Alt+T, type the command, Enter) also works everywhere but is no
 
 ## Counts
 
-- Actions inventoried: 800
-- Already had both ways: 632
+- Actions inventoried: 792
+- Already had both ways: 624
 - Gaps found: 168
 - Gaps fixed (Added): 160
 - Not applicable (N/A, with reason): 8
@@ -21,25 +21,49 @@ The command box (Alt+T, type the command, Enter) also works everywhere but is no
 - Keyboard: First letter, arrows, Enter
 - Status: Both
 
-### Office tools
+### Word processor
 
-- Voice: "Office tools"
+- Voice: "Word processor"
 - Keyboard: First letter, arrows, Enter
 - Status: Both
 
-### Organizer
+### Notepad
 
-- Voice: "Organizer"
+- Voice: "Notepad"
 - Keyboard: First letter, arrows, Enter
 - Status: Both
 
-### Web tools
+### Email
 
-- Voice: "Web tools"
+- Voice: "Email"
 - Keyboard: First letter, arrows, Enter
 - Status: Both
 
-### Media
+### Document reader
+
+- Voice: "Document reader"
+- Keyboard: First letter, arrows, Enter
+- Status: Both
+
+### Contacts
+
+- Voice: "Contacts"
+- Keyboard: First letter, arrows, Enter
+- Status: Both
+
+### Calendar
+
+- Voice: "Calendar"
+- Keyboard: First letter, arrows, Enter
+- Status: Both
+
+### Web browser
+
+- Voice: "Web browser"
+- Keyboard: First letter, arrows, Enter
+- Status: Both
+
+### Media and Entertainment
 
 - Voice: "Media menu"
 - Keyboard: First letter, arrows, Enter
@@ -63,9 +87,15 @@ The command box (Alt+T, type the command, Enter) also works everywhere but is no
 - Keyboard: First letter, arrows, Enter
 - Status: Both
 
-### Shut down or restart
+### Shut down the computer
 
-- Voice: "Shut down or restart"
+- Voice: "Shut down computer"
+- Keyboard: First letter, arrows, Enter
+- Status: Both
+
+### Restart the computer
+
+- Voice: "Restart computer"
 - Keyboard: First letter, arrows, Enter
 - Status: Both
 
@@ -977,97 +1007,11 @@ The command box (Alt+T, type the command, Enter) also works everywhere but is no
 - Keyboard: Alt+O
 - Status: Both
 
-## Office Menu
-
-### Word processor
-
-- Voice: "Word processor"
-- Keyboard: First letter, arrows, Enter
-- Status: Both
-
-### Notepad
-
-- Voice: "Notepad"
-- Keyboard: First letter, arrows, Enter
-- Status: Both
-
-### Email
-
-- Voice: "Email"
-- Keyboard: First letter, arrows, Enter
-- Status: Both
-
-### Document reader
-
-- Voice: "Document reader"
-- Keyboard: First letter, arrows, Enter
-- Status: Both
-
-## Organizer Menu
-
-### Address manager
-
-- Voice: "Contacts"
-- Keyboard: First letter, arrows, Enter
-- Status: Both
-
-### Schedule manager
-
-- Voice: "Calendar"
-- Keyboard: First letter, arrows, Enter
-- Status: Both
-
-## Web Tools Menu
-
-### Web browser
-
-- Voice: "Web browser"
-- Keyboard: First letter, arrows, Enter
-- Status: Both
-
-### Web favorites
-
-- Voice: "List favorites"
-- Keyboard: First letter, arrows, Enter
-- Status: Both
-
-### Web history
-
-- Voice: "Web history"
-- Keyboard: First letter, arrows, Enter
-- Status: Both
-
-### Downloads
-
-- Voice: "Download manager"
-- Keyboard: First letter, arrows, Enter
-- Status: Both
-
-### Set up Chrome
-
-- Voice: "Set up chrome"
-- Keyboard: First letter, arrows, Enter
-- Status: Both
-
 ## Favorites Menu
 
 ### Change favorite apps
 
 - Voice: "Change favorite apps"
-- Keyboard: First letter, arrows, Enter
-- Status: Both
-
-## Power Menu
-
-### Shut down the computer
-
-- Voice: "Shut down computer"
-- Keyboard: First letter, arrows, Enter
-- Status: Both
-
-### Restart the computer
-
-- Voice: "Restart computer"
 - Keyboard: First letter, arrows, Enter
 - Status: Both
 
@@ -3003,7 +2947,7 @@ The command box (Alt+T, type the command, Enter) also works everywhere but is no
 - Keyboard: F1
 - Status: Both
 
-## Alt menu, Address manager: Contact
+## Alt menu, Contacts: Contact
 
 ### Email this person
 
@@ -3041,7 +2985,7 @@ The command box (Alt+T, type the command, Enter) also works everywhere but is no
 - Keyboard: Delete
 - Status: Both
 
-## Alt menu, Address manager: Address book
+## Alt menu, Contacts: Address book
 
 ### Add contact
 
@@ -3067,7 +3011,7 @@ The command box (Alt+T, type the command, Enter) also works everywhere but is no
 - Keyboard: Ctrl+L
 - Status: Both
 
-## Alt menu, Address manager: Leave and help
+## Alt menu, Contacts: Leave and help
 
 ### Main menu
 
@@ -3075,13 +3019,13 @@ The command box (Alt+T, type the command, Enter) also works everywhere but is no
 - Keyboard: Alt, L, M
 - Status: Added: Alt menu path
 
-### Address manager help
+### Contacts help
 
 - Voice: "Help with contacts"
 - Keyboard: F1
 - Status: Both
 
-## Alt menu, Schedule manager: Event
+## Alt menu, Calendar: Event
 
 ### Read event
 
@@ -3119,7 +3063,7 @@ The command box (Alt+T, type the command, Enter) also works everywhere but is no
 - Keyboard: Delete
 - Status: Both
 
-## Alt menu, Schedule manager: Go to
+## Alt menu, Calendar: Go to
 
 ### Today
 
@@ -3157,7 +3101,7 @@ The command box (Alt+T, type the command, Enter) also works everywhere but is no
 - Keyboard: Ctrl+G
 - Status: Both
 
-## Alt menu, Schedule manager: Calendar
+## Alt menu, Calendar: Calendar
 
 ### Refresh calendar
 
@@ -3171,7 +3115,7 @@ The command box (Alt+T, type the command, Enter) also works everywhere but is no
 - Keyboard: Ctrl+L
 - Status: Both
 
-## Alt menu, Schedule manager: Leave and help
+## Alt menu, Calendar: Leave and help
 
 ### Main menu
 
@@ -3179,7 +3123,7 @@ The command box (Alt+T, type the command, Enter) also works everywhere but is no
 - Keyboard: Alt, L, M
 - Status: Added: Alt menu path
 
-### Schedule manager help
+### Calendar help
 
 - Voice: "Help with calendar"
 - Keyboard: F1
@@ -3809,7 +3753,7 @@ The command box (Alt+T, type the command, Enter) also works everywhere but is no
 - Keyboard: F1
 - Status: Both
 
-### Media menu
+### Media and Entertainment
 
 - Voice: "Media menu"
 - Keyboard: Alt, L, E

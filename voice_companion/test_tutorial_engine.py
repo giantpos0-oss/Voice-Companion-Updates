@@ -84,7 +84,7 @@ class LessonFlowTests(AppHarness):
         self.assertIn('Press Down Arrow', self.last())
         self.press('Down')
         self.assertTrue(self.last().startswith(tutorial_engine.PRAISE[0]), self.last())
-        self.assertIn('Office tools (O), 2 of', self.last())     # the main menu opens on its first item
+        self.assertIn('Word processor (W), 2 of', self.last())     # the main menu opens on its first item
         # A wrong key: what was pressed, what to do, and try again. Nothing else happens.
         self.press('Right')
         self.assertNotIn('Not quite', self.last())     # Right moves on the main menu too; it is the screen's answer
@@ -223,7 +223,7 @@ class SimulationParityTests(AppHarness):
                 self.assertEqual(sim.feed(kind, value), real)
 
     def test_group_menus_use_the_real_menu_words(self):
-        for words, mode, title in (('office tools', 'office_menu', 'Office tools'), ('organizer', 'organizer_menu', 'Organizer')):
+        for words, mode, title in (('media and entertainment', 'media_menu', 'Media and Entertainment menu'),):
             with self.subTest(words=words):
                 self.assertEqual(self.say(words, 'awake'), mode)
                 real_open = self.last()

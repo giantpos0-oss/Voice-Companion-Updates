@@ -66,7 +66,7 @@ class MenuNamesTests(CompanionTestCase):
         for command, mode, title in (('document reader', 'reader_menu', 'Document reader menu. '),
                                      ('notepad', 'notepad_menu', 'Notepad menu. '),
                                      ('word processor', 'word_processor', 'Word processor menu. '),
-                                     ('media', 'media_menu', 'Media menu. ')):
+                                     ('media', 'media_menu', 'Media and Entertainment menu. ')):
             with self.subTest(command=command):
                 companion.TASK_NAV = None
                 self.assertEqual(companion.handle(command, 'awake'), mode)
@@ -111,7 +111,7 @@ class MenuNamesTests(CompanionTestCase):
         # as the launch menu ("Notepad menu", "Document reader menu"), so you could not
         # tell which one you were in.
         from screen_menus import MENUS, OPEN_PHRASES
-        launch = {'Word processor menu', 'Document reader menu', 'Notepad menu', 'Media menu', 'Media player menu',
+        launch = {'Word processor menu', 'Document reader menu', 'Notepad menu', 'Media and Entertainment menu', 'Media player menu',
                   'Web browser menu', 'Main menu', 'Options menu'}
         alt_titles = [title for title, _ in MENUS.values()]
         self.assertEqual(len(alt_titles), len(set(alt_titles)))
@@ -155,7 +155,7 @@ class MainMenuWhereAmITests(CompanionTestCase):
         companion.handle('next', 'awake')
         companion.MICROPHONE_OFF = True
         companion.handle('where am i', 'awake')
-        self.assertEqual(self.said[-1], 'Main menu. File manager (F), 1 of 10. The microphone is off, as you left it. Press F9 to turn it on.')
+        self.assertEqual(self.said[-1], 'Main menu. File manager (F), 1 of 15. The microphone is off, as you left it. Press F9 to turn it on.')
 
 
 class UnknownWordsOnLaunchMenusTests(CompanionTestCase):
@@ -165,7 +165,7 @@ class UnknownWordsOnLaunchMenusTests(CompanionTestCase):
     SCREENS = (('word processor', 'word_processor', 'Word processor menu'),
                ('notepad', 'notepad_menu', 'Notepad menu'),
                ('document reader', 'reader_menu', 'Document reader menu'),
-               ('media', 'media_menu', 'Media menu'),
+               ('media', 'media_menu', 'Media and Entertainment menu'),
                ('media player', 'local_media', 'Media player'))
 
     def setUp(self):

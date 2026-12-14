@@ -224,7 +224,7 @@ def open_screen(m, mode=None, day=None, quiet=False):
         return mode or 'awake'
     global OPENED
     words = show(m, day or today(m), opening=True)
-    OPENED = 'Schedule manager. ' + with_showing(words)
+    OPENED = 'Calendar. ' + with_showing(words)
     if not quiet:
         m.speak(OPENED)
     return MODE
@@ -350,7 +350,7 @@ def handle(m, text, mode, typed=False):
             if not choosing():
                 m.speak(OPENED)
                 return MODE
-            return show_source(m, wanted['what'], lead='Schedule manager. ')
+            return show_source(m, wanted['what'], lead='Calendar. ')
         if mode == 'awake' and (ADD.fullmatch(command) and command.split()[0] in ('add', 'new', 'create', 'schedule')
                                 and command not in ('add', 'new', 'create', 'schedule') or ADD_START.match(command)):
             opened = open_screen(m, mode, quiet=True)
@@ -391,7 +391,7 @@ def tell_day(m, words, mode):
     lines = [event.line(day) for event in events[:12]]
     more = len(events) - len(lines)
     m.speak(head + str(len(events)) + (' event. ' if len(events) == 1 else ' events. ') + '. '.join(lines) + '.' +
-            (' And ' + str(more) + ' more. Open Schedule manager to hear them.' if more > 0 else '') + missing)
+            (' And ' + str(more) + ' more. Open Calendar to hear them.' if more > 0 else '') + missing)
     return mode
 
 
@@ -409,12 +409,12 @@ def command_here(m, raw, command):
     if command in ('where am i', 'which day', 'what day is this', 'read day', 'repeat', 'say that again', 'repeat that'):
         # Said again where you are: the day, its count, and the event you are on (not the first one).
         words = spoken_day(DAY or today(m), today(m)) + '. ' + day_summary() + (' ' + NOTICE if NOTICE else '')
-        m.speak('Schedule manager. ' + (showing() + ' ' if choosing() else '') + words if command == 'where am i' else words)
+        m.speak('Calendar. ' + (showing() + ' ' if choosing() else '') + words if command == 'where am i' else words)
         return MODE
     if command in OPEN + ('refresh', 'refresh calendar'):
         words = show(m, DAY or today(m), opening=command.startswith('refresh'))
         if command in OPEN + ('where am i',):
-            words = 'Schedule manager. ' + with_showing(words)      # the screen's name first, as in Address manager
+            words = 'Calendar. ' + with_showing(words)      # the screen's name first, as in Contacts
         elif command in ('refresh', 'refresh calendar'):
             words = with_showing(words)
         m.speak(words)
@@ -487,7 +487,7 @@ def command_here(m, raw, command):
     if asked_for and looks_like_date(asked_for[1]) or missing_date(raw, today(m)):
         # "go to February 30", "What's on February 30?": a date was meant. Say why, and ask again.
         return ask(m, 'go-to', date_problem(m, raw))
-    m.speak('Schedule manager.' + hint(' Say next event, next day, today, read event, add event, edit event, or delete event. '
+    m.speak('Calendar.' + hint(' Say next event, next day, today, read event, add event, edit event, or delete event. '
             'Press F1 for help, or Escape for the main menu.', instead=' I did not understand that.'))
     return MODE
 
@@ -570,7 +570,7 @@ def start_choosing(m, first=None, lead=''):
 
 def show_source(m, words, lead=''):
     """'Show Gmail calendar': show it, or ask which when the words fit more than one.
-    lead: 'Schedule manager. ' when the screen opens with this."""
+    lead: 'Calendar. ' when the screen opens with this."""
     if not choosing():
         m.speak(show(m, DAY or today(m)))
         return MODE

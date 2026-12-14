@@ -480,17 +480,21 @@ def task_menu_lesson(app, mode, title, key, name, intro):
 
 
 # The courses --------------------------------------------------------------------------------------
+# Main menu items that hold other apps (Will, December 13, 2026: only Media and Entertainment is
+# left). Word processor, Notepad and Document reader open their own menus; those are not apps.
+APP_GROUPS = ('media_menu', 'favorites_menu')
+
+
 def main_menu_apps(app):
     """Every app on the main menu, with the groups opened: [(name, command)].
 
-    A main menu item that opens a list menu (Office tools, Organizer, Media, Shut down
-    or restart, or any group added later) is followed into that list."""
-    from task_navigation import LIST_MENUS
+    A main menu item that opens a list menu (Media and Entertainment, or any group added
+    later) is followed into that list."""
     found = []
     for name, command in app.MAIN_MENU_CHOICES:
         sim = TaskMenuSim(app, 'awake', '')
         result = sim.nav.handle(command, 'awake')
-        if result in LIST_MENUS:
+        if result in APP_GROUPS:
             for item_name, _, item_command in sim.nav.items(result):
                 found.append((item_name, item_command))
         else:
@@ -506,7 +510,7 @@ def build(app):
 
     # Getting around -------------------------------------------------------------------------
     unique = next(i for i, n in enumerate(names) if i >= 2 and [x[0].lower() for x in names].count(n[0].lower()) == 1)
-    office = next((i for i, (_, c) in enumerate(choices) if c == 'office tools'), 1)
+    office = next((i for i, (_, c) in enumerate(choices) if c == 'media menu'), 1)
     menu_steps = [
         Step('You are on the main menu, on its first item: ' + app.main_menu_item(0) + ' Press Down Arrow to hear the '
              'next item.', sim='menu', goal=index_goal('menu', 1), how='Press the Down Arrow key once.', screen='awake',
@@ -533,8 +537,7 @@ def build(app):
     for name, command in choices:
         sim = TaskMenuSim(app, 'awake', '')
         result = sim.nav.handle(command, 'awake')
-        from task_navigation import LIST_MENUS
-        if result in LIST_MENUS:
+        if result in APP_GROUPS:
             groups.append((name, command, result, sim.sandbox.take()))
     group_steps = []
     for name, command, mode, words in groups:
@@ -833,9 +836,8 @@ def build(app):
     ]
     web += [l for l in (screen_key_lesson(app, 'web', 'Web page', 'Keys while you read a page.', skip=('F1',)),) if l]
     web += alt_menu_lessons(app, 'web', 'Every page action is in this menu. Here, no website opens.')
-    from task_navigation import WEB_TOOLS
-    courses.append(Course('web', 'Web tools', ('web tools', 'web browser', 'web', 'browser', 'internet'), web,
-                          apps=tuple(command for _, _, command in WEB_TOOLS)))
+    courses.append(Course('web', 'Web browser', ('web browser', 'web tools', 'web', 'browser', 'internet'), web,
+                          apps=('web browser', 'list favorites', 'web history', 'download manager', 'set up chrome')))
 
     # File manager ---------------------------------------------------------------------------------
     from file_manager import GROUPS
@@ -929,7 +931,7 @@ def build(app):
     reader += alt_menu_lessons(app, 'file_reader', 'Every reading action is in this menu.')
     courses.append(Course('reader', 'Document reader', ('document reader', 'reader'), reader, apps=('document reader',)))
 
-    # Address manager ------------------------------------------------------------------------------------
+    # Contacts ------------------------------------------------------------------------------------
     book_intro = 'This is a practice address book. It is deleted when the lesson ends.'
     adding = [
         act(listen(sample(lambda: contacts_sim(app))) + 'Press Control+N to add a contact.', 'book', keys=('Ctrl+N',),
@@ -970,14 +972,14 @@ def build(app):
         return {'book': sim}
     contacts = [Lesson('add', 'Add and find a contact', book_intro, adding, sims=lambda: {'book': contacts_sim(app)}),
                 Lesson('change', 'Change, email and delete a contact', book_intro, changing, sims=book_with_sam)]
-    contacts += [l for l in (screen_key_lesson(app, 'contacts', 'Address manager', 'Keys in your contact list. '
+    contacts += [l for l in (screen_key_lesson(app, 'contacts', 'Contacts', 'Keys in your contact list. '
                                                                                   'Here, no contact changes.',
                                                skip=('F1',)),) if l]
     contacts += alt_menu_lessons(app, 'contacts', 'Every contact action is in this menu.')
-    courses.append(Course('contacts', 'Address manager', ('address manager', 'contacts', 'address book'), contacts,
+    courses.append(Course('contacts', 'Contacts', ('address manager', 'contacts', 'address book'), contacts,
                           apps=('contacts',)))
 
-    # Schedule manager ----------------------------------------------------------------------------------------
+    # Calendar ----------------------------------------------------------------------------------------
     cal_intro = 'This is a practice calendar with one appointment today. It is deleted when the lesson ends.'
     days = [
         act(listen(sample(lambda: calendar_sim(app))) + 'Press Enter to hear all about the event.', 'cal', keys=('Enter',),
@@ -1006,11 +1008,11 @@ def build(app):
     calendar = [Lesson('days', 'Hear what is on', cal_intro, days, sims=lambda: {'cal': calendar_sim(app)}),
                 Lesson('events', 'Add, change, move and delete an event', cal_intro, events,
                        sims=lambda: {'cal': calendar_sim(app)})]
-    calendar += [l for l in (screen_key_lesson(app, 'calendar', 'Schedule manager', 'Keys in your calendar. '
+    calendar += [l for l in (screen_key_lesson(app, 'calendar', 'Calendar', 'Keys in your calendar. '
                                                                                    'Here, no event changes.',
                                                skip=('F1',)),) if l]
     calendar += alt_menu_lessons(app, 'calendar', 'Every calendar action is in this menu.')
-    courses.append(Course('calendar', 'Schedule manager', ('schedule manager', 'calendar', 'schedule'), calendar,
+    courses.append(Course('calendar', 'Calendar', ('schedule manager', 'calendar', 'schedule'), calendar,
                           apps=('calendar',)))
 
     # Radio and Podcasts ------------------------------------------------------------------------------------------
@@ -1176,8 +1178,19 @@ def build(app):
              screen='exit_confirm', command='no'),
     ]
     power = [Lesson('sleep', 'Sleep and exit', 'Here, nothing closes or shuts down.', power_steps)]
-    power.append(task_menu_lesson(app, 'power_menu', 'Shut down or restart', 'power', 'Shut down or restart',
-                                  'Each choice asks first. Here, nothing shuts down.'))
+    # Shut down the computer and Restart the computer are main menu items (December 13, 2026).
+    def back_on(command):
+        return 'Canceled. ' + app.MAIN_MENU_PROMPT   # back on the main menu item you said it from
+    power.append(Lesson('shutdown', 'Shut down or restart', 'Each choice asks first. Here, nothing shuts down.', [
+        Step('Say shut down the computer. It asks first.', phrases=('shut down computer', 'shut down the computer'),
+             reply='Shut down the computer? Yes or no.', screen='awake', command='shut down computer'),
+        Step('Press N, for No, to keep the computer on.', keys=('N',), phrases=('no',),
+             reply=back_on('shut down computer'), screen='power_confirm', command='no'),
+        Step('Say restart the computer. It asks first, too.', phrases=('restart computer', 'restart the computer'),
+             reply='Restart the computer? Yes or no.', screen='awake', command='restart computer'),
+        Step('Press N, for No.', keys=('N',), phrases=('no',), reply=back_on('restart computer'),
+             screen='power_confirm', command='no'),
+    ]))
     courses.append(Course('power', 'Sleep and exit', ('sleep and exit', 'sleep', 'exit', 'shut down'), power,
                           apps=('exit companion', 'shut down computer', 'restart computer')))
     return courses

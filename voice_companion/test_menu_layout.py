@@ -1,8 +1,7 @@
-"""Main menu layout and how it is announced (Will, November 10, 2026).
+"""Main menu layout and how it is announced (Will, November 10 and December 13, 2026).
 
-- Web browser moved into a new Web tools group on the main menu, with the other web
-  places: Web favorites, Web history, Downloads and Set up Chrome. "Web browser" still
-  opens the web browser from anywhere.
+- December 13, 2026: no groups on the main menu. Each app is its own item, except the
+  media apps in Media and Entertainment. The old group names land on their first app.
 - Arriving on the main menu says only the item you are on, the way a BrailleSense does:
   "File manager (F), 1 of 10." F1 and "Main menu" go to the first item. Escape from a
   group on the main menu (Office tools, Web tools, Media...) lands on that group's item.
@@ -16,7 +15,7 @@ import task_navigation
 from test_core_email_fixes import CompanionTestCase
 
 
-FIRST_ITEM = 'Main menu. File manager (F), 1 of 10.'   # where you are, then the item (December 13, 2026)
+FIRST_ITEM = 'Main menu. File manager (F), 1 of 15.'   # where you are, then the item (December 13, 2026)
 
 
 class MenuLayoutCase(CompanionTestCase):
@@ -33,99 +32,80 @@ class MenuLayoutCase(CompanionTestCase):
         return mode if request is None else companion.handle(request, mode)
 
 
-class WebToolsMenuTests(MenuLayoutCase):
-    def test_main_menu_has_web_tools_in_place_of_web_browser(self):
+class FlatMainMenuTests(MenuLayoutCase):
+    """Will, December 13, 2026: no groups on the main menu. Each app is its own item, except
+    Radio, Podcasts, Media player and YouTube, which stay in Media and Entertainment. The web
+    extras (favorites, history, downloads, Set up Chrome) are in the Web browser menu."""
+    def test_main_menu_lists_every_app(self):
         self.assertEqual([name for name, _ in companion.MAIN_MENU_CHOICES],
-                         ['File manager', 'Office tools', 'Organizer', 'Web tools', 'Media', 'Options',
-                          'Check for updates', 'Help', 'Shut down or restart', 'Exit Voice Companion'])
+                         ['File manager', 'Word processor', 'Notepad', 'Email', 'Document reader', 'Contacts',
+                          'Calendar', 'Web browser', 'Media and Entertainment', 'Options', 'Check for updates',
+                          'Help', 'Shut down the computer', 'Restart the computer', 'Exit Voice Companion'])
 
-    def test_web_tools_lists_the_web_places(self):
-        mode = companion.handle('web tools', 'awake')
-        self.assertEqual(mode, 'web_tools_menu')
-        self.assertEqual(self.said[-1], 'Web tools. Web browser (W), 1 of 5.')
-        names = [name for name, _, _ in companion.task_navigation().items('web_tools_menu')]
-        self.assertEqual(names, ['Web browser', 'Web favorites', 'Web history', 'Downloads', 'Set up Chrome'])
+    def test_media_and_entertainment_holds_the_four_media_apps(self):
+        mode = companion.handle('media and entertainment', 'awake')
+        self.assertEqual(mode, 'media_menu')
+        self.assertEqual(self.said[-1], 'Media and Entertainment menu. Radio (R), 1 of 4.')
+        self.assertEqual([name for name, _, _ in companion.task_navigation().items('media_menu')],
+                         ['Radio', 'Podcasts', 'Media player', 'YouTube'])
 
-    def test_spoken_variants_open_web_tools(self):
-        for said in ('Web tools.', 'open web tools', 'Go to web tools.', 'web tools menu'):
-            self.assertEqual(companion.handle(said, 'awake'), 'web_tools_menu', said)
+    def test_the_web_extras_are_in_the_web_browser_menu(self):
+        from browser_menu import BrowserMenu
+        session = mock.Mock(snapshot=None); session.backend.regular = False
+        names = [name for name, _ in BrowserMenu(self.folder).choices(session, False)]
+        for name in ('Go to favorite', 'Web history', 'Downloads', 'Set up Chrome'):
+            self.assertIn(name, names)
+        main = [name for name, _ in companion.MAIN_MENU_CHOICES]
+        for name in ('Web favorites', 'Web history', 'Downloads', 'Set up Chrome', 'Web tools'):
+            self.assertNotIn(name, main)
 
-    def test_enter_on_web_tools_from_the_main_menu(self):
-        mode = companion.handle('@main_menu', 'awake', typed=True)
-        for _ in range(3):
-            mode = self.key('Down', mode)
-        self.assertTrue(self.said[-1].startswith('Web tools (W), 4 of 10.'), self.said[-1])
-        self.assertEqual(self.key('Enter', mode), 'web_tools_menu')
+    def test_old_group_names_land_on_their_first_app(self):
+        for said, item in (('Office tools.', 'Word processor (W), 2 of 15.'), ('organizer', 'Contacts (C), 6 of 15.'),
+                           ('web tools', 'Web browser (W), 8 of 15.'),
+                           ('shut down or restart', 'Shut down the computer (S), 13 of 15.')):
+            with self.subTest(said=said):
+                self.assertEqual(companion.handle(said, 'awake'), 'awake')
+                self.assertEqual(self.said[-1], 'Main menu. ' + item)
 
     def test_web_browser_still_opens_from_anywhere(self):
         with mock.patch.object(companion, 'open_browser_menu', return_value='browser_menu') as opened:
-            for mode in ('awake', 'office_menu', 'web_tools_menu', 'media_menu'):
+            for mode in ('awake', 'media_menu', 'word_processor'):
                 self.assertEqual(companion.handle('Web browser.', mode), 'browser_menu', mode)
-        self.assertEqual(opened.call_count, 4)
-
-    def test_web_tools_items_run_their_commands(self):
-        expected = {'Web browser': 'web browser', 'Web favorites': 'list favorites', 'Web history': 'web history',
-                    'Downloads': 'download manager', 'Set up Chrome': 'set up chrome'}
-        self.assertEqual({name: command for name, _, command in task_navigation.WEB_TOOLS}, expected)
-
-    def test_leaving_the_browser_menu_goes_back_to_web_tools(self):
-        mode = companion.handle('web tools', 'awake')
-        with mock.patch.object(companion, 'open_browser_menu', return_value='browser_menu'):
-            mode = self.key('Enter', mode)
-        self.assertEqual(mode, 'browser_menu')
-        self.assertEqual(companion.OFFICE_RETURN, 'web_tools_menu')
-        # A web page and search are part of Web tools: the way back is kept.
-        companion.office_return('go to va.gov', 'browser_menu', 'web')
-        self.assertEqual(companion.OFFICE_RETURN, 'web_tools_menu')
-        with mock.patch.object(companion, 'handle_browser_menu', return_value='awake'):
-            companion.web_session = mock.Mock()
-            companion.web_session.menu.level = 'menu'
-            mode = companion.handle('escape', 'browser_menu')
-        self.assertEqual(mode, 'web_tools_menu')
-        self.assertEqual(self.said[-1], 'Web tools. Web browser (W), 1 of 5.')
-
-    def test_downloads_from_web_tools_goes_back_to_web_tools(self):
-        mode = companion.handle('web tools', 'awake')
-        companion.task_navigation().indices['web_tools_menu'] = 3
-        mode = self.key('Enter', mode)
-        self.assertEqual(mode, 'downloads')
-        mode = self.key('Escape', mode)
-        self.assertEqual(mode, 'web_tools_menu')
-        self.assertTrue(self.said[-1].startswith('Web tools. Downloads (D), 4 of 5.'), self.said[-1])
-
-    def test_close_browser_from_a_group_says_one_message(self):
-        # Close browser goes to the main menu and says so. Before, Favorite apps (and Web tools)
-        # then spoke over it, so "Browser window closed." was cut off.
-        for group in ('web_tools_menu', 'favorites_menu'):
-            companion.OFFICE_RETURN = group
-            companion.web_session = mock.Mock(snapshot={'url': 'https://example.com/'})
-            companion.web_session.backend.regular = False
-            del self.said[:]
-            self.assertEqual(companion.handle('close browser', 'web'), 'awake', group)
-            self.assertEqual(self.said, ['Browser window closed. ' + FIRST_ITEM], group)
-            self.assertFalse(companion.OFFICE_RETURN)
+        self.assertEqual(opened.call_count, 3)
 
     def test_the_web_browser_menu_does_not_promise_the_main_menu(self):
-        # Opened from Web tools or Favorite apps, Escape goes back there, not to the main menu.
         from browser_menu import BrowserMenu
         words = BrowserMenu(self.folder).start()
         self.assertNotIn('main menu', words.lower())
 
-    def test_going_to_media_ends_the_way_back_to_web_tools(self):
-        companion.OFFICE_RETURN = 'web_tools_menu'
-        companion.office_return('radio', 'web', 'media')
+    def test_close_browser_from_favorite_apps_says_one_message(self):
+        # Close browser goes to the main menu and says so; Favorite apps must not speak over it.
+        companion.OFFICE_RETURN = 'favorites_menu'
+        companion.web_session = mock.Mock(snapshot={'url': 'https://example.com/'})
+        companion.web_session.backend.regular = False
+        del self.said[:]
+        self.assertEqual(companion.handle('close browser', 'web'), 'awake')
+        self.assertEqual(len(self.said), 1, self.said)
+        self.assertTrue(self.said[0].startswith('Browser window closed. Main menu.'), self.said)
         self.assertFalse(companion.OFFICE_RETURN)
 
-    def test_web_tools_has_the_same_keys_as_the_other_groups(self):
-        import input_parity
-        self.assertEqual(input_parity.SCREEN_KEYS['web_tools_menu']['F1'], 'help with main menu')
-        self.assertEqual(input_parity.SCREEN_KEYS['web_tools_menu']['Ctrl+F12'], 'go to sleep')
-        self.assertEqual(companion.navigation_key('Alt+O', 'web_tools_menu'), 'open options')
-        self.assertEqual(companion.options_return_notice('web_tools_menu'), 'Back to Web tools.')
+    def test_shut_down_and_restart_ask_first_from_the_main_menu(self):
+        mode = companion.handle('@main_menu', 'awake', typed=True)
+        companion.MAIN_MENU_INDEX = companion.main_menu_index('restart computer')
+        self.assertEqual(self.key('Enter', mode), 'power_confirm')
+        self.assertIn('Restart the computer?', self.said[-1])
+        self.assertEqual(companion.handle('no', 'power_confirm'), 'awake')
+        self.assertEqual(self.said[-1], 'Canceled. Main menu. Restart the computer (R), 14 of 15.')
 
-    def test_a_misheard_word_keeps_you_in_web_tools(self):
-        self.assertEqual(companion.handle('purple elephant', 'web_tools_menu'), 'web_tools_menu')
-        self.assertIn('Web tools', self.said[-1])
+    def test_saved_favorite_apps_keep_contacts_and_calendar(self):
+        saved = {'favorite_address_manager': True, 'favorite_schedule_manager': False,
+                 'favorite_order': ['Schedule manager', 'Email', 'Address manager']}
+        renamed = task_navigation.renamed_favorites(dict(saved))
+        self.assertTrue(renamed['favorite_contacts'])
+        self.assertFalse(renamed['favorite_calendar'])
+        self.assertNotIn('favorite_address_manager', renamed)
+        self.assertEqual(renamed['favorite_order'], ['Calendar', 'Email', 'Contacts'])
+        self.assertEqual(task_navigation.favorite_order(renamed)[:3], ['Calendar', 'Email', 'Contacts'])
 
 
 class MainMenuArrivalTests(MenuLayoutCase):
@@ -138,7 +118,7 @@ class MainMenuArrivalTests(MenuLayoutCase):
     def test_after_arrival_down_goes_to_the_second_item_and_enter_opens_the_first(self):
         mode = companion.handle('@main_menu', 'awake', typed=True)
         self.key('Down', mode)
-        self.assertTrue(self.said[-1].startswith('Office tools (O), 2 of 10.'), self.said[-1])
+        self.assertTrue(self.said[-1].startswith('Word processor (W), 2 of 15.'), self.said[-1])
         companion.handle('@main_menu', mode, typed=True)
         with mock.patch.object(companion, 'FILE_MANAGER', None):
             self.assertEqual(self.key('Enter', mode), 'files')
@@ -147,13 +127,13 @@ class MainMenuArrivalTests(MenuLayoutCase):
         # Check for updates says its answer and stays on the main menu. Down went back to
         # File manager before, because choosing an item forgot where you were.
         mode = companion.handle('@main_menu', 'awake', typed=True)
-        for _ in range(6):
+        for _ in range(10):
             mode = self.key('Down', mode)
-        self.assertTrue(self.said[-1].startswith('Check for updates (C), 7 of 10.'), self.said[-1])
+        self.assertTrue(self.said[-1].startswith('Check for updates (C), 11 of 15.'), self.said[-1])
         with mock.patch.object(companion, 'UPDATES', None):
             self.assertEqual(self.key('Enter', mode), 'awake')
         self.key('Down', mode)
-        self.assertTrue(self.said[-1].startswith('Help (H), 8 of 10.'), self.said[-1])
+        self.assertTrue(self.said[-1].startswith('Help (H), 12 of 15.'), self.said[-1])
 
     def test_saying_main_menu_from_an_app_says_only_the_first_item(self):
         mode = companion.handle('word processor', 'awake')
@@ -165,20 +145,25 @@ class MainMenuArrivalTests(MenuLayoutCase):
         companion.announce_main_menu()
         self.assertEqual(self.said[-1], 'Help closed. ' + FIRST_ITEM)
 
-    def test_escape_from_a_group_lands_on_that_group(self):
-        for words, opened, item in (('office tools', 'office_menu', 'Office tools (O), 2 of 10.'),
-                                    ('organizer', 'organizer_menu', 'Organizer (O), 3 of 10.'),
-                                    ('web tools', 'web_tools_menu', 'Web tools (W), 4 of 10.'),
-                                    ('media menu', 'media_menu', 'Media (M), 5 of 10.'),
-                                    ('shut down or restart', 'power_menu', 'Shut down or restart (S), 9 of 10.')):
-            mode = companion.handle(words, 'awake')
-            self.assertEqual(mode, opened)
-            self.assertEqual(self.key('Escape', mode), 'awake', opened)
-            self.assertEqual(self.said[-1], 'Main menu. ' + item, opened)
-            self.assertEqual(companion.MAIN_MENU_CHOICES[companion.MAIN_MENU_INDEX][0], item.split(' (')[0])
+    def test_escape_lands_on_the_item_you_left_from(self):
+        # As on a BrailleSense: Enter on Media and Entertainment, then Escape, is back on it.
+        mode = companion.handle('@main_menu', 'awake', typed=True)
+        companion.MAIN_MENU_INDEX = companion.main_menu_index('media menu')
+        mode = self.key('Enter', mode)
+        self.assertEqual(mode, 'media_menu')
+        self.assertEqual(self.key('Escape', mode), 'awake')
+        self.assertEqual(self.said[-1], 'Main menu. Media and Entertainment (M), 9 of 15.')
 
-    def test_main_menu_from_a_group_goes_to_the_first_item(self):
-        mode = companion.handle('office tools', 'awake')
+    def test_escape_from_an_app_opened_by_name_lands_on_that_app(self):
+        # Word processor opened from the main menu, then "Email" said there: Escape is on Email.
+        mode = companion.handle('word processor', 'awake')
+        companion.MAIN_MENU_LEFT = (1, 'word processor')
+        companion.office_return('media menu', mode, 'media_menu')
+        self.assertEqual(companion.main_menu_parent('escape', 'mailbox'), companion.main_menu_index('email'))
+        self.assertEqual(companion.main_menu_parent('escape', 'word_processor'), 1)
+
+    def test_main_menu_from_an_app_goes_to_the_first_item(self):
+        mode = companion.handle('media menu', 'awake')
         self.assertEqual(companion.handle('main menu', mode), 'awake')
         self.assertEqual(self.said[-1], FIRST_ITEM)
 
@@ -334,9 +319,7 @@ class MenuArrivalStyleTests(MenuLayoutCase):
     def test_list_menus_open_with_their_name_and_first_item(self):
         import re
         nav = companion.task_navigation()
-        for words, mode, title in (('office tools', 'office_menu', 'Office tools'), ('organizer', 'organizer_menu', 'Organizer'),
-                                   ('web tools', 'web_tools_menu', 'Web tools'), ('media menu', 'media_menu', 'Media menu'),
-                                   ('shut down or restart', 'power_menu', 'Shut down or restart'),
+        for words, mode, title in (('media menu', 'media_menu', 'Media and Entertainment menu'),
                                    ('word processor', 'word_processor', 'Word processor menu'),
                                    ('notepad', 'notepad_menu', 'Notepad menu'), ('favorite apps', 'favorites_menu', 'Favorite apps')):
             self.assertEqual(companion.handle(words, 'awake'), mode, words)

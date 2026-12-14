@@ -13,12 +13,12 @@ class AccessibilityFixTests(unittest.TestCase):
     def test_latest_keyboard_announcement_replaces_backlog(self):
         speech=KeyboardSpeech.__new__(KeyboardSpeech);speech.queue=queue.Queue();speech.narration_interrupt=threading.Event()
         speech.queue.put('old selection');speech.speak('latest selection')
-        self.assertEqual(list(speech.queue.queue),[('interrupt',),'latest selection']);self.assertTrue(speech.narration_interrupt.is_set())
+        self.assertEqual([item[0] if isinstance(item,tuple) else item for item in speech.queue.queue],['interrupt','latest selection']);self.assertTrue(speech.narration_interrupt.is_set())
         speech.narration_interrupt.clear();speech.interrupt(notify=False);self.assertFalse(speech.narration_interrupt.is_set())
     def test_keyboard_interrupts_before_selection_and_home_end(self):
         events=[]
         with patch.object(app,'interrupt_speech',side_effect=lambda:events.append('stop')),patch.object(app,'speak',side_effect=lambda s:events.append(s)),patch.object(app,'account_setup',False),patch.object(app,'VOICE_PICK_INDEX',None),patch.object(app,'SYNTH_PICK_INDEX',None),patch.object(app,'MAIN_MENU_INDEX',None):
-            app.navigation_key('Letter:e','awake');self.assertEqual(events,['stop','Exit Voice Companion (E), 10 of 10.'])
+            app.navigation_key('Letter:e','awake');self.assertEqual(events,['stop','Email (E), 4 of 15.'])
             app.navigation_key('End','awake');self.assertEqual(app.MAIN_MENU_INDEX,len(app.MAIN_MENU_CHOICES)-1)
             app.navigation_key('Home','awake');self.assertEqual(app.MAIN_MENU_INDEX,0)
     def test_confirmation_y_n_and_control(self):

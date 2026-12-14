@@ -30,10 +30,10 @@ class KeyboardOnlyStartupTests(CompanionTestCase):
             return companion.resume_from_sleep()
         return companion.handle_keyboard(request, mode)
 
-    def office(self):
-        # File manager is first on the main menu; Office tools is second (November 6, 2026).
+    def media(self):
+        # Media and Entertainment, the one group left on the main menu (December 13, 2026).
         mode = self.key('Home', 'awake')
-        mode = self.key('Down', mode)
+        mode = self.key('Letter:m', mode)
         return self.key('Enter', mode)
 
     def no_account(self):
@@ -41,53 +41,51 @@ class KeyboardOnlyStartupTests(CompanionTestCase):
         return mock.patch.object(companion, 'connected_accounts', return_value=[])
 
     # F1 opens Help for the screen, as on every other screen (guide 1.4).
-    def test_f1_opens_help_in_office_tools_and_power_menu(self):
-        for opened in ('office tools', 'organizer', 'shut down or restart'):
-            mode = companion.handle(opened, 'awake')
-            self.assertEqual(self.key('Double:F1', mode), 'help', opened)
-            self.assertIn('Use the main menu', self.said[-1])
-            companion.help_session = None
+    def test_f1_opens_help_in_media_and_entertainment(self):
+        mode = self.media()
+        self.assertEqual(mode, 'media_menu')
+        self.assertEqual(self.key('F1', mode), 'help')
+        companion.help_session = None
 
     # Alt+O opens Options on every screen (guide 1.4).
-    def test_alt_o_opens_options_from_the_main_menu_groups(self):
+    def test_alt_o_opens_options_from_the_main_menu_and_media(self):
         with mock.patch('app_settings.open_settings', lambda m, mode, category=None: 'settings'):
-            for opened, expected in (('office tools', 'office_menu'), ('shut down or restart', 'power_menu'),
-                                     ('media menu', 'media_menu')):
+            for opened, expected in (('media menu', 'media_menu'),):
                 mode = companion.handle(opened, 'awake')
                 self.assertEqual(self.key('Alt+O', mode), 'settings', opened)
                 self.assertEqual(companion.SETTINGS_RETURN_MODE, expected)
-                companion.OFFICE_RETURN = False
 
-    # Escape on "Restart the computer?" goes back to Shut down or restart, on the same item.
-    def test_canceling_a_power_choice_goes_back_one_level(self):
-        mode = companion.handle('shut down or restart', 'awake')
-        mode = self.key('Down', mode)
+    # Escape on "Restart the computer?" goes back to the main menu, on the same item.
+    def test_canceling_a_power_choice_goes_back_to_its_item(self):
+        mode = self.key('Home', 'awake')
+        mode = self.key('Letter:r', mode)
+        self.assertTrue(self.said[-1].startswith('Restart the computer (R)'), self.said[-1])
         mode = self.key('Enter', mode)
         self.assertEqual(mode, 'power_confirm')
         mode = self.key('Escape', mode)
-        self.assertEqual(mode, 'power_menu')
-        self.assertEqual(self.said[-1], 'Canceled. Shut down or restart. Restart the computer (R), 2 of 2.')
-        # Main menu at the question still goes to the main menu.
+        self.assertEqual(mode, 'awake')
+        self.assertEqual(self.said[-1], 'Canceled. Main menu. Restart the computer (R), 14 of 15.')
+        # Main menu at the question still goes to the first item.
         mode = self.key('Enter', mode)
         self.assertEqual(companion.handle('main menu', mode), 'awake')
-        self.assertEqual(self.said[-1], 'Canceled. ' + companion.MAIN_MENU_PROMPT)   # only the first item (November 10, 2026)
+        self.assertEqual(self.said[-1], 'Canceled. ' + companion.MAIN_MENU_PROMPT)
 
     def test_power_choice_from_the_main_menu_by_voice_still_cancels_to_the_main_menu(self):
         mode = companion.handle('restart computer', 'awake')
         self.assertEqual(self.key('Escape', mode), 'awake')
         self.assertEqual(self.said[-1], 'Canceled. ' + companion.MAIN_MENU_PROMPT)
 
-    # Email with no account from Office tools: the account question is the last thing said.
+    # Email with no account from the main menu: the account question is the last thing said.
     def test_email_with_no_account_question_is_not_cut_off_by_main_menu(self):
         with self.no_account():
-            mode = self.office()
-            mode = self.key('Down', mode)                    # Notepad
-            mode = self.key('Down', mode)                    # Email
+            mode = self.key('Home', 'awake')
+            mode = self.key('Letter:e', mode)                # Email
             mode = self.key('Enter', mode)
         self.assertTrue(companion.account_setup)
         self.assertFalse(any(text.startswith('Main menu') for text in self.said[-1:]), self.said[-2:])
         self.assertIn('Which email account type?', self.said[-1])
-        self.assertEqual(self.key('Escape', mode), 'office_menu')
+        self.assertEqual(self.key('Escape', mode), 'awake')
+        self.assertTrue(self.said[-1].endswith('Main menu. Email (E), 4 of 15.'), self.said[-1])
 
     # Main menu, F1 or Help must not leave the account question running behind them.
     def test_main_menu_ends_the_account_question(self):
@@ -99,9 +97,9 @@ class KeyboardOnlyStartupTests(CompanionTestCase):
             self.assertEqual(mode, 'awake', leave)
             self.assertFalse(companion.account_setup, leave)
             self.assertTrue(self.said[-1].startswith('Account setup canceled.'), self.said[-1])
-            self.assertTrue(self.said[-1].endswith('Main menu. File manager (F), 1 of 10.'), self.said[-1])
+            self.assertTrue(self.said[-1].endswith('Main menu. File manager (F), 1 of 15.'), self.said[-1])
             self.key('Down', mode)   # The main menu starts on its first item (November 10, 2026).
-            self.assertEqual(self.said[-1], 'Office tools (O), 2 of 10.')
+            self.assertEqual(self.said[-1], 'Word processor (W), 2 of 15.')
 
     def test_f1_at_the_account_question_says_the_question_again(self):
         # F1 says it again; F1 once is the main menu.
@@ -153,28 +151,27 @@ class KeyboardOnlyStartupTests(CompanionTestCase):
                                         'Escape cancels.')
         self.assertTrue(companion.account_setup)
 
-    # Options or Help opened from Office tools, then the main menu: Down moves on the main menu.
-    def test_main_menu_keys_stay_on_the_main_menu_after_options_or_help_from_office_tools(self):
+    # Options or Help opened from Media and Entertainment, then the main menu: Down moves on the main menu.
+    def test_main_menu_keys_stay_on_the_main_menu_after_options_or_help_from_media(self):
         for detour in ('options', 'help'):
-            mode = self.office()
+            mode = self.media()
             with mock.patch('app_settings.open_settings', lambda m, mode, category=None: 'settings'):
                 companion.handle(detour, mode)
             if detour == 'help':
                 mode = self.key('Escape', 'help')          # Topic list: Escape closes Help.
-                self.assertEqual(mode, 'office_menu')
+                self.assertEqual(mode, 'media_menu')
             else:
-                mode = 'office_menu'                       # Options closed (poll_settings).
+                mode = 'media_menu'                        # Options closed (poll_settings).
             mode = self.key('Escape', mode)
             self.assertEqual(mode, 'awake', detour)
-            self.assertEqual(self.said[-1], 'Main menu. Office tools (O), 2 of 10.')   # Escape lands on its group
+            self.assertEqual(self.said[-1], 'Main menu. Media and Entertainment (M), 9 of 15.')
             mode = self.key('Down', mode)
             self.assertEqual(mode, 'awake', detour)
-            self.assertEqual(self.said[-1], 'Organizer (O), 3 of 10.')
+            self.assertEqual(self.said[-1], 'Options (O), 10 of 15.')
             # An app opened from the main menu by name goes back to the main menu.
             mode = companion.handle('notepad', mode)
             self.assertEqual(self.key('Escape', mode), 'awake', detour)
             companion.help_session = None
-
 
 if __name__ == '__main__':
     unittest.main()

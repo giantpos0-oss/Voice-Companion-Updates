@@ -39,9 +39,9 @@ class MarkTests(unittest.TestCase):
         self.assertEqual(spoken(built, False), 'A')
 
     def test_instead_words_replace_the_hint_when_off(self):
-        message = 'Address manager.' + hint(' Say next contact.', instead=' I did not understand that.')
-        self.assertEqual(spoken(message, True), 'Address manager. Say next contact.')
-        self.assertEqual(spoken(message, False), 'Address manager. I did not understand that.')
+        message = 'Contacts.' + hint(' Say next contact.', instead=' I did not understand that.')
+        self.assertEqual(spoken(message, True), 'Contacts. Say next contact.')
+        self.assertEqual(spoken(message, False), 'Contacts. I did not understand that.')
 
     def test_plain_text_is_never_touched_even_when_it_looks_like_a_hint(self):
         # Read text (an email, a document, the guide) is plain: it is never shortened.
@@ -212,7 +212,7 @@ class RealMessageTests(unittest.TestCase):
         # The main menu says where you are and its first item, with no hint to drop (0.2.211;
         # "Main menu." came back on December 13, 2026, with Escape as the way back).
         item = companion.main_menu_item(0)
-        self.assertEqual(item, 'File manager (F), 1 of 10.')
+        self.assertEqual(item, 'File manager (F), 1 of 15.')
         for level in ('high', 'medium', 'low'):
             for on in (True, False):
                 self.assertEqual(spoken(prompt_text(companion.MAIN_MENU_PROMPT, level), on), 'Main menu. ' + item)
@@ -226,7 +226,7 @@ class RealMessageTests(unittest.TestCase):
         with mock.patch.object(companion, 'speak', side_effect=said.append), \
                 mock.patch.object(companion, 'VERBOSITY', 'high'), mock.patch.object(companion, 'MAIN_MENU_LEAD', 'Options closed.'):
             companion.announce_main_menu()
-        self.assertEqual(spoken(said[-1], False), 'Options closed. Main menu. File manager (F), 1 of 10.')
+        self.assertEqual(spoken(said[-1], False), 'Options closed. Main menu. File manager (F), 1 of 15.')
 
     def test_windows_brought_to_the_front(self):
         import own_chrome_window, window_hiding
@@ -494,9 +494,9 @@ class ContactsHintTests(CompanionHarness):
         app = companion
         app.handle('zebra quantum lantern', mode)
         self.assertEqual(spoken(self.speech.call_args.args[0], True),
-                         'Address manager. Say next contact, find and a name, email contact, add contact, edit contact, '
+                         'Contacts. Say next contact, find and a name, email contact, add contact, edit contact, '
                          'or delete contact. Press F1 for help, or Escape for the main menu.')
-        self.assertEqual(spoken(self.speech.call_args.args[0], False), 'Address manager. I did not understand that.')
+        self.assertEqual(spoken(self.speech.call_args.args[0], False), 'Contacts. I did not understand that.')
 
 
 class CalendarHintTests(CalendarHarness):
@@ -514,7 +514,7 @@ class CalendarHintTests(CalendarHarness):
     def test_unknown_words(self):
         mode = self.open()
         companion.handle('zebra quantum lantern', mode)
-        self.assertEqual(spoken(self.speech.call_args.args[0], False), 'Schedule manager. I did not understand that.')
+        self.assertEqual(spoken(self.speech.call_args.args[0], False), 'Calendar. I did not understand that.')
 
 
 if __name__ == '__main__':

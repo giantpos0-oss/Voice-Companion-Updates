@@ -15,8 +15,8 @@ modes = sys.argv[1:] or None
 sys.argv = ['companion']
 MODES = ('awake sleep exit exit_confirm settings help search files file_reader document document_name document_save document_menu '
          'document_replace note email_draft draft_leave mailbox attachments contacts calendar downloads web browser_menu youtube media '
-         'local_media podcast tutorial chrome_setup ai_assistant update_offer update_download task_input power_menu power_confirm '
-         'favorites_menu media_menu notepad_menu office_menu organizer_menu reader_menu reader_recent recent_documents web_tools_menu word_processor').split()
+         'local_media podcast tutorial chrome_setup ai_assistant update_offer update_download task_input power_confirm '
+         'favorites_menu media_menu notepad_menu reader_menu reader_recent recent_documents word_processor').split()
 letters = [chr(c) for c in range(65, 91)]
 KEYS = (['Up','Down','Left','Right','Home','End','PageUp','PageDown','Enter','Escape','Tab','Shift+Tab','Delete','Backspace','Space',
          'Ctrl+Home','Ctrl+End','Ctrl+Up','Ctrl+Down','Ctrl+Left','Ctrl+Right','Ctrl+Enter','Shift+Enter','Shift+Up','Shift+Down',

@@ -249,7 +249,7 @@ class LessonTests(unittest.TestCase):
     def test_spoken_steps_on_the_main_menu_are_understood_there(self):
         """Every phrase a main menu step accepts works on the real main menu."""
         phrases = {p for c in self.courses for l in c.lessons for s in l.steps if s.screen == 'awake' for p in s.phrases}
-        self.assertIn('office tools', phrases)
+        self.assertIn('media menu', phrases)
         for phrase in sorted(phrases):
             with self.subTest(phrase=phrase):
                 said = []

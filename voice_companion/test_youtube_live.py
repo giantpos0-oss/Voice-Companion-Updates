@@ -250,7 +250,7 @@ class ScreenTests(LiveYouTube):
         self.assertEqual(self.press('Escape'), 'youtube')
         self.assertEqual(self.last(), 'YouTube menu. Home (H), 2 of 9.')
         self.assertEqual(self.press('Escape'), 'media_menu')
-        self.assertEqual(self.last(), 'Media menu. YouTube (Y), 4 of 4.')
+        self.assertEqual(self.last(), 'Media and Entertainment menu. YouTube (Y), 4 of 4.')
         self.assertEqual(self.press('Enter', 'media_menu'), 'youtube')
         self.assertEqual(self.last(), 'YouTube menu. Home (H), 2 of 9.')
         # Signed out, the last item signs in.
