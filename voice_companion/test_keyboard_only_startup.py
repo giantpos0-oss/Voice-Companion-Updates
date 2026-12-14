@@ -1,6 +1,6 @@
 """Keyboard-only sweep of the main menu, Office tools and Shut down or restart (November 6, 2026).
 
-A user who never speaks: F1 twice (help), F1 (main menu) and Alt+O must work in the new submenus, Escape on a question goes
+A user who never speaks: F1 (help), F1 (main menu) and Alt+O must work in the new submenus, Escape on a question goes
 back one level, the account type question must not be cut off or left behind, and the way back
 to Office tools must never send you there from the main menu by surprise."""
 import unittest
@@ -40,7 +40,7 @@ class KeyboardOnlyStartupTests(CompanionTestCase):
         store = mock.Mock(); store.accounts.return_value = []; store.selected.return_value = None
         return mock.patch.object(companion, 'connected_accounts', return_value=[])
 
-    # F1 twice opens Help for the screen, as on every other screen (guide 1.4).
+    # F1 opens Help for the screen, as on every other screen (guide 1.4).
     def test_f1_opens_help_in_office_tools_and_power_menu(self):
         for opened in ('office tools', 'organizer', 'shut down or restart'):
             mode = companion.handle(opened, 'awake')
@@ -50,7 +50,7 @@ class KeyboardOnlyStartupTests(CompanionTestCase):
 
     # Alt+O opens Options on every screen (guide 1.4).
     def test_alt_o_opens_options_from_the_main_menu_groups(self):
-        with mock.patch('app_settings.open_settings', lambda m, mode: 'settings'):
+        with mock.patch('app_settings.open_settings', lambda m, mode, category=None: 'settings'):
             for opened, expected in (('office tools', 'office_menu'), ('shut down or restart', 'power_menu'),
                                      ('media menu', 'media_menu')):
                 mode = companion.handle(opened, 'awake')
@@ -91,19 +91,20 @@ class KeyboardOnlyStartupTests(CompanionTestCase):
 
     # Main menu, F1 or Help must not leave the account question running behind them.
     def test_main_menu_ends_the_account_question(self):
-        for leave in ('F1', 'main menu'):
+        for leave in ('Escape', 'main menu'):
             with self.no_account():
                 mode = companion.handle('email', 'awake')
             self.assertTrue(companion.account_setup)
-            mode = self.key(leave, mode) if leave == 'F1' else companion.handle(leave, mode)
+            mode = self.key(leave, mode) if leave == 'Escape' else companion.handle(leave, mode)
             self.assertEqual(mode, 'awake', leave)
             self.assertFalse(companion.account_setup, leave)
-            self.assertEqual(self.said[-1], 'Account setup canceled. File manager (F), 1 of 10.')
+            self.assertTrue(self.said[-1].startswith('Account setup canceled.'), self.said[-1])
+            self.assertTrue(self.said[-1].endswith('Main menu. File manager (F), 1 of 10.'), self.said[-1])
             self.key('Down', mode)   # The main menu starts on its first item (November 10, 2026).
             self.assertEqual(self.said[-1], 'Office tools (O), 2 of 10.')
 
     def test_f1_at_the_account_question_says_the_question_again(self):
-        # F1 twice quickly says it again; F1 once is the main menu.
+        # F1 says it again; F1 once is the main menu.
         with self.no_account():
             mode = companion.handle('email', 'awake')
         self.assertEqual(self.key('Double:F1', mode), 'awake')
@@ -156,7 +157,7 @@ class KeyboardOnlyStartupTests(CompanionTestCase):
     def test_main_menu_keys_stay_on_the_main_menu_after_options_or_help_from_office_tools(self):
         for detour in ('options', 'help'):
             mode = self.office()
-            with mock.patch('app_settings.open_settings', lambda m, mode: 'settings'):
+            with mock.patch('app_settings.open_settings', lambda m, mode, category=None: 'settings'):
                 companion.handle(detour, mode)
             if detour == 'help':
                 mode = self.key('Escape', 'help')          # Topic list: Escape closes Help.
@@ -165,7 +166,7 @@ class KeyboardOnlyStartupTests(CompanionTestCase):
                 mode = 'office_menu'                       # Options closed (poll_settings).
             mode = self.key('Escape', mode)
             self.assertEqual(mode, 'awake', detour)
-            self.assertEqual(self.said[-1], 'Office tools (O), 2 of 10.')   # Escape lands on its group
+            self.assertEqual(self.said[-1], 'Main menu. Office tools (O), 2 of 10.')   # Escape lands on its group
             mode = self.key('Down', mode)
             self.assertEqual(mode, 'awake', detour)
             self.assertEqual(self.said[-1], 'Organizer (O), 3 of 10.')

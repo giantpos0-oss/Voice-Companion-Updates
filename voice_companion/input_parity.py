@@ -117,6 +117,11 @@ SCREEN_KEYS['help']['Ctrl+Shift+Q'] = 'ask a question'
 # Pictures: a key for each choice too, in File manager and the attachment list.
 for _mode in ('files', 'attachments'):
     SCREEN_KEYS[_mode].update({'Ctrl+Shift+D': 'describe the image', 'Ctrl+Shift+K': 'ask about the image'})
+# F1 is help for the screen you are on, on every screen (Will, December 13, 2026): these screens
+# had none. Help itself opens its chapter on using Help.
+for _mode, _help in (('document_menu', 'help with documents'), ('search', 'help with web'),
+                     ('help', 'help with using help')):
+    SCREEN_KEYS.setdefault(_mode, {}).setdefault('F1', _help)
 SCREEN_KEYS['ai_assistant'] = {'F1': 'help with ai assistant', 'Ctrl+Enter': 'keep all corrections',
                                'Delete': 'skip this correction', 'Ctrl+C': 'copy the answer',
                                'Ctrl+R': 'read it again', 'Ctrl+F12': 'go to sleep'}

@@ -456,8 +456,10 @@ def task_menu_lesson(app, mode, title, key, name, intro):
     for label, item_key, command in nav_items:
         keys = (key_id(item_key),) if item_key and key_id(item_key) else ()
         if command == 'main menu':
-            # Main menu and F1 are the app's own, on every screen.
-            steps.append(Step('Choose ' + label + '. Press F1, or say main menu.', keys=('F1',), phrases=('main menu',),
+            # Main menu is the app's own, on every screen. Saying it here would stop the tutorial,
+            # so this step takes the words itself. F1 opened it until December 13, 2026; F1 is
+            # help now, and Escape goes back one screen at a time.
+            steps.append(Step('Choose ' + label + '. Say main menu.', phrases=('main menu',),
                               reply=app.MAIN_MENU_PROMPT, screen=mode, command='main menu'))
         elif keys and mode == 'local_media' and keys[0] in ('Space', 'Left', 'Right', 'Up', 'Down', 'Home'):
             # With the menu open, the arrows move in it; with it closed, they control the file.
@@ -553,10 +555,10 @@ def build(app):
                'Some main menu items are groups of apps. They work like the main menu.', group_steps),
     ]
     everywhere = [
-        Step('Press F1. On every screen, F1 goes to the main menu.', keys=('F1',), reply=app.MAIN_MENU_PROMPT,
-             screen='awake', command='@main_menu'),
-        Step('Press F1 twice quickly. That opens help for the screen you are on.', keys=('Double:F1',),
+        Step('Press F1. On every screen, F1 opens help for the screen you are on.', keys=('F1',),
              reply='On the main menu, that opens the user guide.', screen='awake', command='help'),
+        Step('Press Escape. Escape goes back one screen. Press it until you hear Main menu.', keys=('Escape',),
+             reply=app.MAIN_MENU_PROMPT, screen='awake'),
         Step('Press Control. It stops speech at once.', keys=('Control',), reply='Speech stops.', screen='awake'),
         Step('Press Alt+T. That is the command box, for typing a command.', keys=('Alt+T',),
              reply='Now type the words what time is it, and press Enter.', screen='awake'),
@@ -576,7 +578,7 @@ def build(app):
              command='go to sleep'),
         Step('Press F9. It turns the microphone fully off or on.', keys=('F9',),
              reply='Here, the microphone stays as it is.', screen='awake'),
-        Step('Say main menu. It works on every screen, like F1.', phrases=('main menu', 'back to main menu'),
+        Step('Say main menu. It works on every screen, and goes straight there.', phrases=('main menu', 'back to main menu'),
              reply=app.MAIN_MENU_PROMPT, screen='awake'),
     ]
     basics.append(Lesson('everywhere', 'Keys that work everywhere',
@@ -662,7 +664,7 @@ def build(app):
              screen='document_name'),
         Step('Say confirm, or press Enter.', keys=('Enter',), phrases=('confirm',),
              reply=lambda s, v: 'New document, ' + (s['name'].value or 'Untitled') + '. Speak or type to write. '
-                                'For help, say help with documents, or press F1 twice.',
+                                'For help, say help with documents, or press F1.',
              screen='document_name', command='confirm'),
     ]
     from task_navigation import DOCUMENT_ACTIONS
@@ -1092,12 +1094,15 @@ def build(app):
         Step('Press Down Arrow to hear the next category.', sim='cats', goal=index_goal('cats', 1),
              how='Press the Down Arrow key once.', screen='settings', replay=(('key', 'Down'),)),
         Step('Press Enter to open that category.', keys=('Enter',),
-             reply=lambda s, v: s['cats'].items[s['cats'].index][0] + ' dialog. Here, no setting changes.', screen='settings'),
-        Step('Press Tab to reach a control. In a choice, the arrows change it. On a checkbox, Space changes it.',
-             keys=('Tab',), reply='Each control says its name and its value.', screen='settings'),
-        Step('Press Escape to close Options without saving. Choose OK to save.', keys=('Escape',),
-             reply='Options closed. ' + app.options_return_notice('awake') + ' Pressing Enter in a setting, or '
-                   'choosing OK, saves instead.', screen='settings', command='cancel settings'),
+             reply=lambda s, v: s['cats'].items[s['cats'].index][0] + '. You hear its first option and its value. '
+                                'Here, no setting changes.', screen='settings'),
+        Step('Press Enter to open an option. You hear its values.', keys=('Enter',),
+             reply='Up Arrow and Down Arrow choose a value. Enter saves it at once. There is no OK button.',
+             screen='settings'),
+        Step('Press Escape to go back one level without a change.', keys=('Escape',),
+             reply='Escape goes back one level. Nothing changed.', screen='settings'),
+        Step('Press Escape until Options closes. Every value you chose with Enter is already saved.', keys=('Escape',),
+             reply='Options closed. ' + app.options_return_notice('awake'), screen='settings', command='cancel settings'),
     ]
     from settings_model import FAVORITES_CATEGORY
     from tutorial_sims import FavoritesSim
@@ -1107,14 +1112,16 @@ def build(app):
         Step('Press End to reach the last category, ' + FAVORITES_CATEGORY + '.', sim='cats',
              goal=index_goal('cats', CATEGORIES.index(FAVORITES_CATEGORY)), how='Press the End key.', screen='settings',
              replay=(('key', 'End'),)),
-        Step('Press Tab to reach the list of apps.', keys=('Tab',), reply=lambda s, v: s['apps'].list.label(),
+        Step('Press Enter to open ' + FAVORITES_CATEGORY + '. Its option is the list of apps.', keys=('Enter',),
+             reply='Apps, 1 of 1.', screen='settings'),
+        Step('Press Enter to open the list of apps.', keys=('Enter',), reply=lambda s, v: s['apps'].list.label(),
              screen='settings'),
         act('Press Space to select the app you are on.', 'apps', keys=('Space',), phrases=('select',)),
         act('Press Down Arrow to move to the next app.', 'apps', keys=('Down',), phrases=('next app',)),
         act('Press Space to select it too.', 'apps', keys=('Space',), phrases=('select',)),
         act('Favorite apps lists them in this order. Control+Up and Control+Down move it. Press Control+Up to move this '
             'app up.', 'apps', keys=('Ctrl+Up',), phrases=('move up',)),
-        Step('Press Escape to close Options. Here, nothing is saved. In the real app, Enter or OK saves your list.',
+        Step('Press Escape to close Options. Here, nothing is saved. In the real app, each change is saved at once.',
              keys=('Escape',), reply='Options closed. ' + app.options_return_notice('awake'), screen='settings',
              command='cancel settings'),
     ]

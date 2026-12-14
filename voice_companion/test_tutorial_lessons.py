@@ -199,10 +199,9 @@ class LessonTests(unittest.TestCase):
                         continue
                     for key in step.keys:
                         with self.subTest(step=step.say, key=key):
-                            if key == 'F1':
-                                self.assertIn(step.command, ('@main_menu', 'main menu'))   # F1 is the main menu everywhere
-                                checked += 1
-                            elif key.startswith('Double:') and step.screen in SCREEN_KEYS and key[7:] in SCREEN_KEYS[step.screen]:
+                            # F1 is help for the screen you are on (December 13, 2026), so it is checked
+                            # like any key of that screen below; it went to the main menu before.
+                            if key.startswith('Double:') and step.screen in SCREEN_KEYS and key[7:] in SCREEN_KEYS[step.screen]:
                                 self.assertEqual(screen_command(key[7:], step.screen), step.command)
                                 checked += 1
                             elif step.screen in SCREEN_KEYS and key in SCREEN_KEYS[step.screen]:

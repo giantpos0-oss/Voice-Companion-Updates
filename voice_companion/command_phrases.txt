@@ -64,6 +64,7 @@ cancel this forward
 cancel this message
 cancel this reply
 cancel update
+categories
 cc
 change account
 change address
@@ -226,6 +227,7 @@ google
 help
 help for
 help with
+help with options
 high
 history
 how many emails
@@ -643,6 +645,7 @@ web key
 web search
 what
 what browser am i using
+what can i say
 what do i do
 what documents do i have
 what email account

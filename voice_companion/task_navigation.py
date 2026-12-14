@@ -43,7 +43,7 @@ DOCUMENT_ACTIONS = {
                           ('Clearer', '', 'make it clearer'), ('Shorter', '', 'make it shorter'),
                           ('Summarise', '', 'summarise this document'), ('Simplify', '', 'simplify this document')],
     'Tools and help': [('Run any document voice command', 'Alt+T', '{value}'),
-                      ('Document help', 'Double:F1', 'help with documents'), ('Word processor options', 'Alt+O', '@options')],
+                      ('Document help', 'F1', 'help with documents'), ('Word processor options', 'Alt+O', '@options')],
 }
 DOCUMENT_ACTIONS['Table'] = [(label, '', command) for label, command in (
     ('Read table','read table'),('Read cell','read cell'),('Next cell','next cell'),('Previous cell','previous cell'),
@@ -71,8 +71,7 @@ DOCUMENT_ACTIONS['Table']=[(name,TABLE_KEYS.get(command,''),command) for name,_,
 SHORTCUTS = {key: command for items in DOCUMENT_ACTIONS.values() for _, key, command in items if key and key not in ('Enter', 'Alt+T','Tab','Shift+Tab','F12')}
 # Control+Shift+S, the Save As key before F12, still works.
 SHORTCUTS['Ctrl+Shift+S'] = 'save as'
-# The menu shows help as F1 twice; the window sends it as F1 to the screen (see f1_key.py).
-SHORTCUTS['F1'] = SHORTCUTS.pop('Double:F1')
+# Help is F1 in the menu and on the screen: one press, at once (December 13, 2026).
 SHORTCUTS.update({'Ctrl+Alt+'+str(level):'heading '+str(level) for level in range(1,7)})
 SHORTCUTS.update({'CapsLock+F':'what formatting','CapsLock+Shift+Down':'what is selected','CapsLock+Down':'say all','Insert+Down':'say all',
                  'Insert+Up':'read current line','CapsLock+Up':'read current line',
@@ -290,14 +289,14 @@ class TaskNavigation:
         if mode == 'reader_menu':
             # Document reader is an app of its own (Will, October 2026).
             return [('Open a document', 'Ctrl+O', '@reader_open'), ('Recent documents', 'Ctrl+R', '@reader_recent'),
-                    ('Options', 'Alt+O', '@options:Document reader'), ('Help', 'Double:F1', 'help with document reader'),
-                    ('Main menu', 'F1', 'main menu')]
+                    ('Options', 'Alt+O', '@options:Document reader'), ('Help', 'F1', 'help with document reader'),
+                    ('Main menu', '', 'main menu')]
         if mode == 'reader_recent':
             return [(Path(p).name, '', '@reader_file:'+p) for p in self.reader_recent]
         if mode == 'notepad_menu':
             # Opening Notepad lands here first (Will, October 2026).
             return [('Create a note', 'Ctrl+N', 'write a note'), ('Open a note', 'Ctrl+O', 'list notes'),
-                    ('Options', 'Alt+O', '@options:Notepad'), ('Main menu', 'F1', 'main menu')]
+                    ('Options', 'Alt+O', '@options:Notepad'), ('Main menu', '', 'main menu')]
         if mode == 'office_menu':
             # Office tools on the main menu (Will, November 5 and 6, 2026).
             return list(OFFICE_TOOLS)
@@ -531,9 +530,7 @@ class TaskNavigation:
             return self.enter('document_menu', self.group+' menu')
         if command == '@options':
             m.SETTINGS_RETURN_MODE = mode
-            result = m.open_settings(mode)
-            if result == 'settings': m.SETTINGS_PANEL.command('Word processor')
-            return result
+            return m.open_settings(mode, 'Word processor')
         if command == '@player_menu':
             return self.enter('local_media', 'Media player menu')
         if command == '@player_close':

@@ -63,8 +63,8 @@ class OfficeToolsMenuTests(CompanionTestCase):
 
     def test_escape_from_office_tools_goes_to_the_main_menu(self):
         self.assertEqual(self.key('Escape', self.open_office()), 'awake')
-        # Only the item, on Office tools itself (Will, November 10, 2026).
-        self.assertEqual(self.said[-1], 'Office tools (O), 2 of 10.')
+        # Where you are, then the item: Office tools itself (Will, November 10 and December 13, 2026).
+        self.assertEqual(self.said[-1], 'Main menu. Office tools (O), 2 of 10.')
 
     def test_leaving_an_app_goes_back_to_office_tools_on_the_same_item(self):
         mode = self.open_office()
@@ -85,12 +85,17 @@ class OfficeToolsMenuTests(CompanionTestCase):
         self.assertEqual(mode, 'notepad_menu')
         self.assertEqual(self.key('Escape', mode), 'office_menu')
 
-    def test_main_menu_and_f1_still_go_to_the_main_menu(self):
-        for leave in ('main menu', 'F1'):
+    def test_main_menu_and_escape_go_back_to_the_main_menu(self):
+        for leave in ('main menu', 'Escape'):
             mode = self.open_office()
             mode = self.key('Enter', mode)
             self.assertEqual(mode, 'word_processor')
-            mode = self.key('F1', mode) if leave == 'F1' else companion.handle('Main menu.', mode)
+            if leave == 'Escape':
+                for _ in range(4):
+                    mode = self.key('Escape', mode)
+                    if mode == 'awake': break
+            else:
+                mode = companion.handle('Main menu.', mode)
             self.assertEqual(mode, 'awake', leave)
             self.assertFalse(companion.OFFICE_RETURN)
 

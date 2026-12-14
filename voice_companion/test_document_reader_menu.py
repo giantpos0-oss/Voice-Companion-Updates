@@ -82,9 +82,12 @@ class DocumentReaderMenuTests(CompanionTestCase):
         self.assertIn('Press Control+R to read it', self.said[-1])
         self.assertNotIn('front desk', self.said[-1])
 
-    def test_escape_and_f1_leave_the_menu(self):
+    def test_escape_and_main_menu_leave_the_menu(self):
         self.assertEqual(self.key('Escape', companion.handle('document reader', 'awake')), 'awake')
-        self.assertEqual(self.key('F1', companion.handle('document reader', 'awake')), 'awake')
+        self.assertEqual(companion.handle('main menu', companion.handle('document reader', 'awake')), 'awake')
+        # F1 is help for the document reader now (December 13, 2026).
+        self.assertEqual(companion.navigation_key('F1', companion.handle('document reader', 'awake')),
+                         'help with document reader')
 
 
 class FileManagerStartTests(unittest.TestCase):

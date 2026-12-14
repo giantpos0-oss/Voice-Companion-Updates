@@ -93,7 +93,7 @@ MENUS = {
             ('List contacts', 'P', 'list contacts'),
             ('Add contact', '', 'add contact {value}'),
             ('Email options', '', '@options:Email'),
-            ('Email help', 'Double:F1', 'help with email')]),
+            ('Email help', 'F1', 'help with email')]),
     ]),
     'email_draft': ('Email draft menu', [
         ('Message', [
@@ -139,7 +139,7 @@ MENUS = {
             ('Importance and receipt now', '', 'importance')]),
         ('Options and help', [
             ('Email options', '', '@options:Email'),
-            ('Writing email help', 'Double:F1', 'help with writing email')]),
+            ('Writing email help', 'F1', 'help with writing email')]),
     ]),
     # Named after what is open, so it is not confused with the Notepad menu you start from.
     'note': ('Note menu', [
@@ -161,7 +161,7 @@ MENUS = {
             ('Shorter', '', 'make it shorter')]),
         ('Options and help', [
             ('Notepad options', '', '@options:Notepad'),
-            ('Notepad help', 'Double:F1', 'help with notepad'),
+            ('Notepad help', 'F1', 'help with notepad'),
             ('Main menu', '', 'main menu')]),
     ]),
     'web': ('Web page menu', [
@@ -193,7 +193,7 @@ MENUS = {
             ('Simplify', '', 'simplify this page')]),
         ('Options and help', [
             ('Web browser options', '', '@options:Web browser'),
-            ('Web help', 'Double:F1', 'help with web')]),
+            ('Web help', 'F1', 'help with web')]),
     ]),
     'downloads': ('Downloads menu', [
         ('Download', [
@@ -210,7 +210,7 @@ MENUS = {
             ('Choose download folder', '', '@options:Web browser')]),
         ('Leave and help', [
             ('Close downloads', 'Escape', 'close downloads'),
-            ('Downloads help', 'Double:F1', 'help with downloads')]),
+            ('Downloads help', 'F1', 'help with downloads')]),
     ]),
     'contacts': ('Address manager menu', [
         ('Contact', [
@@ -228,7 +228,7 @@ MENUS = {
             ('Choose address book', 'Ctrl+L', 'choose address book')]),
         ('Leave and help', [
             ('Main menu', '', 'main menu'),
-            ('Address manager help', 'Double:F1', 'help with contacts')]),
+            ('Address manager help', 'F1', 'help with contacts')]),
     ]),
     'calendar': ('Schedule manager menu', [
         ('Event', [
@@ -251,7 +251,7 @@ MENUS = {
             ('Choose calendar', 'Ctrl+L', 'choose calendar')]),
         ('Leave and help', [
             ('Main menu', '', 'main menu'),
-            ('Schedule manager help', 'Double:F1', 'help with calendar')]),
+            ('Schedule manager help', 'F1', 'help with calendar')]),
     ]),
     'help': ('Help menu', [
         ('Help', [
@@ -285,7 +285,7 @@ MENUS = {
             ('Ask about the image', 'Ctrl+Shift+K', 'ask about the image')]),
         ('Leave and help', [
             ('Close the list', 'Escape', 'close attachments'),
-            ('Attachments help', 'Double:F1', 'help with attachments')]),
+            ('Attachments help', 'F1', 'help with attachments')]),
     ]),
     # Named after what is open, so it is not confused with the Document reader menu you start from.
     'file_reader': ('Document menu', [
@@ -313,7 +313,7 @@ MENUS = {
         ('Leave and help', [
             ('Back to files', 'Escape', 'back to files'),
             ('Main menu', '', 'main menu'),
-            ('Document reader help', 'Double:F1', 'help with document reader')]),
+            ('Document reader help', 'F1', 'help with document reader')]),
     ]),
     # YouTube (youtube_screen.py). Each key is the same on the screen without the menu.
     'youtube': ('YouTube actions menu', [
@@ -378,7 +378,7 @@ MENUS = {
             ('Load the list again', 'F5', 'refresh youtube')]),
         ('Leave and help', [
             ('Go back', 'Escape', 'go back'),
-            ('YouTube help', 'Double:F1', 'help with youtube'),
+            ('YouTube help', 'F1', 'help with youtube'),
             ('Media menu', '', 'media menu'),
             ('Main menu', '', 'main menu')]),
     ]),
@@ -718,10 +718,8 @@ class ScreenMenu:
         m = self.app
         if command.startswith('@options:'):
             m.SETTINGS_RETURN_MODE = mode
-            result = m.open_settings(mode)
-            if result == 'settings' and m.SETTINGS_PANEL:
-                m.SETTINGS_PANEL.command(command.split(':', 1)[1])
-            return result
+            # Options opens on that category (options_screen.py).
+            return m.open_settings(mode, command.split(':', 1)[1])
         if '{value}' in command:
             return m.task_navigation().action(command, mode)
         return m.handle(command, mode, typed=True)

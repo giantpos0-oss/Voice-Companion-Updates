@@ -38,7 +38,7 @@ class DamagedSpeechSettingsTests(unittest.TestCase):
 
 
 class F1RepeatsTheUpdateQuestionTests(CompanionTestCase):
-    """F1 in a yes or no question says it again (Will, October 31, 2026); F1 twice quickly since
+    """F1 in a yes or no question says it again (Will, October 31, 2026); F1 since
     November 6, 2026, when F1 once became the main menu key. It found the question
     by the words "yes or no". With the microphone off, the update question says "Press Y or N"
     instead, so F1 said nothing at all, just when keys are the only way in. At startup it

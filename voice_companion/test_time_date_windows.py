@@ -111,40 +111,6 @@ class WindowClockKeyTests(unittest.TestCase):
         self.assertNotIn(('keyboard', 'F12'), self.requests())
 
 
-@unittest.skipUnless(sys.platform == 'win32', 'Native Windows controls require Windows')
-class OptionsClockKeyTests(unittest.TestCase):
-    def test_f12_in_the_options_window(self):
-        import ctypes as c
-        from ctypes import wintypes as w
-        from native_settings import NativeSettings
-        from settings_model import SettingsSession, DEFAULTS
-        keys = []
-        context = {'engines': ('windows',), 'windows_voices': ('Test voice',), 'espeak_voices': (), 'ai_voices': ('coral',),
-                   'accounts': (), 'podcasts': (), 'podcast_limits': {}}
-        values = DEFAULTS | {'rate': '0', 'volume': '100', 'punctuation': 'some', 'input_mode': 'mixed', 'engine': 'windows',
-                             'windows_voice': 'Test voice', 'ai_voice': 'coral', 'email_list_size': '10', 'browser': 'firefox',
-                             'radio_source': 'all', 'podcast_limit': 'manual', 'ai_consent': False, 'remove_ai': False, 'api_key': ''}
-        panel = NativeSettings(SettingsSession(values, context), lambda text: None, lambda values: None, lambda key: None,
-                               keyboard=keys.append).start()
-        try:
-            self.assertTrue(panel.ready.wait(8))
-            u = c.WinDLL('user32', use_last_error=True)
-            u.GetDlgItem.restype = w.HWND
-            u.GetDlgItem.argtypes = [w.HWND, c.c_int]
-            u.PostMessageW.restype = w.BOOL
-            u.PostMessageW.argtypes = [w.HWND, w.UINT, w.WPARAM, w.LPARAM]
-            categories = u.GetDlgItem(panel.hwnd, 100)
-            u.PostMessageW(categories, 0x100, 0x7B, 0)
-            u.PostMessageW(categories, 0x100, 0x7B, 0)
-            end = time.monotonic() + 5
-            while len(keys) < 2 and time.monotonic() < end:
-                time.sleep(.02)
-            self.assertEqual(keys, ['F12', 'Double:F12'])
-        finally:
-            panel.cancel()
-            panel.closed.wait(3)
-
-
 @unittest.skipUnless(sys.platform == 'win32', 'Windows region settings')
 class RegionalDateTests(unittest.TestCase):
     def test_windows_long_date_names_the_day_and_year(self):

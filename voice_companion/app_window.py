@@ -259,6 +259,9 @@ class CompanionWindow:
         if self.context.get('account_private'):
             # Yahoo app password: sent straight to setup, never shown or spoken.
             self.commands.put(('account_secret',value));return True
+        if self.context.get('options_private'):
+            # The AI key in Options: sent straight to Options, never shown or spoken.
+            self.commands.put(('options_secret',value));return True
         if self.context.get('media_input'):
             self.commands.put(('media_field',{'value':value,'next':'Enter'}));return True
         if self.context.get('web_private'):
@@ -272,7 +275,7 @@ class CompanionWindow:
         return False
 
     def report_entry_key(self, before, after, old_caret, caret, key, character=""):
-        if self.context.get('account_private') or self.context.get('file_private'):
+        if self.context.get('account_private') or self.context.get('file_private') or self.context.get('options_private'):
             added=len(after)-len(before)
             if added>1:self.feedback(str(added)+' hidden characters pasted.')
             elif added==1:self.feedback('Hidden character.')
@@ -445,8 +448,6 @@ class CompanionWindow:
             root.bind_all('<FocusIn>',trace_focus,add='+')
             from time_date import PressCounter,clock_key,key_request
             clock_presses=PressCounter()
-            from f1_key import F1Presses,DOUBLE_PRESS_SECONDS as F1_WAIT
-            f1_presses=F1Presses();f1_job=[None]
             def shortcut(event):
                 if event.keysym.lower()=='p' and event.state&4 and not event.state&1 and not alt_held(event.state):
                     if not self.media_shortcut.registered:self.commands.put(('keyboard','Ctrl+P'))
@@ -482,23 +483,11 @@ class CompanionWindow:
                     flush_pending_edit();cancel_phonetic()
                     self.commands.put(('keyboard','Ctrl+F1'));return 'break'
                 if key=='F1' and not event.state&(1|4) and not alt_held(event.state):
-                    # F1 goes to the main menu from every screen; F1 twice quickly opens help for
-                    # this screen (Will, November 6, 2026). One press waits a moment for a second
-                    # one, so a double press never leaves the screen first. See f1_key.py.
+                    # F1 is help for this screen, at once, on every screen (Will, December 13, 2026,
+                    # as in Guide Connect). It no longer waits to see whether a second press follows.
                     if self.keyboard_output:self.keyboard_output.interrupt()
                     flush_pending_edit();cancel_phonetic()
-                    if f1_presses.press():
-                        if f1_job[0] is not None:
-                            try:root.after_cancel(f1_job[0])
-                            except Exception:pass
-                        f1_job[0]=None
-                        self.commands.put(('keyboard','Double:F1'));return 'break'
-                    def single_f1():
-                        f1_job[0]=None
-                        if f1_presses.due() or f1_presses.pending():
-                            f1_presses.first=None;self.commands.put(('keyboard','F1'))
-                    f1_job[0]=root.after(int(F1_WAIT*1000)+20,single_f1)
-                    return 'break'
+                    self.commands.put(('keyboard','F1'));return 'break'
                 display_request=display_options.display_key(key,event.state)
                 if display_request:
                     # Control+Plus, Control+Minus, Control+0: text size. Control+9: colors. F11: full
@@ -652,6 +641,9 @@ class CompanionWindow:
                     if request=='':return 'break'
                 if request:pass
                 elif mode=='browser_menu' and not self.command_entry_active and not self.context.get('browser_name_input') and not control and not alt_held(event.state) and event.char and event.char.isalnum():request='Letter:'+event.char
+                elif mode=='settings' and not self.command_entry_active and not typed.get() and key=='space':request='Space'
+                elif mode=='settings' and not self.command_entry_active and control and not shift and key in ('Up','Down','Home','End'):request='Ctrl+'+key
+                elif mode=='settings' and not self.command_entry_active and alt_held(event.state) and key in ('Up','Down'):request='Alt+'+key
                 elif mode=='note' and control and not shift and not alt_held(event.state) and key.lower()=='o':request='Ctrl+O'
                 elif mode=='web' and not control and alt_held(event.state) and key in ('Left','Right'):request='Web:Back' if key=='Left' else 'Web:Forward'
                 elif mode=='web' and key=='F5':request='Web:Refresh'
@@ -791,7 +783,7 @@ class CompanionWindow:
                 if self.context.get('tutorial_keys') and not self.command_entry_active:self.commands.put(('keyboard','Alt+T'))
                 self.command_entry_active=True;typed.focus_set();return 'break'
             root.bind_all('<Alt-t>',command_entry)
-            root.after_idle(lambda:typed.focus_set() if self.context.get('source') is None and self.context.get('mode')!='settings' else None)
+            root.after_idle(lambda:typed.focus_set() if self.context.get('source') is None else None)
             def submit_typed(event=None):
                 if self.submit_entry(typed.get()):
                     typed.delete(0, 'end')
@@ -1274,16 +1266,13 @@ class CompanionWindow:
                         transition=old.get('mode')!=mode or old.get('source')!=source or old.get('browser_name_input')!=field.get('browser_name_input') or field.get('focus',False)
                         # A new screen closes the command box (Alt+T), so its letters work again.
                         if transition and mode=='web' or old.get('mode')!=mode:self.command_entry_active=False
-                        try:root.attributes('-disabled',mode=='settings')
-                        except tk.TclError:pass
-                        if mode=='settings':continue
                         if not field.get('web_field') or field.get('source')!=old.get('source'):local['web_escape_pending']=False
                         if mode in ('media','podcast') and field.get('media_revision')!=old.get('media_revision'):
                             form=field.get('media_form')
                             if form:
                                 entry_label.configure(text=form['label']+':');typed.delete(0,'end');typed.insert(0,form['value'] if field.get('media_input') else '');typed.icursor('end');typed.focus_force()
                             else:typed.delete(0,'end')
-                        typed.configure(show='*' if field.get('web_private') or field.get('account_private') or field.get('file_private') else '')
+                        typed.configure(show='*' if field.get('web_private') or field.get('account_private') or field.get('file_private') or field.get('options_private') else '')
                         if field.get('account_entry')!=old.get('account_entry'):
                             typed.delete(0,'end')
                             if field.get('account_entry'):
@@ -1355,7 +1344,15 @@ class CompanionWindow:
                             if mode!='files':show_body(body or history)
                             if mode!='email_draft' or not self.email_field:
                                 self.email_field=None;self.last_email_request=None
-                                if transition and not field.get('media_form') and not ((mode=='document_name' or field.get('file_name_input')) and old.get('mode')=='settings'):typed.delete(0,'end')
+                                naming_field=lambda f:f.get('mode')=='document_name' or f.get('file_name_input')
+                                if mode=='settings' and old.get('mode')!='settings' and naming_field(old):
+                                    # Options is a screen of this window now and uses this box for typed options.
+                                    # Keep a name the user was typing, so it is still there when Options closes.
+                                    local['held_name']=typed.get()
+                                if transition and not field.get('media_form') and not (naming_field(field) and old.get('mode')=='settings'):typed.delete(0,'end')
+                                held=local.pop('held_name',None) if mode!='settings' else None
+                                if held is not None and naming_field(field) and old.get('mode')=='settings':
+                                    typed.delete(0,'end');typed.insert(0,held);typed.icursor('end')
                             request=field.get('naming_request')
                             if mode=='document_name' and request and request!=self.last_name_request:
                                 typed.delete(0,'end');typed.insert(0,request[1]);typed.icursor('end');self.last_name_request=request

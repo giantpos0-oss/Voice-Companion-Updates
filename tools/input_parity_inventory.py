@@ -62,11 +62,11 @@ HAND = [
     ('Help and lessons', 'Start the tutorial', '"Start tutorial"', 'Ctrl+T on the main menu, or Tutorial in the Help Alt menu', 'Both'),
     ('Help and lessons', 'Choose where to start', 'Course name, "Go in order", "Continue where I stopped"', 'Arrows, Enter', 'Both'),
     ('Help and lessons', 'Do a step', 'The command the step asks for', 'The key the step asks for', 'Both'),
-    ('Help and lessons', 'Hear the step again', '"Repeat"', 'F1 twice quickly (tutorial help ends with the step)', 'Both'),
+    ('Help and lessons', 'Hear the step again', '"Repeat"', 'F1 (tutorial help ends with the step)', 'Both'),
     ('Help and lessons', 'Hear how, or skip a step', '"Show me", "Skip"', 'Y or N after two tries', 'Both'),
-    ('Help and lessons', 'Tutorial help', '"What can I say?"', 'F1 twice quickly', 'Both'),
+    ('Help and lessons', 'Tutorial help', '"What can I say?"', 'F1', 'Both'),
     ('Help and lessons', 'Next lesson or lesson list', '"Next lesson", "Lesson list"', 'Enter at the end of a lesson', 'Both'),
-    ('Help and lessons', 'Stop the tutorial', '"Stop tutorial", "Main menu"', 'Escape, F1', 'Both'),
+    ('Help and lessons', 'Stop the tutorial', '"Stop tutorial", "Main menu"', 'Escape', 'Both'),
     # Speech and voices
     ('Speech and voices', 'Silence speech', '"Be quiet", "Stop talking"', 'Control', 'Both'),
     ('Speech and voices', 'Resume paused speech', '"Resume"', 'N/A', 'N/A - Control stops speech rather than pausing it; reading keys such as Down Arrow read again'),
@@ -306,8 +306,8 @@ def render():
         for row in data:
             if row[0] == area:
                 action, voice, keyboard, status = (str(x) for x in row[1:])
-                # Help is F1 pressed twice; F1 once is the main menu (November 6, 2026).
-                if keyboard == 'Double:F1' or keyboard == 'F1' and voice != 'main menu':keyboard = 'F1 twice'
+                # F1 is help on every screen, once (December 13, 2026).
+                if keyboard == 'Double:F1':keyboard = 'F1'
                 lines += ['### ' + action, '', '- Voice: ' + voice, '- Keyboard: ' + keyboard,
                           '- Status: ' + status, '']
     return '\n'.join(lines)

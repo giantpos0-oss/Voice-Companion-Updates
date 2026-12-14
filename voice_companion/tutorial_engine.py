@@ -67,7 +67,7 @@ INTRO = ('Tutorial. You practice each step with the real keys and commands. '
          'At any time, say repeat, skip, show me, or stop tutorial. Escape stops the tutorial. ')
 HELP_TEXT = ('Tutorial help. Say repeat to hear the step again. Say show me to hear exactly how. '
              'Say skip to go on. Say stop tutorial, or press Escape, to stop. Your place is saved. '
-             'F1 goes to the main menu. ')
+             'F1 says this help again. ')
 
 
 def plain(text):
@@ -86,7 +86,7 @@ def canonical_key(key):
 
 
 def key_words(key):
-    """A key in the guide's words: 'Control+N', 'Down Arrow', 'F1 twice'."""
+    """A key in the guide's words: 'Control+N', 'Down Arrow', 'F1'."""
     key = canonical_key(key)
     if key == 'Control':
         return 'Control'
@@ -871,11 +871,10 @@ class TutorialSession:
                     return result, None
         if key == 'Escape':
             return self.stop(), 'main menu'
-        if key == 'F1':
-            return self.stop(), 'main menu'
         if key == 'Alt+F4':
             return self.stop(), 'exit'
-        if key == 'Double:F1':
+        if key in ('F1', 'Double:F1'):
+            # F1 is help on every screen, the tutorial too: it keeps your place (December 13, 2026).
             return self.help(), None
         if self.state == 'lesson':
             return self.miss(self.heard('key', key)), None

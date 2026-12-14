@@ -2,12 +2,12 @@
 
 Options, Verbosity options, "Hints and help messages" (on by default). When it is
 off, Voice Companion says what happened and skips optional "here is how you
-could..." guidance, such as "Press F1 twice for help." or "Say next or previous,
+could..." guidance, such as "Press F1 for help." or "Say next or previous,
 then that one to play."
 
 Hints are marked where the message is written, never guessed from the words:
 
-    speak('Downloads.' + hint(' Say pause download, ... Press F1 twice for help.'))
+    speak('Downloads.' + hint(' Say pause download, ... Press F1 for help.'))
 
 hint() returns a Spoken string. It is equal to its plain words, so tests and
 code that compare text are not affected, and adding plain text before or after

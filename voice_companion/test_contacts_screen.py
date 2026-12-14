@@ -428,7 +428,7 @@ class ContactsScreenTests(CompanionHarness):
         mode = self.open()
         app.handle('zebra quantum lantern', mode)
         self.assertEqual(self.said(), 'Address manager. Say next contact, find and a name, email contact, add contact, edit contact, '
-                                      'or delete contact. Press F1 twice for help, or Escape for the main menu.')
+                                      'or delete contact. Press F1 for help, or Escape for the main menu.')
 
     def test_escape_goes_to_the_main_menu(self):
         mode = self.open()
@@ -454,7 +454,7 @@ class ContactsScreenTests(CompanionHarness):
         self.press('Escape', mode)
 
     def test_closing_help_names_the_list_still_open(self):
-        # F1 twice in the list of what to change opens Help. Escape back said only "Back to Address manager.",
+        # F1 in the list of what to change opens Help. Escape back said only "Back to Address manager.",
         # though the list was still open (sweep, November 6, 2026).
         mode = self.open()
         self.press('F2', mode)
@@ -470,7 +470,7 @@ class ContactsScreenTests(CompanionHarness):
         self.assertEqual(self.said(), 'Help closed. Back to Address manager.')
 
     def test_f1_says_the_yes_or_no_question_again_and_keeps_the_choice(self):
-        # Guide part 2.5: "To hear the question again, press F1." (F1 twice since November 6, 2026.) On Contacts it opened Help instead,
+        # Guide part 2.5: "To hear the question again, press F1." (F1 since November 6, 2026.) On Contacts it opened Help instead,
         # and the question was left open behind it (sweep, November 6, 2026).
         mode = self.open()
         self.press('Delete', mode)
@@ -481,7 +481,7 @@ class ContactsScreenTests(CompanionHarness):
         self.assertEqual((contacts_screen.PENDING[0], contacts_screen.CHOICE), ('delete', 'yes'))
         self.press('Escape', mode)
         self.press('F2', mode)
-        # In the list of what to change, F1 twice is still Help.
+        # In the list of what to change, F1 is still Help.
         self.assertEqual(app.navigation_key('Double:F1', mode), 'help with contacts')
         self.press('End', mode)
         mode = self.press('Enter', mode)

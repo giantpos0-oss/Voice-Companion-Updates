@@ -338,7 +338,7 @@ class CalendarScreenTests(CalendarHarness):
         self.assertEqual(self.events_on(date(2026, 11, 3)), [])
 
     def test_f1_says_each_yes_or_no_question_again_and_keeps_the_choice(self):
-        # Guide part 2.5: "To hear the question again, press F1." (F1 twice since November 6, 2026.) On Calendar it opened Help instead,
+        # Guide part 2.5: "To hear the question again, press F1." (F1 since November 6, 2026.) On Calendar it opened Help instead,
         # and the question was left open behind it (sweep, November 6, 2026).
         mode = self.open()
         self.press('Delete', mode)
@@ -365,13 +365,13 @@ class CalendarScreenTests(CalendarHarness):
         self.assertIsNone(app.navigation_key('Double:F1', mode))
         self.assertEqual(self.said(), question)
         self.assertEqual(calendar_screen.CHOICE, 'all')
-        # In the list of what to change, F1 twice is still Help.
+        # In the list of what to change, F1 is still Help.
         self.press('Escape', mode)
         self.press('F2', mode)
         self.assertEqual(app.navigation_key('Double:F1', mode), 'help with calendar')
 
     def test_closing_help_names_the_list_or_question_still_open(self):
-        # F1 twice in the list of what to change opens Help. Escape back said only "Back to Schedule manager.",
+        # F1 in the list of what to change opens Help. Escape back said only "Back to Schedule manager.",
         # though the list was still open: the next Escape said "Not changed" (sweep, November 6, 2026).
         mode = self.open()
         self.press('F2', mode)
@@ -403,8 +403,8 @@ class CalendarScreenTests(CalendarHarness):
         mode = self.open()
         app.handle('zebra quantum lantern', mode)
         self.assertEqual(self.said(), 'Schedule manager. Say next event, next day, today, read event, add event, edit event, or delete event. '
-                                      'Press F1 twice for help, or Escape for the main menu.')
-        # F1 twice works while a question is open, as everywhere else.
+                                      'Press F1 for help, or Escape for the main menu.')
+        # F1 works while a question is open, as everywhere else.
         self.press('F2', mode)
         self.assertEqual(app.navigation_key('Double:F1', mode), 'help with calendar')
 

@@ -16,7 +16,7 @@ import task_navigation
 from test_core_email_fixes import CompanionTestCase
 
 
-FIRST_ITEM = 'File manager (F), 1 of 10.'
+FIRST_ITEM = 'Main menu. File manager (F), 1 of 10.'   # where you are, then the item (December 13, 2026)
 
 
 class MenuLayoutCase(CompanionTestCase):
@@ -51,7 +51,7 @@ class WebToolsMenuTests(MenuLayoutCase):
             self.assertEqual(companion.handle(said, 'awake'), 'web_tools_menu', said)
 
     def test_enter_on_web_tools_from_the_main_menu(self):
-        mode = self.key('F1', 'awake')
+        mode = companion.handle('@main_menu', 'awake', typed=True)
         for _ in range(3):
             mode = self.key('Down', mode)
         self.assertTrue(self.said[-1].startswith('Web tools (W), 4 of 10.'), self.said[-1])
@@ -129,24 +129,24 @@ class WebToolsMenuTests(MenuLayoutCase):
 
 
 class MainMenuArrivalTests(MenuLayoutCase):
-    def test_f1_says_only_the_first_item(self):
-        mode = self.key('F1', 'awake')
+    def test_main_menu_key_says_where_you_are_and_the_first_item(self):
+        mode = companion.handle('@main_menu', 'awake', typed=True)
         self.assertEqual(mode, 'awake')
         self.assertEqual(self.said[-1], FIRST_ITEM)
         self.assertEqual(companion.MAIN_MENU_INDEX, 0)
 
     def test_after_arrival_down_goes_to_the_second_item_and_enter_opens_the_first(self):
-        mode = self.key('F1', 'awake')
+        mode = companion.handle('@main_menu', 'awake', typed=True)
         self.key('Down', mode)
         self.assertTrue(self.said[-1].startswith('Office tools (O), 2 of 10.'), self.said[-1])
-        self.key('F1', mode)
+        companion.handle('@main_menu', mode, typed=True)
         with mock.patch.object(companion, 'FILE_MANAGER', None):
             self.assertEqual(self.key('Enter', mode), 'files')
 
     def test_a_choice_that_stays_on_the_main_menu_keeps_your_place(self):
         # Check for updates says its answer and stays on the main menu. Down went back to
         # File manager before, because choosing an item forgot where you were.
-        mode = self.key('F1', 'awake')
+        mode = companion.handle('@main_menu', 'awake', typed=True)
         for _ in range(6):
             mode = self.key('Down', mode)
         self.assertTrue(self.said[-1].startswith('Check for updates (C), 7 of 10.'), self.said[-1])
@@ -174,7 +174,7 @@ class MainMenuArrivalTests(MenuLayoutCase):
             mode = companion.handle(words, 'awake')
             self.assertEqual(mode, opened)
             self.assertEqual(self.key('Escape', mode), 'awake', opened)
-            self.assertEqual(self.said[-1], item, opened)
+            self.assertEqual(self.said[-1], 'Main menu. ' + item, opened)
             self.assertEqual(companion.MAIN_MENU_CHOICES[companion.MAIN_MENU_INDEX][0], item.split(' (')[0])
 
     def test_main_menu_from_a_group_goes_to_the_first_item(self):
@@ -202,17 +202,17 @@ class MainMenuArrivalTests(MenuLayoutCase):
 # Every (key, command) each Alt menu had before the regrouping of November 10, 2026.
 # Regrouping moves items and renames groups; it must never drop or change a command.
 ALT_MENU_COMMANDS = {
-    'mailbox': [('', '@options:Email'), ('', 'add account'), ('', 'add contact {value}'), ('', 'add thunderbird account'), ('', 'create folder'), ('', 'delete folder'), ('', 'email list size'), ('', 'go to drafts'), ('', 'go to inbox'), ('', 'go to sent'), ('', 'go to spam'), ('', 'go to trash'), ('', 'hide thunderbird'), ('', 'how big are the attachments'), ('', 'list folders'), ('', 'main menu'), ('', 'message status'), ('', 'move folder'), ('', 'open attachment'), ('', 'remove email account'), ('', 'save all attachments'), ('', 'show thunderbird'), ('', 'switch account'), ('', 'which email account'), ('A', 'reply all'), ('Alt+1', 'who is it from'), ('Alt+2', 'who is it to'), ('Alt+3', 'read the cc'), ('Alt+4', 'what is the subject'), ('Alt+5', 'when was it sent'), ('C', 'copy sender address'), ('Ctrl+A', 'select all messages'), ('Ctrl+End', 'oldest message'), ('Ctrl+Home', 'newest message'), ('D', 'open email draft'), ('Delete', 'delete'), ('Double:F1', 'help with email'), ('E', 'new email to sender'), ('Enter', 'open current message'), ('F', 'forward'), ('F2', 'rename folder'), ('F5', 'list messages'), ('G', 'go to folder'), ('H', 'mark important or not important'), ('I', 'message details'), ('L', 'list attachments'), ('M', 'move'), ('N', 'new email'), ('P', 'list contacts'), ('Page Down', 'next messages'), ('Page Up', 'previous messages'), ('Q', 'mark as read or unread'), ('R', 'reply'), ('S', 'what is selected'), ('Space', 'toggle message selection'), ('U', 'clear selection'), ('W', 'which folder'), ('X', 'flag or unflag')],
-    'email_draft': [('', '@options:Email'), ('', 'add contact {value}'), ('', 'attach the last download'), ('', 'discard draft'), ('', 'go to bcc'), ('', 'go to body'), ('', 'go to cc'), ('', 'go to subject'), ('', 'go to to'), ('', 'high importance'), ('', 'importance'), ('', 'leave email'), ('', 'low importance'), ('', 'normal importance'), ('', 'remove attachment'), ('Alt+S', 'send email'), ('Ctrl+B', 'toggle bold'), ('Ctrl+I', 'toggle italic'), ('Ctrl+K', 'list contacts'), ('Ctrl+L', 'list attachments'), ('Ctrl+O', 'attach a file'), ('Ctrl+R', 'read email draft'), ('Ctrl+S', 'save draft'), ('Ctrl+Shift+I', 'change importance'), ('Ctrl+Shift+T', 'read receipt on or off'), ('Ctrl+U', 'toggle underline'), ('Ctrl+Y', 'redo'), ('Ctrl+Z', 'undo'), ('Double:F1', 'help with writing email')],
-    'note': [('', '@options:Notepad'), ('', 'main menu'), ('', 'new line'), ('', 'scratch that'), ('Ctrl+O', 'list notes'), ('Ctrl+R', 'read from top'), ('Ctrl+S', 'save note'), ('Ctrl+Y', 'redo'), ('Ctrl+Z', 'undo'), ('Double:F1', 'help with notepad')],
-    'web': [('', '@options:Web browser'), ('', 'add favorite'), ('', 'go to favorite'), ('', 'hide browser window'), ('', 'set up chrome'), ('', 'show browser window'), ('', 'web history'), ('Alt+Left', 'web key Back'), ('Alt+Right', 'web key Forward'), ('Ctrl+D', 'download manager'), ('Ctrl+End', 'bottom of page'), ('Ctrl+F', 'find {value}'), ('Ctrl+Home', 'top of page'), ('Ctrl+L', 'web key Search'), ('Double:F1', 'help with web'), ('Escape', 'web browser menu'), ('F5', 'web key Refresh'), ('F6', 'list headings'), ('F7', 'list links'), ('F8', 'list fields')],
-    'downloads': [('', '@options:Web browser'), ('', 'download details'), ('', 'move to next'), ('', 'open downloads folder'), ('Ctrl+Down', 'move download later'), ('Ctrl+Up', 'move download earlier'), ('Delete', 'delete download'), ('Double:F1', 'help with downloads'), ('Enter', 'open download'), ('Escape', 'close downloads'), ('Space', 'pause or resume download')],
-    'contacts': [('', 'call details'), ('', 'main menu'), ('', 'read contact'), ('', 'refresh contacts'), ('Ctrl+E', 'email contact'), ('Ctrl+F', 'find contact {value}'), ('Ctrl+L', 'choose address book'), ('Ctrl+N', 'add contact'), ('Delete', 'delete contact'), ('Double:F1', 'help with contacts'), ('Enter', 'open contact'), ('F2', 'edit contact')],
-    'calendar': [('', 'main menu'), ('', 'refresh calendar'), ('Ctrl+G', 'go to date'), ('Ctrl+L', 'choose calendar'), ('Ctrl+N', 'add event'), ('Delete', 'delete event'), ('Double:F1', 'help with calendar'), ('Down', 'next event'), ('Enter', 'read event'), ('F2', 'edit event'), ('Home', 'today'), ('Left', 'previous day'), ('Page Down', 'next week'), ('Page Up', 'previous week'), ('Right', 'next day'), ('Up', 'previous event')],
+    'mailbox': [('', '@options:Email'), ('', 'add account'), ('', 'add contact {value}'), ('', 'add thunderbird account'), ('', 'create folder'), ('', 'delete folder'), ('', 'email list size'), ('', 'go to drafts'), ('', 'go to inbox'), ('', 'go to sent'), ('', 'go to spam'), ('', 'go to trash'), ('', 'hide thunderbird'), ('', 'how big are the attachments'), ('', 'list folders'), ('', 'main menu'), ('', 'message status'), ('', 'move folder'), ('', 'open attachment'), ('', 'remove email account'), ('', 'save all attachments'), ('', 'show thunderbird'), ('', 'switch account'), ('', 'which email account'), ('A', 'reply all'), ('Alt+1', 'who is it from'), ('Alt+2', 'who is it to'), ('Alt+3', 'read the cc'), ('Alt+4', 'what is the subject'), ('Alt+5', 'when was it sent'), ('C', 'copy sender address'), ('Ctrl+A', 'select all messages'), ('Ctrl+End', 'oldest message'), ('Ctrl+Home', 'newest message'), ('D', 'open email draft'), ('Delete', 'delete'), ('F1', 'help with email'), ('E', 'new email to sender'), ('Enter', 'open current message'), ('F', 'forward'), ('F2', 'rename folder'), ('F5', 'list messages'), ('G', 'go to folder'), ('H', 'mark important or not important'), ('I', 'message details'), ('L', 'list attachments'), ('M', 'move'), ('N', 'new email'), ('P', 'list contacts'), ('Page Down', 'next messages'), ('Page Up', 'previous messages'), ('Q', 'mark as read or unread'), ('R', 'reply'), ('S', 'what is selected'), ('Space', 'toggle message selection'), ('U', 'clear selection'), ('W', 'which folder'), ('X', 'flag or unflag')],
+    'email_draft': [('', '@options:Email'), ('', 'add contact {value}'), ('', 'attach the last download'), ('', 'discard draft'), ('', 'go to bcc'), ('', 'go to body'), ('', 'go to cc'), ('', 'go to subject'), ('', 'go to to'), ('', 'high importance'), ('', 'importance'), ('', 'leave email'), ('', 'low importance'), ('', 'normal importance'), ('', 'remove attachment'), ('Alt+S', 'send email'), ('Ctrl+B', 'toggle bold'), ('Ctrl+I', 'toggle italic'), ('Ctrl+K', 'list contacts'), ('Ctrl+L', 'list attachments'), ('Ctrl+O', 'attach a file'), ('Ctrl+R', 'read email draft'), ('Ctrl+S', 'save draft'), ('Ctrl+Shift+I', 'change importance'), ('Ctrl+Shift+T', 'read receipt on or off'), ('Ctrl+U', 'toggle underline'), ('Ctrl+Y', 'redo'), ('Ctrl+Z', 'undo'), ('F1', 'help with writing email')],
+    'note': [('', '@options:Notepad'), ('', 'main menu'), ('', 'new line'), ('', 'scratch that'), ('Ctrl+O', 'list notes'), ('Ctrl+R', 'read from top'), ('Ctrl+S', 'save note'), ('Ctrl+Y', 'redo'), ('Ctrl+Z', 'undo'), ('F1', 'help with notepad')],
+    'web': [('', '@options:Web browser'), ('', 'add favorite'), ('', 'go to favorite'), ('', 'hide browser window'), ('', 'set up chrome'), ('', 'show browser window'), ('', 'web history'), ('Alt+Left', 'web key Back'), ('Alt+Right', 'web key Forward'), ('Ctrl+D', 'download manager'), ('Ctrl+End', 'bottom of page'), ('Ctrl+F', 'find {value}'), ('Ctrl+Home', 'top of page'), ('Ctrl+L', 'web key Search'), ('F1', 'help with web'), ('Escape', 'web browser menu'), ('F5', 'web key Refresh'), ('F6', 'list headings'), ('F7', 'list links'), ('F8', 'list fields')],
+    'downloads': [('', '@options:Web browser'), ('', 'download details'), ('', 'move to next'), ('', 'open downloads folder'), ('Ctrl+Down', 'move download later'), ('Ctrl+Up', 'move download earlier'), ('Delete', 'delete download'), ('F1', 'help with downloads'), ('Enter', 'open download'), ('Escape', 'close downloads'), ('Space', 'pause or resume download')],
+    'contacts': [('', 'call details'), ('', 'main menu'), ('', 'read contact'), ('', 'refresh contacts'), ('Ctrl+E', 'email contact'), ('Ctrl+F', 'find contact {value}'), ('Ctrl+L', 'choose address book'), ('Ctrl+N', 'add contact'), ('Delete', 'delete contact'), ('F1', 'help with contacts'), ('Enter', 'open contact'), ('F2', 'edit contact')],
+    'calendar': [('', 'main menu'), ('', 'refresh calendar'), ('Ctrl+G', 'go to date'), ('Ctrl+L', 'choose calendar'), ('Ctrl+N', 'add event'), ('Delete', 'delete event'), ('F1', 'help with calendar'), ('Down', 'next event'), ('Enter', 'read event'), ('F2', 'edit event'), ('Home', 'today'), ('Left', 'previous day'), ('Page Down', 'next week'), ('Page Up', 'previous week'), ('Right', 'next day'), ('Up', 'previous event')],
     'help': [('', 'close help'), ('', 'help topics'), ('', 'list subsections'), ('', 'main menu'), ('', 'open user guides'), ('', 'release notes'), ('', 'start tutorial')],
-    'attachments': [('Ctrl+A', 'tag all attachments'), ('Ctrl+D', 'save attachment to folder'), ('Ctrl+I', 'read attachment details'), ('Ctrl+O', 'attach a file'), ('Ctrl+S', 'save attachment'), ('Ctrl+Shift+A', 'clear attachment tags'), ('Ctrl+Shift+S', 'save all attachments'), ('Ctrl+Shift+T', 'what attachments are tagged'), ('Delete', 'remove attachment'), ('Double:F1', 'help with attachments'), ('Enter', 'open attachment'), ('Escape', 'close attachments'), ('Space', 'tag attachment')],
-    'file_reader': [('', 'go to beginning of document'), ('', 'go to end of document'), ('', 'main menu'), ('B', 'next bookmark'), ('Ctrl+F', 'find {value}'), ('Ctrl+R', 'read document'), ('Double:F1', 'help with document reader'), ('Enter', 'follow link'), ('Escape', 'back to files'), ('H', 'next heading'), ('Insert+Down', 'say all'), ('Insert+F', 'what formatting'), ('Insert+Shift+Down', 'what is selected'), ('K', 'next link'), ('L', 'next list'), ('N', 'next footnote'), ('Shift+H', 'previous heading'), ('T', 'next table')],
-    'youtube': [('', 'clear filters'), ('', 'history'), ('', 'liked videos'), ('', 'main menu'), ('', 'media menu'), ('', 'my playlists'), ('', 'my subscriptions'), ('', 'normal speed'), ('', 'open in browser'), ('', 'post comment {value}'), ('', 'save to watch later'), ('', 'sign in'), ('', 'sign out'), ('', 'skip amount {value}'), ('', 'stop video'), ('', 'subscriptions'), ('', 'watch later'), ('', 'youtube home'), ('', 'youtube menu'), ('0', 'restart video'), ('A', 'autoplay on or off'), ('C', 'captions on or off'), ('Ctrl+Down', 'video volume down'), ('Ctrl+F', 'search youtube'), ('Ctrl+Left', 'previous chapter'), ('Ctrl+Right', 'next chapter'), ('Ctrl+Shift+F', 'search filters'), ('Ctrl+Up', 'video volume up'), ('D', 'read description'), ('Double:F1', 'help with youtube'), ('E', 'elapsed time'), ('Escape', 'go back'), ('F', 'video full screen'), ('F5', 'refresh youtube'), ('G', 'go to channel'), ('H', 'list chapters'), ('I', 'video details'), ('L', 'like video'), ('Left', 'skip back'), ('M', 'mute or unmute'), ('N', 'next video'), ('O', 'read comments'), ('P', 'previous video'), ('Q', 'video quality'), ('R', 'time remaining'), ('Right', 'skip forward'), ('S', 'skip ad'), ('Shift+C', 'read caption'), ('Space', 'play or pause video'), ('T', 'total time'), ('U', 'subscribe or unsubscribe'), ('W', 'save video'), ('X', 'up next'), ('comma', 'slower video'), ('period', 'faster video')],
+    'attachments': [('Ctrl+A', 'tag all attachments'), ('Ctrl+D', 'save attachment to folder'), ('Ctrl+I', 'read attachment details'), ('Ctrl+O', 'attach a file'), ('Ctrl+S', 'save attachment'), ('Ctrl+Shift+A', 'clear attachment tags'), ('Ctrl+Shift+S', 'save all attachments'), ('Ctrl+Shift+T', 'what attachments are tagged'), ('Delete', 'remove attachment'), ('F1', 'help with attachments'), ('Enter', 'open attachment'), ('Escape', 'close attachments'), ('Space', 'tag attachment')],
+    'file_reader': [('', 'go to beginning of document'), ('', 'go to end of document'), ('', 'main menu'), ('B', 'next bookmark'), ('Ctrl+F', 'find {value}'), ('Ctrl+R', 'read document'), ('F1', 'help with document reader'), ('Enter', 'follow link'), ('Escape', 'back to files'), ('H', 'next heading'), ('Insert+Down', 'say all'), ('Insert+F', 'what formatting'), ('Insert+Shift+Down', 'what is selected'), ('K', 'next link'), ('L', 'next list'), ('N', 'next footnote'), ('Shift+H', 'previous heading'), ('T', 'next table')],
+    'youtube': [('', 'clear filters'), ('', 'history'), ('', 'liked videos'), ('', 'main menu'), ('', 'media menu'), ('', 'my playlists'), ('', 'my subscriptions'), ('', 'normal speed'), ('', 'open in browser'), ('', 'post comment {value}'), ('', 'save to watch later'), ('', 'sign in'), ('', 'sign out'), ('', 'skip amount {value}'), ('', 'stop video'), ('', 'subscriptions'), ('', 'watch later'), ('', 'youtube home'), ('', 'youtube menu'), ('0', 'restart video'), ('A', 'autoplay on or off'), ('C', 'captions on or off'), ('Ctrl+Down', 'video volume down'), ('Ctrl+F', 'search youtube'), ('Ctrl+Left', 'previous chapter'), ('Ctrl+Right', 'next chapter'), ('Ctrl+Shift+F', 'search filters'), ('Ctrl+Up', 'video volume up'), ('D', 'read description'), ('F1', 'help with youtube'), ('E', 'elapsed time'), ('Escape', 'go back'), ('F', 'video full screen'), ('F5', 'refresh youtube'), ('G', 'go to channel'), ('H', 'list chapters'), ('I', 'video details'), ('L', 'like video'), ('Left', 'skip back'), ('M', 'mute or unmute'), ('N', 'next video'), ('O', 'read comments'), ('P', 'previous video'), ('Q', 'video quality'), ('R', 'time remaining'), ('Right', 'skip forward'), ('S', 'skip ad'), ('Shift+C', 'read caption'), ('Space', 'play or pause video'), ('T', 'total time'), ('U', 'subscribe or unsubscribe'), ('W', 'save video'), ('X', 'up next'), ('comma', 'slower video'), ('period', 'faster video')],
 }
 
 # Added on purpose since then. Nothing else may appear.

@@ -56,11 +56,13 @@ class NotepadMenuTests(CompanionTestCase):
         self.assertEqual(mode, 'notepad_menu')
         self.assertTrue(listing.called)
 
-    def test_enter_on_main_menu_and_f1(self):
+    def test_enter_on_main_menu_and_saying_main_menu(self):
         mode = self.open_menu()
         for _ in range(3): mode = self.key('Down', mode)
         self.assertEqual(self.key('Enter', mode), 'awake')
-        self.assertEqual(self.key('F1', self.open_menu()), 'awake')
+        self.assertEqual(companion.handle('main menu', self.open_menu()), 'awake')
+        # F1 is Notepad help now (December 13, 2026).
+        self.assertEqual(companion.navigation_key('F1', self.open_menu()), 'help with notepad')
 
     def test_saying_main_menu_in_a_note_still_goes_to_the_main_menu(self):
         mode = self.key('Ctrl+N', self.open_menu())

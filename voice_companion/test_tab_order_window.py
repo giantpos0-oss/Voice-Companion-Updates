@@ -135,32 +135,5 @@ class TabOrderWindowTests(unittest.TestCase):
         self.assertEqual(self.stops('<Shift-Tab>', 2), ['button Cancel update', 'button Status'])
 
 
-class OptionsDialogTabOrderTests(unittest.TestCase):
-    """The Options dialog (native_settings.py) is a Windows dialog; its Tab stops are the
-    controls made with WS_TABSTOP (0x10000). test_favorite_apps_windows drives the real dialog."""
-
-    def source(self):
-        import native_settings
-        return inspect.getsource(native_settings.NativeSettings._run)
-
-    def test_email_header_helper_buttons_are_out_of_the_tab_order(self):
-        # Space and Alt+Up or Alt+Down do the same in the list, and so do "toggle header",
-        # "move header up" and "move header down".
-        source = self.source()
-        wanted = "button=control('BUTTON',label,0,225+j*155,y+110,145,27,300+j)"
-        self.assertTrue(wanted in source, wanted)
-
-    def test_the_favorite_apps_helper_buttons_are_out_of_the_tab_order(self):
-        source = self.source()
-        wanted = "button=control('BUTTON',label,0,225+j*155,y+APPS_HEIGHT+28,145,27,310+j)"
-        self.assertTrue(wanted in source, wanted)
-
-    def test_ok_cancel_and_close_stay_in_the_tab_order(self):
-        source = self.source()
-        for wanted in ("ok=control('BUTTON','OK',0x10000|1,", "cancel=control('BUTTON','Cancel',0x10000,",
-                       "close_button=control('BUTTON','Close settings',0x10000,"):
-            self.assertTrue(wanted in source, wanted)
-
-
 if __name__ == '__main__':
     unittest.main()

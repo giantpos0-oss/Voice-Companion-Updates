@@ -172,10 +172,9 @@ class EverydayWorkflowTests(unittest.TestCase):
         from list_announcements import name_first
         from settings_model import prompt_text
         from menu_navigation import announce_item
-        from native_settings import choice_feedback
         for level in ('high','medium','low'):
             for index,count,expected in ((0,2,'Start of list.'),(1,2,'End of list.'),(0,1,'Start and end of list.')):
-                for notice in (announce_item('Test',index,count),name_first(f'Topic {index+1} of {count}: Test. Say next or previous. Say that one to open.'),choice_feedback('Speech rate, zero',index,count)):
+                for notice in (announce_item('Test',index,count),name_first(f'Topic {index+1} of {count}: Test. Say next or previous. Say that one to open.'),'Speech rate, zero'):
                     spoken=prompt_text(notice,level)
                     self.assertFalse(spoken.startswith(expected),(level,spoken));self.assertIn('Test' if not notice.startswith('Speech') else 'Speech rate',spoken)
                     self.assertEqual(spoken.count(expected),0)

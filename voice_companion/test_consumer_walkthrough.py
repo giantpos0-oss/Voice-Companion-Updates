@@ -236,7 +236,7 @@ class FileManagerUnknownWordsTests(FileActionWordsTests):
         # what it heard, or that F1 lists the commands.
         with self.assertRaises(ValueError) as caught:
             self.manager.command('Read document.')
-        self.assertEqual(str(caught.exception), 'No item is named Read document. Say an item name, or press F1 twice for help.')
+        self.assertEqual(str(caught.exception), 'No item is named Read document. Say an item name, or press F1 for help.')
         self.assertEqual(self.manager.command('a.txt'), 'Opening a.txt.')
 
     def test_a_spoken_name_with_a_recognizer_period_still_matches(self):
@@ -446,7 +446,8 @@ class FirstTimeEmailTests(CompanionTestCase):
             self.assertIn('Thunderbird', self.said[-1])
             self.assertEqual(companion.navigation_key('Enter', 'awake'), 'thunderbird')
             companion.handle('cancel', 'awake')
-            self.assertEqual(self.said[-1], 'Account setup canceled.')
+            # On the main menu it also says where you are (December 13, 2026).
+            self.assertEqual(self.said[-1], 'Account setup canceled. ' + companion.MAIN_MENU_PROMPT)
             companion.account_setup = False
             store.accounts.return_value = [('yahoo', 'vet@yahoo.com'), ('thunderbird', 'me@gmail.com')]
             companion.handle('Email.', 'awake')
