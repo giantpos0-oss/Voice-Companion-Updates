@@ -517,6 +517,12 @@ class CompanionWindow:
                             if self.keyboard_output:self.keyboard_output.interrupt()
                             flush_pending_edit();cancel_phonetic();self.commands.put(('keyboard',menu_key))
                         return 'break'
+                if self.context.get('account_entry') and event.widget==typed and control and not alt_held(event.state) \
+                        and key.lower() in ('v','c','x','a','z','y','left','right','home','end','backspace','delete'):
+                    # Email setup's box (a Yahoo app password, an address): Control+V pastes, and the
+                    # other editing keys edit, as in any box. On some screens, such as the main menu,
+                    # these keys went to the app, which said "Yahoo setup is open" (Will, December 17, 2026).
+                    return None
                 if mode=='files' and control and key.lower()=='e':
                     self.command_entry_active=False
                     typed.delete(0,'end')
