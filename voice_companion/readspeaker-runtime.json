@@ -1,0 +1,6 @@
+{
+  "name": "",
+  "sha256": "",
+  "bytes": 0,
+  "note": "The pinned ReadSpeaker runtime in the update bucket at third-party/<name>. Seed it once from a prepared runtime: python fetch_readspeaker.py --store readspeaker (needs R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET), then commit this file."
+}

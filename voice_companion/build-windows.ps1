@@ -1,5 +1,5 @@
 # Build a portable Windows 11 folder. Run from PowerShell on a Windows PC.
-param([switch]$Parakeet, [switch]$NoPublish, [switch]$Unattended)
+param([switch]$Parakeet, [switch]$NoPublish, [switch]$Unattended, [switch]$NoReadSpeaker)
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
 # On GitHub, put the reason a build stopped into the run's annotations, which
@@ -145,7 +145,7 @@ $env:VOICE_COMPANION_WINDOW_TESTS_APART = '1'
 $releaseTests = Start-Process -FilePath $python -NoNewWindow -Wait -PassThru `
   -ArgumentList @('-m','unittest','-q','smoke_tests','test_email_delivery','test_mailbox','test_chrome_setup',
     'test_media_update_fixes','test_web_fixes','test_document_fixes','test_core_email_fixes','test_storage','test_embedded_edge_default','test_thunderbird_mail','test_thunderbird_setup','test_sign_in_browser','test_web_performance',
-    'test_web_assistant','test_browser_recovery','test_web_browse','test_browser_accessibility','test_browser_media_polish','test_virtual_browser','test_document_formatting','test_text_selection','test_contacts_and_composing','test_media_hub','test_onboard_help','test_ai_speech','test_ai_voice_settings','test_voice_choices','test_build_packaging','test_dictation_text','test_ai_dictation','test_dictation_echo','test_file_manager','test_file_explorer','test_input_parity','test_task_navigation','test_media_player_menu','test_document_reader','test_rich_documents','test_workflow_regressions','test_draft_cancel','test_structural_selection','test_cross_area_selection','test_email_rich_formatting','test_document_controls','test_formatting_navigation','test_espeak_speech','test_readspeaker_speech','test_command_latency','test_speech_controls','test_guide_files','test_app_updates','test_release_publishing','test_fetch_espeak_source','test_menu_prompts','test_sapi_build_check','test_settings', 'test_windows_actions','test_keyboard_text','test_release_documents','test_menu_keyboard','test_list_boundaries','test_accessibility_fixes','test_browser_menu','test_documentation_quality','test_reading_responsiveness','test_email_reader','test_email_status_startup','test_consumer_workflows','test_consumer_regressions','test_browser_bridge','test_regular_browser','test_browser_cdp_relay','test_launch_review_fixes','test_notepad_and_document_options','test_removed_mail_accounts','test_yahoo_setup','test_yahoo_mail','test_screen_menus','test_web_modes','test_web_history','test_web_fields','test_email_accounts','test_audio_ducking','test_time_date','test_time_date_windows','test_thunderbird_accounts','test_user_stop','test_key_state','test_microphone_switch','test_microphone_off_startup','test_shared_playwright','test_document_reader_menu','test_guide_html_accessibility','test_main_menu_key','test_notepad_menu','test_heading_links','test_email_links_open_in_guided_browser','test_downloads','test_spoken_dates','test_contacts_screen','test_calendar_screen','test_email_attachments','test_attachment_flows','test_email_docs_audit','test_attachment_voice','test_display_options','test_startup_announcement','test_core_polish','test_speech_transcript','test_web_media_audit','test_site_audit_report','test_update_close','test_document_save_as','test_consumer_walkthrough','test_consumer_journeys','test_main_menu_document_words','test_calendar_contacts_sources','test_undo_redo','test_message_headers','test_hint_line','test_window_widget_release','test_media_web_answers','test_window_hiding','test_browser_window','test_chrome_window','test_thunderbird_host_reconnect','test_podcast_start','test_youtube','test_new_veteran_start','test_email_new_veteran','test_editor_sweep','test_media_new_veteran','test_update_install','test_thunderbird_upgrade','test_extension_update','test_podcast_browsing','test_podcast_player','test_expert_startup','test_email_expert_sweep','test_expert_editing','test_media_expert_user','test_heading_feedback','test_thunderbird_addon_refresh','test_document_error_handling','test_media_error_handling','test_email_error_handling','test_sweep_decisions','test_mail_sync','test_text_navigation','test_speech_worker','test_own_chrome_open','test_text_navigation_window','test_first_time_chrome','test_search_focus_window','test_own_chrome_window','test_startup_edge_states','test_email_edge_states','test_calendar_edge_states','test_document_edge_states','test_web_edge_states','test_media_edge_states','test_voice_options_layout','test_file_manager_tags','test_zip_passwords','test_file_start_places','test_attachment_tags','test_main_menu_apps','test_favorite_apps','test_options_screen','test_keyboard_only_startup','test_email_keyboard_only','test_keyboard_documents_sweep','test_web_keyboard_only','test_media_keyboard_only','test_shortcut_text_boxes','test_speech_stop','test_website_words','test_hints_setting','test_tab_order_window','test_menu_layout','test_tutorial_engine','test_tutorial_lessons','test_tutorial_window','test_tutorial_sims','test_speech32','test_response_times','test_dictation_speed','test_microphone_level','test_youtube_next_freeze','test_ai_assistant','test_ai_screens','test_every_key_every_screen','test_held_back_input','test_late_stop') `
+    'test_web_assistant','test_browser_recovery','test_web_browse','test_browser_accessibility','test_browser_media_polish','test_virtual_browser','test_document_formatting','test_text_selection','test_contacts_and_composing','test_media_hub','test_onboard_help','test_ai_speech','test_ai_voice_settings','test_voice_choices','test_build_packaging','test_dictation_text','test_ai_dictation','test_dictation_echo','test_file_manager','test_file_explorer','test_input_parity','test_task_navigation','test_media_player_menu','test_document_reader','test_rich_documents','test_workflow_regressions','test_draft_cancel','test_structural_selection','test_cross_area_selection','test_email_rich_formatting','test_document_controls','test_formatting_navigation','test_espeak_speech','test_readspeaker_speech','test_fetch_readspeaker','test_command_latency','test_speech_controls','test_guide_files','test_app_updates','test_release_publishing','test_fetch_espeak_source','test_menu_prompts','test_sapi_build_check','test_settings', 'test_windows_actions','test_keyboard_text','test_release_documents','test_menu_keyboard','test_list_boundaries','test_accessibility_fixes','test_browser_menu','test_documentation_quality','test_reading_responsiveness','test_email_reader','test_email_status_startup','test_consumer_workflows','test_consumer_regressions','test_browser_bridge','test_regular_browser','test_browser_cdp_relay','test_launch_review_fixes','test_notepad_and_document_options','test_removed_mail_accounts','test_yahoo_setup','test_yahoo_mail','test_screen_menus','test_web_modes','test_web_history','test_web_fields','test_email_accounts','test_audio_ducking','test_time_date','test_time_date_windows','test_thunderbird_accounts','test_user_stop','test_key_state','test_microphone_switch','test_microphone_off_startup','test_shared_playwright','test_document_reader_menu','test_guide_html_accessibility','test_main_menu_key','test_notepad_menu','test_heading_links','test_email_links_open_in_guided_browser','test_downloads','test_spoken_dates','test_contacts_screen','test_calendar_screen','test_email_attachments','test_attachment_flows','test_email_docs_audit','test_attachment_voice','test_display_options','test_startup_announcement','test_core_polish','test_speech_transcript','test_web_media_audit','test_site_audit_report','test_update_close','test_document_save_as','test_consumer_walkthrough','test_consumer_journeys','test_main_menu_document_words','test_calendar_contacts_sources','test_undo_redo','test_message_headers','test_hint_line','test_window_widget_release','test_media_web_answers','test_window_hiding','test_browser_window','test_chrome_window','test_thunderbird_host_reconnect','test_podcast_start','test_youtube','test_new_veteran_start','test_email_new_veteran','test_editor_sweep','test_media_new_veteran','test_update_install','test_thunderbird_upgrade','test_extension_update','test_podcast_browsing','test_podcast_player','test_expert_startup','test_email_expert_sweep','test_expert_editing','test_media_expert_user','test_heading_feedback','test_thunderbird_addon_refresh','test_document_error_handling','test_media_error_handling','test_email_error_handling','test_sweep_decisions','test_mail_sync','test_text_navigation','test_speech_worker','test_own_chrome_open','test_text_navigation_window','test_first_time_chrome','test_search_focus_window','test_own_chrome_window','test_startup_edge_states','test_email_edge_states','test_calendar_edge_states','test_document_edge_states','test_web_edge_states','test_media_edge_states','test_voice_options_layout','test_file_manager_tags','test_zip_passwords','test_file_start_places','test_attachment_tags','test_main_menu_apps','test_favorite_apps','test_options_screen','test_keyboard_only_startup','test_email_keyboard_only','test_keyboard_documents_sweep','test_web_keyboard_only','test_media_keyboard_only','test_shortcut_text_boxes','test_speech_stop','test_website_words','test_hints_setting','test_tab_order_window','test_menu_layout','test_tutorial_engine','test_tutorial_lessons','test_tutorial_window','test_tutorial_sims','test_speech32','test_response_times','test_dictation_speed','test_microphone_level','test_youtube_next_freeze','test_ai_assistant','test_ai_screens','test_every_key_every_screen','test_held_back_input','test_late_stop') `
   -RedirectStandardOutput $releaseOutput -RedirectStandardError $releaseErrors
 if (Test-Path $releaseErrors) { Get-Content $releaseErrors | Out-Host }
 if ($releaseTests.ExitCode -ne 0) {
@@ -166,11 +166,23 @@ foreach ($windowTests in @('test_keyboard_text.WindowKeyboardTests','test_input_
 if ((Invoke-UnitTests 'Thunderbird window hiding checks' @('-v','test_window_hiding_windows')) -ne 0) { throw 'The Thunderbird window hiding checks failed. See the annotation.' }
 & $python prepare_espeak.py (Join-Path $PSScriptRoot 'espeak')
 if ($LASTEXITCODE -ne 0) { throw 'The local eSpeak speech runtime could not be prepared.' }
+# The ReadSpeaker voices must be in every installer. A build with the .nvda-addon files
+# beside this script prepares them; every other build, GitHub's runners included, restores
+# the pinned runtime from the update bucket. A build that cannot do either stops here
+# rather than publishing an installer whose ReadSpeaker engine is missing on every
+# computer but this one (0.2.225 and earlier shipped that way).
+$readspeakerRuntimeFolder = Join-Path $PSScriptRoot 'readspeaker'
 $readspeakerAddons = Get-ChildItem -Path $PSScriptRoot -Filter '*.nvda-addon' -ErrorAction SilentlyContinue
-if ($readspeakerAddons) {
-  & $python prepare_readspeaker.py (Join-Path $PSScriptRoot 'readspeaker') $readspeakerAddons.FullName
-  if ($LASTEXITCODE -ne 0) { Write-Warning 'ReadSpeaker runtime could not be prepared; ReadSpeaker voices will be unavailable.' }
-} else { Write-Host 'No .nvda-addon files found; skipping ReadSpeaker preparation.' }
+if ($NoReadSpeaker) {
+  Write-Output 'Building without the ReadSpeaker voices because -NoReadSpeaker was given. Do not publish this installer.'
+} else {
+  if ($readspeakerAddons) {
+    & $python prepare_readspeaker.py $readspeakerRuntimeFolder $readspeakerAddons.FullName
+    if ($LASTEXITCODE -ne 0) { throw 'The ReadSpeaker runtime could not be prepared from the addon files.' }
+  }
+  & $python fetch_readspeaker.py $readspeakerRuntimeFolder
+  if ($LASTEXITCODE -ne 0) { throw 'The verified ReadSpeaker runtime could not be restored. Read the annotation, or build with -NoReadSpeaker to leave the voices out on purpose.' }
+}
 & $python check_security.py
 if ($LASTEXITCODE -ne 0) { throw 'Source security checks failed.' }
 & $python -m pip install pip-audit==2.10.1
@@ -409,9 +421,20 @@ Copy-Item (Join-Path $PSScriptRoot 'UPDATES - Trainer.txt') (Join-Path $PSScript
 Copy-Item (Join-Path $PSScriptRoot 'espeak') (Join-Path $PSScriptRoot 'dist\VoiceCompanion\espeak') -Recurse -Force
 $readspeakerRuntime = Join-Path $PSScriptRoot 'readspeaker'
 if (Test-Path $readspeakerRuntime) {
-  Copy-Item $readspeakerRuntime (Join-Path $PSScriptRoot 'dist\VoiceCompanion\readspeaker') -Recurse -Force
-  Write-Output ('ReadSpeaker runtime copied: ' + (Get-ChildItem -Recurse -File $readspeakerRuntime | Measure-Object).Count + ' files')
-} else { Write-Output 'No ReadSpeaker runtime to bundle.' }
+  $bundledReadSpeaker = Join-Path $PSScriptRoot 'dist\VoiceCompanion\readspeaker'
+  Copy-Item $readspeakerRuntime $bundledReadSpeaker -Recurse -Force
+  # readspeaker_speech.sdk_folder looks for engines\ and payload\ beside the program, and
+  # Companion hides the ReadSpeaker engine when either one is missing, so check them here.
+  foreach ($part in @('engines', 'payload', 'payload\data-common', 'voices_db.json')) {
+    if (-not (Test-Path (Join-Path $bundledReadSpeaker $part))) { throw ('The bundled ReadSpeaker runtime has no ' + $part + '.') }
+  }
+  $engineCount = @(Get-ChildItem -Path (Join-Path $bundledReadSpeaker 'engines') -Filter 'vt_*.dll' -File).Count
+  $voiceCount = @(Get-ChildItem -Path (Join-Path $bundledReadSpeaker 'payload') -Directory | Where-Object { $_.Name -like 'data-*' -and $_.Name -ne 'data-common' }).Count
+  if ($engineCount -lt 1 -or $voiceCount -lt 1) { throw ('The bundled ReadSpeaker runtime has ' + $engineCount + ' engines and ' + $voiceCount + ' voices.') }
+  Write-Output ('ReadSpeaker runtime copied: ' + (Get-ChildItem -Recurse -File $readspeakerRuntime | Measure-Object).Count + ' files, ' + $engineCount + ' engines, ' + $voiceCount + ' voices')
+} elseif ($NoReadSpeaker) {
+  Write-Output 'No ReadSpeaker runtime to bundle because -NoReadSpeaker was given.'
+} else { throw 'The ReadSpeaker runtime is not here to bundle, so the installer would hide the ReadSpeaker voices.' }
 & $iscc (Join-Path $PSScriptRoot 'VoiceCompanion.iss')
 if ($LASTEXITCODE -ne 0 -or -not (Test-Path (Join-Path $PSScriptRoot 'dist\installer\VoiceCompanion-Setup.exe'))) {
   throw 'The Windows installer could not be created.'
@@ -468,6 +491,15 @@ if ((Get-FileHash -LiteralPath $installedApp -Algorithm SHA256).Hash -ne
 }
 $browserManifest = Join-Path $installedFolder 'browser-native-host.json'
 if (-not (Test-Path $browserManifest)) { throw 'The installed browser native host manifest is missing.' }
+# Setup must carry the ReadSpeaker voices to a computer that has never had them. Checking the
+# build folder is not enough: this folder is what a tester or a client actually gets.
+if (-not $NoReadSpeaker) {
+  $installedReadSpeaker = Join-Path $installedFolder 'readspeaker'
+  foreach ($part in @('engines', 'payload', 'payload\data-common', 'voices_db.json')) {
+    if (-not (Test-Path (Join-Path $installedReadSpeaker $part))) { throw ('Setup did not install the ReadSpeaker runtime: ' + $part + ' is missing.') }
+  }
+  if (@(Get-ChildItem -Path (Join-Path $installedReadSpeaker 'engines') -Filter 'vt_*.dll' -File).Count -lt 1) { throw 'Setup installed no ReadSpeaker engine files.' }
+}
 $browserRegistration = Get-Content $browserManifest -Raw | ConvertFrom-Json
 if ($browserRegistration.path -ne (Join-Path $installedFolder 'VoiceCompanion-BrowserHost.exe') -or
     $browserRegistration.allowed_origins.Count -ne 2 -or
