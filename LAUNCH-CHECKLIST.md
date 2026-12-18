@@ -281,3 +281,12 @@ Problems found in the October 2026 review. All fixed in 0.2.153-test, with tests
 - Fix: `page_act` in `web_assistant.py`. A click or key gets 1.5 seconds; then it is done through the page, once, and written to browser-log.txt. If the page already moved, it is not done again. Links, buttons, tick boxes, radio buttons, list options, combo boxes and YouTube buttons all use it.
 - Kept from now on: the web sweep's held mode (`tools/web_sweep.py --held`) and `test_held_back_input.py`.
 - [ ] **Will:** his Chrome runs a store copy of the extension older than 0.4.3. It cannot update. Replace it (guide chapter 18, "Replace an old extension") or finish store publishing.
+
+## 0.2.226: the close step can kill its own console and stop writing (found December 18, 2026)
+
+- `test_update_close.test_real_processes_and_locked_files_on_windows` failed once on the 0.2.226 release branch, then passed on the next run. It was not caused by that release: that workflow does not build the app and nothing in 0.2.226 touches the close step.
+- What the log shows: the close step reached "All Voice Companion programs are closed" and then wrote nothing for the 60 seconds the test waits for "All Voice Companion files are free".
+- Cause: `close-companion.ps1` line 23 counts `conhost.exe` and `powershell.exe` as helpers to close when the app started them. When the app starts the update, the close step is itself a PowerShell child of the app. It spares itself and its ancestors, but not the `conhost.exe` serving its own console, because the app started that too. It kills the console its own output goes through, and the next write can hang. Whether it hangs is a race, which is why a rerun passes.
+- Why this matters beyond the test: an update started from inside the app is the normal path. If this happens on a user's computer, the update stops after everything is closed, with no speech and no log.
+- Not fixed yet. The fix is to spare the console host attached to the close step itself, the same way the step spares itself and its ancestors. It is Windows-only behaviour, so it needs a `claude/try-` branch and a real Windows run before it joins a release.
+- [ ] **Decision for Will:** whether to fix this before the next release.
