@@ -4,6 +4,18 @@ The source folder voice_companion and the .github folder must both be placed at 
 
 On GitHub, open the repository, then Actions, then Build and publish Windows installer, then Run workflow. The Windows build installs its tools, generates every manual, runs the release tests, packages the models and speech engines, creates Setup, and silently installs and checks it on the GitHub computer. Only after those checks pass does it publish the installer and update feed to the update bucket on Cloudflare R2. Installed copies read it from https://updates.voicecompanionapp.com. Publishing uses three repository secrets: R2_ACCOUNT_ID, R2_ACCESS_KEY_ID and R2_SECRET_ACCESS_KEY. The bucket is voice-companion-updates, or the R2_BUCKET repository variable when it is set. No browser sign-in is needed during a build.
 
+THE READSPEAKER VOICES IN EVERY INSTALLER
+
+The ReadSpeaker voices are not in the source folder. A build with the .nvda-addon files beside build-windows.ps1 prepares them. Every build on GitHub restores the pinned copy instead, named and checksummed in voice_companion/readspeaker-runtime.json. A build that can do neither stops. It does not publish an installer that hides the ReadSpeaker engine on every computer but the one that built it.
+
+Pin the voices once, after the voice data changes. Two ways:
+
+1. With the bucket keys. Set R2_ACCOUNT_ID, R2_ACCESS_KEY_ID and R2_SECRET_ACCESS_KEY, then run: python fetch_readspeaker.py --store "%LOCALAPPDATA%\Programs\Voice Companion\readspeaker"
+2. Without the bucket keys. Run: python fetch_readspeaker.py --pack "%LOCALAPPDATA%\Programs\Voice Companion\readspeaker" . https://github.com/giantpos0-oss/Voice-Companion-Updates/releases/download/<tag>/
+   Then attach the readspeaker-runtime-<id>.zip file it writes to that release. The first build that uses it copies it into the update bucket, so later builds no longer need the release.
+
+Both ways rewrite voice_companion/readspeaker-runtime.json. Commit that file.
+
 The update feed is the file voice-companion-update.json at the top of the bucket. Each release has its own folder, releases/v<version>. The newest installer is also at https://updates.voicecompanionapp.com/VoiceCompanion-Setup.exe. A published release folder is never replaced.
 
 A failed run does not announce a successful update. Its build and publishing logs remain available in the Actions run for seven days. Updates committed to the source folder or the Windows build workflow on main automatically start a build. Run workflow remains available for manual retries. Only a passing build is published.

@@ -100,6 +100,20 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'The verified eSpeak source could not be found. Read the annotation.' }
           if ((Get-FileHash $source -Algorithm SHA256).Hash.ToLowerInvariant() -ne 'bb4338102ff3b49a81423da8a1a158b420124b055b60fa76cfb4b18677130a23') { throw 'The eSpeak source checksum differs from the verified source.' }
           if (-not (Test-Path './voice_companion/espeak/COPYING')) { throw 'The eSpeak distribution license is missing.' }
+      - name: Restore pinned ReadSpeaker runtime
+        shell: pwsh
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ${{ vars.R2_BUCKET }}
+        run: |
+          # The runner has no .nvda-addon files, so the voices come from the update bucket
+          # (third-party/), pinned by readspeaker-runtime.json and checked by checksum.
+          # Without this step the published installer hides ReadSpeaker on every computer
+          # that has not built it locally.
+          python ./voice_companion/fetch_readspeaker.py ./voice_companion/readspeaker
+          if ($LASTEXITCODE -ne 0) { throw 'The verified ReadSpeaker runtime could not be restored. Read the annotation.' }
       - name: Build and test complete installer
         shell: powershell
         run: |

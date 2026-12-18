@@ -59,7 +59,13 @@ class TestSpeedPitch(unittest.TestCase):
 
 class TestSdkFolder(unittest.TestCase):
     def test_missing_returns_none(self):
-        with patch.dict(os.environ, {'VC_READSPEAKER': '/nonexistent'}, clear=False):
+        # Every place sdk_folder looks must be empty, the program's own folder
+        # included. From 0.2.226 the build puts the bundled runtime there, so a
+        # test that only emptied the environment passed by accident and hid the
+        # bug where no installer carried the voices at all.
+        with patch.dict(os.environ, {'VC_READSPEAKER': '/nonexistent'}, clear=False), \
+                patch.object(readspeaker_speech, 'data_folder', return_value=Path('/nonexistent3')), \
+                patch.object(readspeaker_speech, '_app_folder', return_value=Path('/nonexistent4')):
             result = readspeaker_speech.sdk_folder('/nonexistent2')
             self.assertIsNone(result)
 
@@ -73,7 +79,11 @@ class TestSdkFolder(unittest.TestCase):
 
 class TestAvailableVoices(unittest.TestCase):
     def test_no_sdk_returns_empty(self):
-        with patch.object(readspeaker_speech, 'sdk_folder', return_value=None):
+        # engine() keeps the engine it started, so an engine another test left
+        # behind must be cleared here. On a build computer with the bundled
+        # runtime this test otherwise reports the eight real voices.
+        with patch.object(readspeaker_speech, 'sdk_folder', return_value=None), \
+                patch.object(readspeaker_speech, '_ENGINE', None):
             self.assertEqual(readspeaker_speech.available_voices(), [])
 
 

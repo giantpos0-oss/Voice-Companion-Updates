@@ -1,0 +1,9 @@
+{
+  "name": "readspeaker-runtime-46e55f02b2fb.zip",
+  "sha256": "46e55f02b2fb9076213334667f48933667cebe5d03d90a0ddcdecc8e7f6384a7",
+  "bytes": 89438124,
+  "addresses": [
+    "https://github.com/giantpos0-oss/Voice-Companion-Updates/releases/download/readspeaker-runtime/readspeaker-runtime-46e55f02b2fb.zip"
+  ],
+  "note": "The pinned ReadSpeaker runtime: 50 engines and the voices Beth, Erin, Julie, Kate, Mark, Paul, Samuel and Sophie. Builds restore it from the update bucket at third-party/readspeaker-runtime-46e55f02b2fb.zip, or from the addresses above. The first build that uses an address copies it into the bucket. Reseed with --pack or --store after the voices change."
+}

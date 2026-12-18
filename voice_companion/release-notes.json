@@ -1,42 +1,30 @@
 {
-  "version": "0.2.225-test",
+  "version": "0.2.226-test",
   "status": "Testing build",
-  "date": "December 13, 2026",
-  "baseline": "0.2.224-test",
-  "scope": "Voice command replies are no longer lost. Every app is on the main menu. Contacts and Calendar have their old names back.",
+  "date": "December 18, 2026",
+  "baseline": "0.2.225-test",
+  "scope": "The ReadSpeaker voices now come with the program on every computer.",
   "sections": [
     {
       "title": "New in this version",
       "topics": [
         {
-          "title": "Every app is on the main menu",
+          "title": "ReadSpeaker voices on every computer",
           "details": [
-            "Office tools, Organizer, Web tools, and Shut down or restart are gone.",
-            "Each app now has its own place on the main menu.",
-            "File manager is first. Then come Word processor, Notepad, and Email.",
-            "Next are Document reader, Contacts, and Calendar. Then Web browser.",
-            "Next is Media and Entertainment. It has Radio, Podcasts, Media player, and YouTube.",
-            "Then come Options, Check for updates, and Help.",
-            "Last are Shut down, Restart, and Exit.",
-            "Say an old group name, like Office tools. You land on its first app."
+            "Setup now brings the ReadSpeaker voices with it.",
+            "Before, they were only on the computer that built the program.",
+            "On any other computer, ReadSpeaker was not in the voice list at all.",
+            "Now you can pick ReadSpeaker in Options, under Voice, on a new computer.",
+            "The eight voices are Beth, Erin, Julie, Kate, Mark, Paul, Samuel, and Sophie.",
+            "Say Options, then Voice, then pick ReadSpeaker and the voice you like."
           ]
         },
         {
-          "title": "Web extras are in the web browser",
+          "title": "Setup is a larger download",
           "details": [
-            "Web favorites, Web history, Downloads, and Set up Chrome left the main menu.",
-            "Find them in the web browser menu.",
-            "Set up Chrome is also in Options, under Web browser.",
-            "You can still say Web history or Download manager from the main menu."
-          ]
-        },
-        {
-          "title": "Contacts and Calendar",
-          "details": [
-            "The old name Address manager is gone. It is Contacts again.",
-            "The old name Schedule manager is gone. It is Calendar again.",
-            "The old names still open them.",
-            "If you picked them in Favorite apps, they stay picked."
+            "Setup is bigger now. The voices take up about 90 more megabytes.",
+            "An update takes longer to get on a slow line.",
+            "Nothing else about updates changed. You do not need to do anything."
           ]
         }
       ]
@@ -45,27 +33,12 @@
       "title": "What works better",
       "topics": [
         {
-          "title": "Replies to voice commands are spoken",
+          "title": "A build can no longer lose the voices quietly",
           "details": [
-            "Sometimes you gave a voice command and heard nothing back.",
-            "This happened with ReadSpeaker and eSpeak voices.",
-            "Companion stopped its old speech twice. The second stop came late and erased the reply.",
-            "Now a late stop never erases newer words."
-          ]
-        },
-        {
-          "title": "Wake up and Go to sleep speak again",
-          "details": [
-            "You hear Going to sleep. Say wake up when you need me.",
-            "When you wake Companion on the main menu, you hear I am listening, then the menu item.",
-            "So you always know if the microphone is listening."
-          ]
-        },
-        {
-          "title": "Escape goes back to where you were",
-          "details": [
-            "When you leave an app, you land on its item on the main menu.",
-            "Saying Main menu still goes to the first item."
+            "The old build only warned when the voices were missing. Then it shipped anyway.",
+            "Now a build stops and says so.",
+            "It also checks the voices after Setup runs on the build computer.",
+            "So a release with no ReadSpeaker voices cannot reach you again."
           ]
         }
       ]
